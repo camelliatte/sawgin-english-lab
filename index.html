@@ -783,7 +783,26 @@ tr.date-flash td,.shadow-row.date-flash{background:#f2d35c66;transition:backgrou
 .tp-line{margin-top:5px;font:15px Georgia,'Noto Serif KR',serif;color:#231815}
 .tp-line small{display:block;font:10px Arial;letter-spacing:.14em;color:#9a8b7c;text-transform:uppercase}
 .tp-foot{margin-top:10px}
-</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home">HOME</button><button data-nav="review">ARCHIVE</button><button data-nav="records">RECORDS</button><button data-nav="settings">SETTINGS</button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장">저장</button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v1.6.1 · TAPE</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
+.tp-tracks{margin-top:16px;border-top:1px solid #e3d9c8;padding-top:10px}
+.tp-th{display:flex;align-items:baseline;gap:8px;font:10.5px 'Courier New',monospace;letter-spacing:.14em;color:#8a7a5a;margin-bottom:6px}
+.tp-th b{color:#3b2818}.tp-th i{font:italic 11px Georgia,serif;letter-spacing:0;color:#b5302a}
+.tp-list,.tp-blist{max-height:320px;overflow:auto;border:1px solid #eee5d6;background:#fffdf8}
+.tp-tr{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border-bottom:1px solid #f1ebe0}
+.tp-tr.noaud{opacity:.5}
+.tp-dot{min-height:0;padding:0;width:20px;height:20px;border:0;background:transparent;box-shadow:none;color:#cfc6b6;font-size:14px;line-height:20px;flex:none}
+.tp-dot.on{color:#c2443f}
+.tp-id{flex:none;width:40px;font:10.5px 'Courier New',monospace;color:#8a7a5a;line-height:20px}
+.tp-en{all:unset;flex:1;min-width:0;font:13.5px Georgia,'Noto Serif KR',serif;color:#231815;cursor:pointer}
+span.tp-en{cursor:default}
+.tp-en small{display:block;font:9.5px Arial;letter-spacing:.12em;color:#9a8b7c;text-transform:uppercase}
+.tp-en i{font:10.5px Arial;color:#b5302a}
+.tp-more{margin-top:8px;min-height:0;padding:7px 12px;border:1px dashed #b5a58a;background:transparent;box-shadow:none;font:12.5px Georgia,'Noto Serif KR',serif;color:#4a2e27}
+.tp-browse{margin-top:10px;padding:10px;background:#f7f2e8;border:1px solid #e3d9c8}
+.tp-q{width:100%;max-width:360px}
+.tp-bulk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0;font:12px Arial;color:#6f6156}
+.tp-bulk button{min-height:0;padding:5px 10px;font:12px Arial}
+.tp-ebtns{justify-content:space-between}
+</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home">HOME</button><button data-nav="review">ARCHIVE</button><button data-nav="records">RECORDS</button><button data-nav="settings">SETTINGS</button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장">저장</button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v1.6.2 · TAPE</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
 const SUPABASE_URL='https://qyrrtzilvdedzttvpn hg.supabase.co'.replace(' ','');
 const SUPABASE_PUBLIC_KEY='sb_publishable_qMf8WTxhz8JdbwiMcsGtSQ_yJY1vw4C';
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudTimer=null,cloudBusy=false,cloudDirty=false,cloudUpdatedAt=null;

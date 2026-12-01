@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.6.1 · 카세트 시험판'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.6.2 · 카세트 편집'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -1855,9 +1855,19 @@ async function tapePut(v){const d=await tapeDB();return new Promise((res,rej)=>{
 async function tapeDel(ep){const d=await tapeDB();return new Promise((res,rej)=>{const t=d.transaction(TAPE_STORE,'readwrite');t.objectStore(TAPE_STORE).delete(ep);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});}
 async function tapeAllMeta(){const d=await tapeDB();return new Promise((res,rej)=>{const out=[];const c=d.transaction(TAPE_STORE).objectStore(TAPE_STORE).openCursor();c.onsuccess=()=>{const x=c.result;if(!x)return res(out);const v=x.value;out.push({key:v.key,bytes:v.bytes||0});x.continue();};c.onerror=()=>rej(c.error);});}
 function tapeFresh(){try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw&&raw.tapeLines&&typeof raw.tapeLines==='object')db.tapeLines=raw.tapeLines;}catch(e){}if(!db.tapeLines||typeof db.tapeLines!=='object'||Array.isArray(db.tapeLines))db.tapeLines={};}
-function tapeCore(ep){const ids=new Set();for(const mode of ['guide','writing'])for(const p of Object.values(db.packs[mode]||{})){if(!p||p.episode!==ep)continue;for(const x of p.items||[]){const src=String(x['출처']||'');if(/창작/.test(src))continue;if(mode==='writing'&&!/원문/.test(src))continue;(src.match(/D\d{3,4}/g)||[]).forEach(d=>ids.add(d));}}return ids;}
-function tapeIds(ep){const core=tapeCore(ep),o=db.tapeLines[ep]||{},add=new Set(o.add||[]),rm=new Set(o.remove||[]);const out=new Set([...core,...add].filter(d=>!rm.has(d)));return [...out].sort((a,b)=>(+a.slice(1))-(+b.slice(1)));}
-function tapeOpts(){const t=db.settings.tape||{};return {ep:t.ep||'',repeat:[1,2,3].includes(+t.repeat)?+t.repeat:2,gap:[1,1.5,2].includes(+t.gap)?+t.gap:1.5,speed:[0.8,1,1.2].includes(+t.speed)?+t.speed:1};}
+const TAPE_MAX=40;
+function tapeN(t){return String(t||'').toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]/g,' ').replace(/\s+/g,' ').trim();}
+function tapeSents(txt,bySentence){let ls=String(txt||'').replace(/\*\*|`/g,'').split(/\n+/).map(l=>l.replace(/^\s*(\d+[.)]|[-•])\s*/,''));if(bySentence)ls=ls.flatMap(l=>l.split(/(?<=[.?!])\s+/));return ls.map(tapeN).filter(n=>n.split(' ').length>=3);}
+function tapeMatch(ep,sents){const ids=new Set();if(!sents.length)return ids;const p=tapeDialog(ep);for(const l of (p&&p.lines)||[]){const n=' '+tapeN(l.en)+' ';if(sents.some(c=>n.includes(' '+c+' ')))ids.add(String(l.id));}return ids;}
+function tapeCore(ep){const ids=new Set(),sents=[];for(const mode of ['guide','writing'])for(const p of Object.values(db.packs[mode]||{})){if(!p||p.episode!==ep)continue;for(const x of p.items||[]){const src=String(x['출처']||'');if(/창작/.test(src))continue;if(mode==='writing'&&!/원문/.test(src))continue;(src.match(/D\d{3,4}/g)||[]).forEach(d=>ids.add(d));if(mode==='guide')sents.push(...tapeSents(x['원문 영어']));else sents.push(...tapeSents(x['기준 영어']||x['정답']));}}tapeMatch(ep,sents).forEach(d=>ids.add(d));return ids;}
+function tapeVocabIds(ep){const ids=new Set(),sents=[];for(const p of Object.values(db.packs.vocab||{})){if(!p||p.episode!==ep)continue;for(const x of p.items||[]){(String(x['출처']||'').match(/D\d{3,4}/g)||[]).forEach(d=>ids.add(d));const m=String(x['학습 메모']||'').split('원문:')[1];if(m)sents.push(...tapeSents(m,true));}}tapeMatch(ep,sents).forEach(d=>ids.add(d));return ids;}
+function tapeState(ep){const o=db.tapeLines[ep]||{};return {core:tapeCore(ep),add:new Set(o.add||[]),rm:new Set(o.remove||[])};}
+const tapeOnIn=(st,id)=>(st.core.has(id)||st.add.has(id))&&!st.rm.has(id);
+function tapeAllIds(ep){const st=tapeState(ep);return [...new Set([...st.core,...st.add])].filter(d=>!st.rm.has(d)).sort((a,b)=>(+a.slice(1))-(+b.slice(1)));}
+function tapeWrite(ep,st){db.tapeLines[ep]={add:[...st.add],remove:[...st.rm]};save();tapeDirty=true;}
+function tapeSet(st,id,on){if(on){st.rm.delete(id);if(!st.core.has(id))st.add.add(id);}else{st.add.delete(id);if(st.core.has(id))st.rm.add(id);}}
+function tapeIds(ep){return tapeAllIds(ep).slice(0,TAPE_MAX);}
+function tapeOpts(){const t=db.settings.tape||{};return {ep:t.ep||'',repeat:[1,2,3].includes(+t.repeat)?+t.repeat:2,gap:[1,1.5,2].includes(+t.gap)?+t.gap:1.5,speed:[0.8,1,1.2].includes(+t.speed)?+t.speed:1,loop:t.loop!==0&&t.loop!==false};}
 function tapeSetOpt(k,v){db.settings.tape={...tapeOpts(),[k]:v};save();}
 function tapeDialog(ep){for(const [k,p] of Object.entries(db.scriptPacks||{}))if(p&&(tapeEp(k)===ep||tapeEp(p.id)===ep))return p;return null;}
 function tapeLineText(ep,id){const p=tapeDialog(ep);const l=p&&(p.lines||[]).find(x=>String(x.id)===id);return l?{who:l.speaker||'',en:l.en||''}:null;}
@@ -1878,9 +1888,9 @@ async function tapeRecord(ep,onStep){const o=tapeOpts(),plan=await tapePlan(ep);
  const v={key:ep,sig:plan.sig,buf,marks,total,bytes:buf.byteLength,at:Date.now(),repeat:o.repeat,gap:o.gap,count:marks.length,want:plan.ids.length,skipped};
  await tapePut(v);return v;}
 const tapeAud=new Audio();tapeAud.preload='auto';try{tapeAud.preservesPitch=true;tapeAud.webkitPreservesPitch=true;}catch(e){}
-let tapeCur=null,tapeUrl='',tapeBusy='',tapeErr='',tapeEpsList=null,tapeNowSig=null,tapeLoading=false,tapeAuto={};
+let tapeDirty=false,tapeEdit={open:false,spk:'all',kind:'all',q:''},tapeCur=null,tapeUrl='',tapeBusy='',tapeErr='',tapeEpsList=null,tapeNowSig=null,tapeLoading=false,tapeAuto={};
 function tapeLoad(v){if(tapeUrl)URL.revokeObjectURL(tapeUrl);tapeCur=v;tapeUrl=v?URL.createObjectURL(new Blob([v.buf],{type:'audio/mpeg'})):'';tapeAud.src=tapeUrl||'';tapeRate();tapeMeta();}
-function tapeRate(){const r=tapeOpts().speed;try{tapeAud.defaultPlaybackRate=r;tapeAud.playbackRate=r;}catch(e){}}
+function tapeRate(){const r=tapeOpts().speed;tapeAud.loop=tapeOpts().loop;try{tapeAud.defaultPlaybackRate=r;tapeAud.playbackRate=r;}catch(e){}}
 function tapeIdx(){if(!tapeCur)return -1;const t=tapeAud.currentTime;let k=0;tapeCur.marks.forEach((m,i)=>{if(m.t<=t+0.05)k=i;});return k;}
 function tapeSeek(k){if(!tapeCur||!tapeCur.marks.length)return;k=Math.max(0,Math.min(tapeCur.marks.length-1,k));tapeAud.currentTime=tapeCur.marks[k].t+0.001;tapeTick();}
 function tapePrev(){const k=tapeIdx();if(k<0)return;tapeSeek(tapeAud.currentTime-tapeCur.marks[k].t>1.5?k:k-1);}
@@ -1899,36 +1909,72 @@ function tapeInner(){const o=tapeOpts(),eps=tapeEpsList||[];
  if(!eps.length)return '<h3>카세트 (시험판)</h3><p class="sub">받아둔 녹음 음성이 없어. 스튜디오에서 에피 음성을 먼저 받아 줘.</p>';
  const ep=eps.includes(o.ep)?o.ep:eps[0];
  const chip=(k,v,l)=>`<button class="tp-chip${o[k]===v?' on':''}" data-tape="opt" data-k="${k}" data-v="${v}">${l}</button>`;
- const v=tapeCur&&tapeCur.key===ep?tapeCur:null,dirty=v&&tapeNowSig&&tapeNowSig!==v.sig;
+ const v=tapeCur&&tapeCur.key===ep?tapeCur:null,dirty=v&&(tapeDirty||(tapeNowSig&&tapeNowSig!==v.sig));
  const status=tapeBusy?`<b class="tp-rec">● ${esc(tapeBusy)}</b>`:tapeErr?`<span class="tp-err">${esc(tapeErr)}</span>`:v?`녹음됨 · ${v.count}${v.want>v.count?` / ${v.want}`:''}줄 · ${tapeFmt(v.total)} · ${(v.bytes/1048576).toFixed(1)}MB${dirty?' · <b class="tp-dirty">변경됨</b>':''}`:'아직 녹음 안 함';
- return `<h3>카세트 (시험판)</h3><p class="sub">학습팩 핵심 문장 + 스튜디오에서 ● 켠 줄을 대본 순서로 한 테이프에 녹음해. 내용·반복·간격이 바뀌면 열 때 자동으로 다시 녹음해.</p>
+ return `<h3>카세트 (시험판)</h3><p class="sub">학습팩 핵심 문장 + 스튜디오나 아래 목록에서 ● 켠 줄(최대 40줄)을 대본 순서로 한 테이프에 녹음해. 바뀐 내용은 편집 끝·PLAY·다시 열 때 한 번에 녹음돼.</p>
  <div class="tp-row"><span class="tp-lbl">TAPE</span><select data-tape-ep>${eps.map(e=>`<option value="${attr(e)}" ${e===ep?'selected':''}>${esc(epDash(e))}</option>`).join('')}</select></div>
  <div class="tp-row"><span class="tp-lbl">REPEAT</span>${chip('repeat',1,'1회')}${chip('repeat',2,'2회')}${chip('repeat',3,'3회')}</div>
  <div class="tp-row"><span class="tp-lbl">GAP</span>${chip('gap',1,'×1')}${chip('gap',1.5,'×1.5')}${chip('gap',2,'×2')}<small class="tp-hint">문장 길이 기준</small></div>
  <div class="tp-row"><span class="tp-lbl">SPEED</span>${chip('speed',0.8,'0.8')}${chip('speed',1,'1.0')}${chip('speed',1.2,'1.2')}</div>
+ <div class="tp-row"><span class="tp-lbl">LOOP</span><button class="tp-chip${o.loop?' on':''}" data-tape="loop">${o.loop?'ON · 끝나면 처음부터':'OFF'}</button></div>
  <div class="tp-status">${status}</div>
  <div class="tp-keys"><button data-tape="rec" class="tp-k rec" ${tapeBusy?'disabled':''}>● REC</button><button data-tape="prev" class="tp-k" ${v?'':'disabled'}>◀◀</button><button data-tape="play" class="tp-k" ${v?'':'disabled'}>${tapeAud.paused?'▶ PLAY':'❚❚ PAUSE'}</button><button data-tape="next" class="tp-k" ${v?'':'disabled'}>▶▶</button><button data-tape="stop" class="tp-k" ${v?'':'disabled'}>■ STOP</button></div>
  <div id="tapeNow" class="tp-now"></div>
- ${v&&v.skipped&&v.skipped.length?`<p class="sub">음성이 없어 건너뛴 줄: ${v.skipped.map(esc).join(', ')}</p>`:''}
+ ${tapeTracksHTML(ep)}
  <p class="sub tp-foot"><button class="linkbtn" data-tape="del" ${v?'':'disabled'}>이 테이프 지우기</button></p>`;}
+
+function tapeWho(w){return /^seojin/i.test(w||'')?'seojin':/^ed(die)?$/i.test(w||'')?'ed':'etc';}
+function tapeTracksHTML(ep){const p=tapeDialog(ep),st=tapeState(ep),all=tapeAllIds(ep),ids=all.slice(0,TAPE_MAX),byId=new Map(((p&&p.lines)||[]).map(l=>[String(l.id),l]));
+ const has=tapeManHas||new Set();
+ const row=id=>{const l=byId.get(id);return `<div class="tp-tr${has.has(id)?'':' noaud'}"><button class="tp-dot on" data-tape="tog" data-id="${attr(id)}" aria-label="테이프에서 빼기">●</button><span class="tp-id">${esc(id)}</span><button class="tp-en" data-tape="jump" data-id="${attr(id)}"><small>${esc(l?l.speaker:'')}</small>${esc(l?l.en:'(대본에 없는 줄)')}${has.has(id)?'':' <i>음성 없음</i>'}</button></div>`;};
+ return `<div class="tp-tracks"><div class="tp-th"><span>TRACKS</span><b>${ids.length} / ${TAPE_MAX}</b>${all.length>TAPE_MAX?`<i>· ${all.length-TAPE_MAX}줄은 40줄을 넘어 빠짐</i>`:''}</div>
+ <div class="tp-list">${ids.length?ids.map(row).join(''):'<p class="sub">담긴 줄이 없어. 아래에서 담아 줘.</p>'}</div>
+ ${tapeEdit.open?tapeBrowseHTML(ep):`<button class="tp-more" data-tape="edit">+ 문장 더 담기</button>`}</div>`;}
+function tapeFiltered(ep){const p=tapeDialog(ep),st=tapeState(ep),q=tapeEdit.q.trim().toLowerCase(),core=tapeEdit.kind==='core'?st.core:null,voc=tapeEdit.kind==='vocab'?tapeVocabIds(ep):null;
+ return ((p&&p.lines)||[]).filter(l=>{const id=String(l.id);if(tapeEdit.spk!=='all'&&tapeWho(l.speaker)!==tapeEdit.spk)return false;if(core&&!core.has(id))return false;if(voc&&!voc.has(id))return false;if(tapeEdit.kind==='on'&&!tapeOnIn(st,id))return false;if(q&&!(String(l.en||'').toLowerCase().includes(q)||String(l.ko||'').toLowerCase().includes(q)))return false;return true;});}
+function tapeBrowseListHTML(ep){const st=tapeState(ep),ls=tapeFiltered(ep),has=tapeManHas||new Set();const on=ls.filter(l=>tapeOnIn(st,String(l.id))).length;
+ return `<div class="tp-bulk"><span>보이는 <b>${ls.length}</b>줄 · 담김 ${on}</span><button data-tape="bulk-on" ${ls.length-on?'':'disabled'}>모두 담기</button><button data-tape="bulk-off" ${on?'':'disabled'}>모두 빼기</button></div>
+ <div class="tp-blist">${ls.slice(0,400).map(l=>{const id=String(l.id),o=tapeOnIn(st,id);return `<div class="tp-tr${has.has(id)?'':' noaud'}"><button class="tp-dot${o?' on':''}" data-tape="tog" data-id="${attr(id)}" aria-label="${o?'빼기':'담기'}">●</button><span class="tp-id">${esc(id)}</span><span class="tp-en"><small>${esc(l.speaker||'')}</small>${esc(l.en||'')}${has.has(id)?'':' <i>음성 없음</i>'}</span></div>`;}).join('')||'<p class="sub">조건에 맞는 줄이 없어.</p>'}</div>`;}
+function tapeBrowseHTML(ep){const c=(k,v,l)=>`<button class="tp-chip${tapeEdit[k]===v?' on':''}" data-tape="flt" data-k="${k}" data-v="${v}">${l}</button>`;
+ return `<div class="tp-browse"><div class="tp-row">${c('spk','all','전체')}${c('spk','seojin','Seojin')}${c('spk','ed','Ed')}${c('spk','etc','그 외')}</div>
+ <div class="tp-row">${c('kind','all','모든 줄')}${c('kind','core','핵심 문장')}${c('kind','vocab','단어장 예문')}${c('kind','on','담긴 줄만')}</div>
+ <div class="tp-row"><input class="tp-q" data-tape-q type="search" placeholder="단어·표현 찾기" value="${attr(tapeEdit.q)}"></div>
+ <div id="tapeBrowseList">${tapeBrowseListHTML(ep)}</div>
+ <div class="tp-row tp-ebtns"><button class="linkbtn" data-tape="reset">처음으로 (핵심 문장만)</button><button class="tp-k" data-tape="edit-done">편집 끝 · 녹음</button></div></div>`;}
+let tapeManHas=null;
+async function tapeHasRefresh(ep){try{const m=await tapeManifest(ep);tapeManHas=new Set(m?[...m.keys()]:[]);}catch(e){tapeManHas=new Set();}}
+function tapeCurEp(){const eps=tapeEpsList||[],o=tapeOpts();return eps.includes(o.ep)?o.ep:eps[0];}
+function tapeToggle(ids,on){const ep=tapeCurEp();if(!ep)return;const st=tapeState(ep);let n=tapeAllIds(ep).length,skip=0,ch=0;
+ for(const id of ids){const cur=tapeOnIn(st,id);if(cur===on)continue;if(on&&n>=TAPE_MAX){skip++;continue;}tapeSet(st,id,on);n+=on?1:-1;ch++;}
+ if(ch)tapeWrite(ep,st);if(skip)toast(`40줄까지 담을 수 있어 · ${skip}줄은 못 담았어.`);}
 function tapeUI(){const b=document.getElementById('tapeBox');if(b){b.innerHTML=tapeInner();tapeTick();}}
-async function tapeEnsure(force){const eps=tapeEpsList||[];if(!eps.length)return;const o=tapeOpts(),ep=eps.includes(o.ep)?o.ep:eps[0];if(tapeBusy)return;
+async function tapeEnsure(force,fromEdit){const eps=tapeEpsList||[];if(!eps.length)return;const o=tapeOpts(),ep=eps.includes(o.ep)?o.ep:eps[0];if(tapeBusy)return;if(tapeEdit.open&&!force&&!fromEdit){if(!tapeCur||tapeCur.key!==ep){try{tapeLoad(await tapeGet(ep));}catch(e){}}tapeUI();return;}
  try{tapeErr='';if(!tapeCur||tapeCur.key!==ep){const s=await tapeGet(ep);tapeAud.pause();tapeLoad(s);}
   const plan=await tapePlan(ep);tapeNowSig=plan.sig;
   if(force||!tapeCur||tapeCur.sig!==plan.sig){const was=!tapeAud.paused,pos=tapeIdx();tapeAud.pause();tapeBusy='RECORDING…';tapeUI();
    const v=await tapeRecord(ep,(k,n)=>{tapeBusy=`RECORDING ${String(k).padStart(2,'0')} / ${String(n).padStart(2,'0')}`;const st=document.querySelector('.tp-status');if(st)st.innerHTML=`<b class="tp-rec">● ${tapeBusy}</b>`;});
-   tapeLoad(v);tapeBusy='';if(was&&pos>=0){tapeSeek(pos);tapePlay();}}
+   tapeLoad(v);tapeBusy='';if(was&&pos>=0){tapeSeek(Math.min(pos,v.marks.length-1));tapePlay();}}
+  tapeDirty=false;
  }catch(e){tapeBusy='';tapeErr=e.message||String(e);}tapeUI();}
-async function tapeOpen(){tapeFresh();if(tapeLoading)return;tapeLoading=true;try{tapeEpsList=await tapeEpisodes();}finally{tapeLoading=false;}tapeUI();await tapeEnsure(false);}
-document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-tape]');if(!b)return;ev.preventDefault();ev.stopImmediatePropagation();const a=b.dataset.tape;
- if(a==='opt'){const k=b.dataset.k,v=+b.dataset.v;tapeSetOpt(k,v);if(k==='speed'){tapeRate();tapeUI();}else{tapeUI();await tapeEnsure(false);}}
+async function tapeOpen(){tapeFresh();if(tapeLoading)return;tapeLoading=true;try{tapeEpsList=await tapeEpisodes();const ep=tapeCurEp();if(ep)await tapeHasRefresh(ep);}finally{tapeLoading=false;}tapeUI();await tapeEnsure(false);}
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-tape]');if(!b||b.disabled)return;ev.preventDefault();ev.stopImmediatePropagation();const a=b.dataset.tape,ep=tapeCurEp();
+ if(a==='opt'){const k=b.dataset.k,v=+b.dataset.v;tapeSetOpt(k,v);if(k==='speed'){tapeRate();tapeUI();}else{tapeDirty=true;tapeUI();await tapeEnsure(false);}}
+ else if(a==='loop'){tapeSetOpt('loop',tapeOpts().loop?0:1);tapeRate();tapeUI();}
  else if(a==='rec')await tapeEnsure(true);
- else if(a==='play'){if(tapeAud.paused)tapePlay();else tapeAud.pause();}
+ else if(a==='play'){if(!tapeAud.paused){tapeAud.pause();return;}if(tapeDirty||!tapeCur){tapeEdit.open=false;await tapeEnsure(false,true);}tapePlay();}
  else if(a==='prev')tapePrev();else if(a==='next')tapeNext();else if(a==='stop')tapeStop();
- else if(a==='del'){const ep=tapeCur&&tapeCur.key;if(!ep)return;tapeAud.pause();await tapeDel(ep).catch(()=>{});tapeLoad(null);tapeUI();toast('테이프를 지웠어. REC로 다시 녹음할 수 있어.');}},true);
-document.addEventListener('change',async ev=>{const t=ev.target;if(!t.matches||!t.matches('[data-tape-ep]'))return;ev.stopImmediatePropagation();tapeSetOpt('ep',t.value);tapeAud.pause();tapeCur=null;tapeUI();await tapeEnsure(false);},true);
+ else if(a==='tog'){const id=b.dataset.id,st=tapeState(ep);tapeToggle([id],!tapeOnIn(st,id));tapeUI();}
+ else if(a==='jump'){const id=b.dataset.id;if(tapeDirty||!tapeCur){await tapeEnsure(false,true);}const k=tapeCur?tapeCur.marks.findIndex(m=>m.id===id):-1;if(k<0){toast('이 줄은 테이프에 없어 · 음성을 먼저 받아 줘.');return;}tapeSeek(k);tapePlay();}
+ else if(a==='edit'){tapeEdit.open=true;tapeUI();}
+ else if(a==='edit-done'){tapeEdit.open=false;tapeUI();await tapeEnsure(false,true);}
+ else if(a==='flt'){tapeEdit[b.dataset.k]=b.dataset.v;tapeUI();}
+ else if(a==='bulk-on'||a==='bulk-off'){tapeToggle(tapeFiltered(ep).map(l=>String(l.id)),a==='bulk-on');tapeUI();}
+ else if(a==='reset'){delete db.tapeLines[ep];save();tapeDirty=true;tapeUI();toast('핵심 문장만 남겼어.');}
+ else if(a==='del'){const k=tapeCur&&tapeCur.key;if(!k)return;tapeAud.pause();await tapeDel(k).catch(()=>{});tapeLoad(null);tapeUI();toast('테이프를 지웠어. REC로 다시 녹음할 수 있어.');}},true);
+document.addEventListener('input',ev=>{const t=ev.target;if(!t.matches||!t.matches('[data-tape-q]'))return;tapeEdit.q=t.value;const box=document.getElementById('tapeBrowseList');if(box)box.innerHTML=tapeBrowseListHTML(tapeCurEp());},true);
+document.addEventListener('change',async ev=>{const t=ev.target;if(!t.matches||!t.matches('[data-tape-ep]'))return;ev.stopImmediatePropagation();tapeSetOpt('ep',t.value);tapeAud.pause();tapeCur=null;tapeDirty=false;tapeEdit.q='';await tapeHasRefresh(t.value);tapeUI();await tapeEnsure(false);},true);
 const settings161=settings;
-settings=function(){const html=settings161().replace(/v1\.6\.0 · 보드 자석/,'v1.6.1 · 카세트 시험판'),box=`<section class="sheet tape-box" id="tapeBox">${tapeInner()}</section>`,anchor='<section class="sheet">';const i=html.indexOf(anchor);setTimeout(()=>{if(document.getElementById('tapeBox'))tapeOpen();},0);return i>=0?html.slice(0,i)+box+html.slice(i):html+box;};
+settings=function(){const html=settings161().replace(/v1\.6\.0 · 보드 자석/,'v1.6.2 · 카세트 편집'),box=`<section class="sheet tape-box" id="tapeBox">${tapeInner()}</section>`,anchor='<section class="sheet">';const i=html.indexOf(anchor);setTimeout(()=>{if(document.getElementById('tapeBox'))tapeOpen();},0);return i>=0?html.slice(0,i)+box+html.slice(i):html+box;};
 
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};
