@@ -573,6 +573,13 @@ body.loop-picking .studio-paper{outline:2px dashed var(--blu);outline-offset:4px
 /* v1.6.0b big record stays put: one-line title */
 .wb-title{font-size:20px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wb-meta,.wb-code{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* v1.6.1 tape rec toggle */
+.recset{position:absolute;right:-4px;top:63px;min-height:0;padding:3px 6px;border:0;background:transparent;box-shadow:none;color:var(--muted);opacity:.3;cursor:pointer;line-height:0}
+.recset:hover,.recset:focus-visible{opacity:.9;color:#c2443f;background:transparent}
+.recset.on{opacity:1;color:#c2443f}
+.row:has(.recset){min-height:88px;box-sizing:border-box}
+@media(max-width:959px){.recset{right:-10px;opacity:.38}}
 </style></head>
 <body>
 <main>
@@ -1275,6 +1282,30 @@ Oliver: Cheers, Emma. You're a lifesaver.`;
   },true);
   bmQueue();
 
+
+  // ---------- v1.6.1 · tape rec toggle (per line) ----------
+  function tpRaw(){ try{ return JSON.parse(localStorage.getItem(LAB_KEY)||'null'); }catch(e){ return null; } }
+  function tpEp(){ return currentSource.startsWith('pack:')?epCode(currentSource.slice(5)):''; }
+  function tpCore(raw,ep){ const ids=new Set(); for(const mode of ['guide','writing']) for(const p of Object.values((raw&&raw.packs&&raw.packs[mode])||{})){ if(!p||p.episode!==ep) continue; for(const x of p.items||[]){ const src=String(x['출처']||''); if(/창작/.test(src)) continue; if(mode==='writing'&&!/원문/.test(src)) continue; (src.match(/D\d{3,4}/g)||[]).forEach(d=>ids.add(d)); } } return ids; }
+  function tpState(){ const raw=tpRaw(), ep=tpEp(); if(!raw||!ep) return null; const o=(raw.tapeLines&&raw.tapeLines[ep])||{}; return {raw,ep,core:tpCore(raw,ep),add:new Set(o.add||[]),rm:new Set(o.remove||[])}; }
+  const tpOn=(st,id)=>(st.core.has(id)||st.add.has(id))&&!st.rm.has(id);
+  const REC_ICON='<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="currentColor"/></svg>';
+  let tpRaf=0;
+  function tpPaint(){ tpRaf=0; const st=tpState();
+    list.querySelectorAll('.row').forEach(r=>{ const l=lines[+r.dataset.i]; let b=r.querySelector('.recset'); const id=l&&l.id?String(l.id):'';
+      if(!st||!id){ if(b) b.remove(); return; }
+      if(!b){ b=document.createElement('button'); b.type='button'; b.className='recset'; b.innerHTML=REC_ICON; r.appendChild(b); }
+      const on=tpOn(st,id); b.classList.toggle('on',on); const lb=on?'테이프에서 빼기':'테이프에 담기'; b.title=lb; b.setAttribute('aria-label',lb); }); }
+  function tpQueue(){ if(!tpRaf) tpRaf=requestAnimationFrame(tpPaint); }
+  new MutationObserver(tpQueue).observe($('studioPaper'),{childList:true,subtree:true});
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.recset'); if(!b) return; e.stopPropagation(); e.preventDefault();
+    const st=tpState(), l=lines[+b.closest('.row').dataset.i]; if(!st||!l||!l.id) return; const id=String(l.id), on=tpOn(st,id);
+    if(on){ if(st.add.has(id)) st.add.delete(id); if(st.core.has(id)) st.rm.add(id); } else { st.rm.delete(id); if(!st.core.has(id)) st.add.add(id); }
+    if(!st.raw.tapeLines||typeof st.raw.tapeLines!=='object'||Array.isArray(st.raw.tapeLines)) st.raw.tapeLines={};
+    st.raw.tapeLines[st.ep]={add:[...st.add],remove:[...st.rm]};
+    try{ localStorage.setItem(LAB_KEY,JSON.stringify(st.raw)); }catch(err){ sToast('저장 공간이 부족해서 담지 못했어.'); return; }
+    sToast(on?'테이프에서 뺐어 · '+id:'테이프에 담았어 · '+id+(audFor(l)?'':' (음성은 아직 없어)')); tpPaint(); },true);
+  tpQueue();
   // ---------- v1.5 · save right here (hidden app frame runs the normal manual save) ----------
   (function(){ const btn=$('stSave'); if(!btn) return; let fr=null, tm=null;
     function done(msg){ clearTimeout(tm); if(fr){ fr.remove(); fr=null; } btn.disabled=false; btn.textContent='저장'; sToast(msg); }

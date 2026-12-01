@@ -762,7 +762,28 @@ tr.date-flash td,.shadow-row.date-flash{background:#f2d35c66;transition:backgrou
  .ck-lp{left:2%;top:212px}
  .ck-pol{left:33%;top:194px}
 }
-</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home">HOME</button><button data-nav="review">ARCHIVE</button><button data-nav="records">RECORDS</button><button data-nav="settings">SETTINGS</button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장">저장</button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v1.6.0 · BOARD</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
+
+/* v1.6.1 cassette test panel */
+.tape-box .tp-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tp-lbl{width:62px;font:10.5px 'Courier New',monospace;letter-spacing:.14em;color:#8a7a5a}
+.tape-box select{min-width:160px}
+.tp-chip{min-height:0;padding:5px 11px;border-radius:14px;border:1px solid #c9bda9;background:transparent;color:#6f6156;font:12px Arial;box-shadow:none}
+.tp-chip.on{background:#4a2e27;color:#f4ead6;border-color:#4a2e27}
+.tp-hint{font:11px Arial;color:#9a8b7c;margin-left:4px}
+.tp-status{margin:12px 0 8px;font:12.5px Georgia,'Noto Serif KR',serif;color:#5e5148}
+.tp-rec{color:#b5302a;font-family:'Courier New',monospace;letter-spacing:.06em}
+.tp-dirty{color:#b5302a}
+.tp-err{color:#b5302a}
+.tp-keys{display:flex;gap:6px;flex-wrap:wrap}
+.tp-k{min-height:0;padding:9px 12px;border:1px solid #bdb3a3;border-radius:3px;background:linear-gradient(#f6f1e6,#e4dccb);box-shadow:0 2px 0 #a99e8b;font:bold 11.5px 'Courier New',monospace;letter-spacing:.06em;color:#3b2818}
+.tp-k.rec{color:#fff;background:linear-gradient(#c8473d,#a8322a);border-color:#8f2a23;box-shadow:0 2px 0 #6e1f1a}
+.tp-k:disabled{opacity:.45}
+.tp-now{margin-top:12px;padding:10px 12px;background:#f7f2e8;border-left:3px solid #4a2e27;min-height:42px}
+.tp-pos{font:11px 'Courier New',monospace;color:#6f6156;letter-spacing:.04em}
+.tp-line{margin-top:5px;font:15px Georgia,'Noto Serif KR',serif;color:#231815}
+.tp-line small{display:block;font:10px Arial;letter-spacing:.14em;color:#9a8b7c;text-transform:uppercase}
+.tp-foot{margin-top:10px}
+</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home">HOME</button><button data-nav="review">ARCHIVE</button><button data-nav="records">RECORDS</button><button data-nav="settings">SETTINGS</button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장">저장</button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v1.6.1 · TAPE</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
 const SUPABASE_URL='https://qyrrtzilvdedzttvpn hg.supabase.co'.replace(' ','');
 const SUPABASE_PUBLIC_KEY='sb_publishable_qMf8WTxhz8JdbwiMcsGtSQ_yJY1vw4C';
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudTimer=null,cloudBusy=false,cloudDirty=false,cloudUpdatedAt=null;
