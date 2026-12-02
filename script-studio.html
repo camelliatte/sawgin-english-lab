@@ -595,10 +595,27 @@ body.sg-playing .lcd-art{animation:sgSpin 6s linear infinite}
 .sg-fab button.dim{opacity:.35}
 .sg-fab svg{width:18px;height:18px}
 .sg-fab button:focus-visible{outline:2px solid #3b5a9a;outline-offset:2px}
+
+/* v1.9.2 · header = main app */
+.studio-top,.studio-top *{box-sizing:border-box}
+.studio-top{position:sticky!important;top:0;z-index:20;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;background:#efe7d8f2!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid #00000012!important;padding:12px 0 10px!important;margin-bottom:28px!important}
+.studio-top .sg-back{all:unset;cursor:pointer;font:15px Georgia,serif!important;color:#2b2017!important;padding:4px 10px 4px 0}
+.studio-nav-bar{display:flex!important;gap:20px!important;width:auto!important;align-items:center;grid-template-columns:none!important}
+.studio-nav-bar a{all:unset!important;cursor:pointer!important;font:15px Georgia,serif!important;letter-spacing:.03em!important;color:#6b5844!important;padding:4px 0 3px!important;border-bottom:1.5px solid transparent!important}
+.studio-nav-bar a:hover{color:#2b2017!important}
+#stSave{all:unset!important;cursor:pointer!important;font:13px Georgia,serif!important;color:#6b5844!important;margin-left:4px!important;display:inline-flex!important;align-items:center;gap:6px}
+#stSave:disabled{opacity:.6!important}
+@media(max-width:680px){
+ .studio-top{position:fixed!important;left:0;right:0;top:0;margin:0!important;padding:calc(10px + env(safe-area-inset-top)) 16px 10px!important}
+ .studio-top .sg-back{display:none!important}
+ .studio-nav-bar{width:100%!important;justify-content:space-between!important;gap:12px!important}
+ .studio-nav-bar a{font-size:13.5px!important}#stSave{font-size:12.5px!important}
+ body{padding-top:56px}
+}
 </style></head>
 <body>
 <main>
-  <header class="studio-top"><a class="studio-logo" href="./">S&amp;G <span>/ ENGLISH LAB</span></a><nav class="studio-nav-bar" aria-label="상단 메뉴"><a href="./">HOME</a><a href="./?studio=review">ARCHIVE</a><a href="./?studio=records">RECORDS</a><a href="./?studio=settings">SETTINGS</a><button type="button" id="stSave" title="이 기기 기록을 서버에 바로 저장">저장</button></nav></header>
+  <header class="studio-top"><a class="studio-logo sg-back" href="./" aria-label="홈으로">‹ Back</a><nav class="studio-nav-bar" aria-label="상단 메뉴"><a href="./">Home</a><a href="./?studio=review">Archive</a><a href="./?studio=records">Records</a><a href="./?studio=settings">Settings</a><button type="button" id="stSave" title="이 기기 기록을 서버에 바로 저장">Save</button></nav></header>
   <div class="studio-layout">
   <aside class="studio-desk" id="studioDesk" aria-label="연습 조작"><div class="studio-clip desk-clip" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 92">
   <defs>
