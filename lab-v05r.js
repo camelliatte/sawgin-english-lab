@@ -682,10 +682,10 @@ function lastBackupAt(){try{return localStorage.getItem(V08_BACKUP_KEY)||null;}c
 function lastSyncError(){try{return JSON.parse(localStorage.getItem(V08_SYNC_ERR_KEY)||'null');}catch{return null;}}
 function refreshSaveUI(){
  if(cloudBusy||Date.now()<transientUntil)return;const st=saveState(),btn=$('cloudSaveTop'),ind=$('cloudIndicator'),dirty=st.login&&st.dirty;
- if(btn){btn.disabled=false;btn.innerHTML='저장<span class="save-dot'+(dirty?'':' off')+'" aria-hidden="true"></span>';btn.classList.toggle('dirty',dirty);btn.title=dirty?'서버에 저장 안 한 변경 있음':'이 기기 기록을 서버에 저장';}
+ if(btn){btn.disabled=false;btn.innerHTML='<span class="lbl"><i>저장</i></span><span class="save-dot'+(dirty?'':' off')+'" aria-hidden="true"></span>';btn.classList.toggle('dirty',dirty);btn.title=dirty?'서버에 저장 안 한 변경 있음':'이 기기 기록을 서버에 저장';}
  if(ind){ind.classList.toggle('dirty',dirty);ind.innerHTML=!st.login?'로컬 모드 · 서버 저장은 Settings에서 로그인':dirty?'<span class="save-dot" aria-hidden="true"></span>서버에 저장 안 한 변경 있음 · 마지막 저장 '+esc(v08Ago(st.at)):'✓ 서버와 같아 · 마지막 저장 '+esc(v08Ago(st.at));}
 }
-cloudStatus=function(message){const el=$('cloudIndicator'),btn=$('cloudSaveTop');if(el){el.classList.remove('dirty');el.textContent='CLOUD · '+message;}if(btn){btn.disabled=cloudBusy;if(cloudBusy)btn.textContent='저장 중…';}transientUntil=cloudBusy?Infinity:Date.now()+2500;clearTimeout(saveUITimer);if(!cloudBusy)saveUITimer=setTimeout(()=>{transientUntil=0;refreshSaveUI();},2600);};
+cloudStatus=function(message){const el=$('cloudIndicator'),btn=$('cloudSaveTop');if(el){el.classList.remove('dirty');el.textContent='CLOUD · '+message;}if(btn){btn.disabled=cloudBusy;if(cloudBusy)btn.innerHTML='<span class="lbl"><i>저장 중…</i></span>';}transientUntil=cloudBusy?Infinity:Date.now()+2500;clearTimeout(saveUITimer);if(!cloudBusy)saveUITimer=setTimeout(()=>{transientUntil=0;refreshSaveUI();},2600);};
 const cloudPushManual071=cloudPushManual;
 cloudPushManual=async function(){await cloudPushManual071();const text=$('cloudIndicator')?.textContent||'';try{if(/서버 저장 실패/.test(text))localStorage.setItem(V08_SYNC_ERR_KEY,JSON.stringify({at:new Date().toISOString()}));else if(/서버 저장 완료|이미 서버와 같아/.test(text))localStorage.removeItem(V08_SYNC_ERR_KEY);}catch{}if(view.page==='settings')render();};
 const cloudPullManual071=cloudPullManual;
@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.7.0 · 선반 · 카세트'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.7.1 · 방 한 면'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -1980,22 +1980,24 @@ settings=function(){const html=settings161().replace(/v1\.6\.0 · 보드 자석/
 const SHI='shelf/';
 const SH_BOOKS={vocab:'book-vocab',guide:'book-guide',writing:'book-practice',journal:'book-journal'};
 function shTapeHTML(){return `<span class="sh-tape"><img src="${SHI}tape.webp" alt=""><img class="reel r0" src="${SHI}reel0.webp" alt=""><img class="reel r1" src="${SHI}reel1.webp" alt=""></span>`;}
-function shStat(){if(tapeBusy)return '● '+tapeBusy;if(!tapeCur)return 'TAPE · 눌러서 카세트 열기';return (tapeAud.paused?'■ ':'▶ ')+epDash(tapeCur.key)+' · '+tapeCur.count+' LINES · '+tapeFmt(tapeCur.total);}
+function shStat(){if(tapeBusy)return '● '+tapeBusy;if(!tapeCur)return 'TAPE · 눌러서 카세트 열기';return (tapeAud.paused?'■ ':'► ')+epDash(tapeCur.key)+' · '+tapeCur.count+' LINES · '+tapeFmt(tapeCur.total);}
 shelfHTML=function(){
  const books=SHELF.filter(b=>SH_BOOKS[b.mode]).map(b=>`<button class="sh-book sh-${b.mode}" data-action="book" data-mode="${b.mode}" aria-label="${attr(b.label)} 열기"><img src="${SHI}${SH_BOOKS[b.mode]}.webp" alt="" decoding="async"></button>`).join('');
  return `<div class="shelf-label eyebrow">THE SHELF · ${SHELF.length} VOLUMES</div><div class="shelf2${tapeAud.paused?'':' playing'}">
- <div class="sh-tier sh-t-books"><div class="sh-row">${books}<span class="sh-sp"></span><img class="sh-deco sh-frame" src="${SHI}frame-cat.webp" alt=""><img class="sh-deco sh-globe" src="${SHI}globe.webp" alt=""></div><i class="sh-plank" aria-hidden="true"></i></div>
- <div class="sh-tier sh-t-radio"><div class="sh-row"><button class="sh-radio" data-cas="open" aria-label="카세트 열기"><img class="sh-rimg" src="${SHI}radio.webp" alt=""><span class="sh-win">${shTapeHTML()}</span></button><img class="sh-deco sh-stick" src="${SHI}candlestick.webp" alt=""><img class="sh-deco sh-jar" src="${SHI}candle-jar.webp" alt=""><span class="sh-sp"></span><img class="sh-ivy" src="${SHI}ivy.webp" alt=""></div><i class="sh-plank" aria-hidden="true"></i><div class="sh-stat" id="shStat">${esc(shStat())}</div></div></div>`;};
+ <div class="sh-tier sh-t-books"><div class="sh-row">${books}<span class="sh-sp"></span><img class="sh-deco sh-dino" src="${SHI}plush-dino.webp" alt="" loading="lazy"><img class="sh-deco sh-frame" src="${SHI}frame-cat.webp" alt=""><img class="sh-deco sh-globe" src="${SHI}globe.webp" alt=""></div><i class="sh-plank" aria-hidden="true"></i></div>
+ <div class="sh-tier sh-t-radio"><div class="sh-row"><button class="sh-radio" data-cas="open" aria-label="카세트 열기"><img class="sh-rimg" src="${SHI}radio.webp" alt=""><span class="sh-win">${shTapeHTML()}</span></button><img class="sh-deco sh-stick" src="${SHI}candlestick.webp" alt=""><img class="sh-deco sh-bear" src="${SHI}plush-bear.webp" alt="" loading="lazy"><span class="sh-sp"></span><img class="sh-ivy" src="${SHI}ivy.webp" alt=""></div><i class="sh-plank" aria-hidden="true"></i><div class="sh-stat" id="shStat">${esc(shStat())}</div></div></div>`;};
 let casOpenRow=null;
 const CAS_KN={repeat:[[1,2,3],['1','2','3'],[-45,0,45]],gap:[[1,1.5,2],['×1','×1.5','×2'],[-45,0,45]],speed:[[0.8,1,1.2],['0.8','1.0','1.2'],[-45,0,45]],loop:[[0,1],['OFF','ON'],[-35,35]]};
 function casKnob(k,lbl){const o=tapeOpts(),d=CAS_KN[k],val=k==='loop'?(o.loop?1:0):o[k],i=Math.max(0,d[0].indexOf(val));return `<div class="cs-kn"><button class="cs-knb" data-cas="knob" data-k="${k}" aria-label="${lbl} 바꾸기 · 지금 ${d[1][i]}"><img src="${SHI}knob.webp" alt="" style="transform:rotate(${d[2][i]}deg)"></button><span class="cs-kl">${lbl}</span><b class="cs-kv">${d[1][i]}</b></div>`;}
-function casKey(act,lbl,icon,cls){return `<div class="cs-key"><span class="cs-kt">${lbl}</span><button class="cs-k ${cls||''}" data-tape="${act}" aria-label="${lbl}">${icon}<i aria-hidden="true"></i></button></div>`;}
+const IC=(()=>{const s=(w,h,vb,d)=>`<svg class="ic" width="${w}" height="${h}" viewBox="${vb}" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;const rew='M10 0v12L2 6zM19 0v12L11 6z',ff='M1 0v12l8-6zM10 0v12l8-6z',pl='M0 0l10 6-10 6z',pa='M0 0h3v12H0zM5 0h3v12H5z',st='M0 0h10v10H0z',rc='M5 0a5 5 0 1 0 .01 0z';
+ return {rew:s(19,12,'0 0 20 12',rew),ff:s(19,12,'0 0 20 12',ff),play:s(10,12,'0 0 10 12',pl),pause:s(8,12,'0 0 8 12',pa),stop:s(10,10,'0 0 10 10',st),rec:s(10,10,'0 0 10 10',rc),rewS:s(12,8,'0 0 20 12',rew),ffS:s(12,8,'0 0 20 12',ff),playS:s(6,8,'0 0 10 12',pl),stopS:s(7,7,'0 0 10 10',st)};})();
+function casKey(act,lbl,icon,cls,name){return `<div class="cs-key"><span class="cs-kt">${lbl}</span><button class="cs-k ${cls||''}" data-tape="${act}" aria-label="${name||lbl}">${icon}<i aria-hidden="true"></i></button></div>`;}
 function casLcd(){const eps=tapeEpsList||[];
  if(tapeEpsList==null&&!tapeCur)return `<div class="cl-top"><span>LOADING…</span><span></span></div><div class="cl-txt">받아둔 음성을 찾는 중…</div>`;
  if(tapeEpsList&&!eps.length)return `<div class="cl-top"><span>NO TAPE</span><span></span></div><div class="cl-txt">받아둔 녹음 음성이 없어.</div><div class="cl-row"><span class="cl-meta">스튜디오에서 에피 음성을 먼저 받아 줘.</span></div>`;
  const ep=tapeCurEp()||(tapeCur&&tapeCur.key),v=tapeCur&&tapeCur.key===ep?tapeCur:null,dirty=tapeDirty||(v&&tapeNowSig&&tapeNowSig!==v.sig);
  let top,txt='',meta='',time='',prog=0;
- if(v){const k=tapeIdx(),m=v.marks[k],ln=m?tapeLineText(ep,m.id):null;txt=ln?ln.en:'';meta=(m?m.id:'')+(ln&&ln.who?' · '+ln.who.toUpperCase():'')+' · REPEAT '+tapeOpts().repeat+(tapeOpts().loop?' · LOOP':'');time=tapeFmt(tapeAud.currentTime)+' / '+tapeFmt(v.total);prog=v.total?Math.min(100,tapeAud.currentTime/v.total*100):0;top=(tapeAud.paused?'■ ':'▶ ')+String(k+1).padStart(2,'0')+' / '+String(v.marks.length).padStart(2,'0')+' · '+epDash(ep);}
+ if(v){const k=tapeIdx(),m=v.marks[k],ln=m?tapeLineText(ep,m.id):null;txt=ln?ln.en:'';meta=(m?m.id:'')+(ln&&ln.who?' · '+ln.who.toUpperCase():'')+' · REPEAT '+tapeOpts().repeat+(tapeOpts().loop?' · LOOP':'');time=tapeFmt(tapeAud.currentTime)+' / '+tapeFmt(v.total);prog=v.total?Math.min(100,tapeAud.currentTime/v.total*100):0;top=(tapeAud.paused?'■ ':'► ')+String(k+1).padStart(2,'0')+' / '+String(v.marks.length).padStart(2,'0')+' · '+epDash(ep);}
  else{top='■ '+(ep?epDash(ep):'');txt='아직 녹음 안 한 테이프';meta='PLAY나 RECORD를 누르면 녹음해.';}
  if(tapeBusy)top='● '+tapeBusy;else if(tapeErr){top='! 녹음 못 함';meta=tapeErr;}else if(dirty)top='● 변경됨 · PLAY 누르면 녹음';
  return `<div class="cl-top"><span>${esc(top)}</span><span>${esc(time)}</span></div><div class="cl-txt">${esc(txt)}</div><div class="cl-row"><span class="cl-meta">${esc(meta)}</span><span class="cl-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div><div class="cl-bar"><i style="width:${prog.toFixed(1)}%"></i></div>`;}
@@ -2006,7 +2008,7 @@ function casDeck(){return `<div class="cs-deck${tapeAud.paused?'':' on'}${tapeBu
  <div class="cs-win">${shTapeHTML()}<span class="cs-glass" aria-hidden="true"></span><span class="cs-auto">AUTO STOP ⊿</span></div>
  <div class="cs-lcd" id="csLcd">${casLcd()}</div>
  <div class="cs-knobs">${casKnob('repeat','REPEAT')}${casKnob('gap','GAP')}${casKnob('speed','SPEED')}${casKnob('loop','LOOP')}</div>
- <div class="cs-keys">${casKey('rec','RECORD','●','red')}${casKey('prev','◀◀ REW','◀◀')}${casKey('play','PLAY ▶','▶❚❚','play')}${casKey('next','F.FWD ▶▶','▶▶')}${casKey('stop','STOP ■','■')}</div></div>`;}
+ <div class="cs-keys">${casKey('rec','RECORD',IC.rec,'red','RECORD')}${casKey('prev',IC.rewS+' REW',IC.rew,'','REW')}${casKey('play','PLAY '+IC.playS,IC.play+IC.pause,'play','PLAY')}${casKey('next','F.FWD '+IC.ffS,IC.ff,'','F.FWD')}${casKey('stop','STOP '+IC.stopS,IC.stop,'','STOP')}</div></div>`;}
 function casJ(ep){const p=tapeDialog(ep),all=tapeAllIds(ep),ids=all.slice(0,TAPE_MAX),byId=new Map(((p&&p.lines)||[]).map(l=>[String(l.id),l])),has=tapeManHas||new Set(),eps=tapeEpsList||[];
  const sel=eps.length?`<label class="cj-sel"><select class="cj-ep" data-tape-ep aria-label="테이프 에피">${eps.map(e=>`<option value="${attr(e)}" ${e===ep?'selected':''}>${esc(epDash(e))}</option>`).join('')}</select> ▾</label>`:'';
  const row=id=>{const l=byId.get(id),op=casOpenRow===id,na=!has.has(id);return `<div class="cj-tr${op?' open':''}${na?' na':''}" data-row="${attr(id)}"><button class="cj-dot" data-tape="tog" data-id="${attr(id)}" aria-label="테이프에서 빼기">●</button><span class="cj-id">${esc(id)}</span><button class="cj-t" data-cas="row" data-id="${attr(id)}"><small>${esc(l?l.speaker||'':'')}</small>${esc(l?l.en:'(대본에 없는 줄)')}${na?' <i>· 음성 없음</i>':''}${op?`<span class="cj-ko">${esc(l&&l.ko||'')}</span><span class="cj-hint">${na?'음성이 없어 재생할 수 없어':'<b class="h1">한 번 더 누르면 여기부터 재생</b><b class="h2">♪ 지금 재생 중</b>'}</span>`:''}</button></div>`;};
@@ -2038,6 +2040,19 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ca
  else if(a==='row'){const id=b.dataset.id;if(casOpenRow!==id){casOpenRow=id;tapeUI();return;}if(!(tapeManHas||new Set()).has(id))return;if(tapeDirty||!tapeCur){await tapeEnsure(false,true);}const k=tapeCur?tapeCur.marks.findIndex(m=>m.id===id):-1;if(k<0){toast('이 줄은 테이프에 없어 · 음성을 먼저 받아 줘.');return;}tapeSeek(k);tapePlay();}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('casOv'))casClose();});
 settings=function(){return settings161().replace(/v1\.6\.0 · 보드 자석/,'v1.7.0 · 선반 · 카세트');};
+
+/* ---------- v1.7.1 · room wall: header off, real fridge, LP record, plates ---------- */
+const home171=home;
+home=function(){return home171().replace('<div class="eyebrow">PERSONAL LANGUAGE ARCHIVE</div><h1>My Learning Library.</h1>','');};
+const frLP171=frLP;
+frLP=function(){const s=frLastStudio();if(!s.code)return frLP171();return frLP171().replace('<span class="fr-hole"></span>',`<span class="fr-hole"></span><img class="fr-recimg" src="records/${attr(s.code)}.webp" alt="" onerror="this.remove()">`);};
+function frImgSync(){const f=document.querySelector('.fridge');if(!f)return;const w=f.offsetWidth,H=f.offsetHeight;if(!w||!H)return;
+ const k=w/1176,g=f.querySelector('.fr-groove'),gy=g?g.offsetTop+g.offsetHeight/2:H*.55,capH=140*k,bandH=180*k,bandG=94*k,footH=72*k,b1=Math.max(10,gy-capH-bandG),b2=Math.max(10,H-capH-b1-bandH-footH);
+ let d=f.querySelector('.fr-img');if(!d){d=document.createElement('div');d.className='fr-img';d.setAttribute('aria-hidden','true');d.innerHTML='<img src="shelf/fr-cap.webp" alt=""><i class="b1"></i><img src="shelf/fr-band.webp" alt=""><i class="b2"></i><img src="shelf/fr-foot.webp" alt="">';f.prepend(d);}
+ d.querySelector('.b1').style.height=b1+'px';d.querySelector('.b2').style.height=b2+'px';}
+const render171=render;
+render=function(){render171();requestAnimationFrame(frImgSync);};
+let frRz=0;addEventListener('resize',()=>{clearTimeout(frRz);frRz=setTimeout(frImgSync,120);});
 
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};
