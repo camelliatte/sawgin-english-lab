@@ -1214,7 +1214,41 @@ body.not-home #navBack{display:inline-flex}
 .gp-foot button{all:unset;cursor:pointer;padding:9px 16px;border-radius:999px;font:13px Georgia,serif;box-shadow:inset 0 0 0 1px #8a6420;color:#5a3a0a}
 .gp-foot .pri{background:#5a3a0a;color:#fbf1d8;box-shadow:none}
 
-</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v1.9.1b · GALLERY</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
+
+/* ===== v1.9.2 · 책 목차 + 상단 고정 ===== */
+html{scrollbar-gutter:stable}
+header.top nav.nav #cloudSaveTop .save-dot.off{display:inline-block!important;visibility:hidden!important}
+@media(min-width:681px){header.top #cloudIndicator{flex:0 0 250px!important;width:250px!important;max-width:250px!important}}
+.toc2{max-width:760px;margin:8px auto 40px}
+.tc-h{font:500 24px Georgia,serif;letter-spacing:.3em;text-align:center;margin:18px 0 4px;color:#2b2017}
+.tc-sub{text-align:center;font:10px Arial,sans-serif;letter-spacing:.32em;color:#8a7a66}
+.tc-chips{display:flex;gap:18px;justify-content:center;margin:16px 0 14px}
+.tc-chip{all:unset;cursor:pointer;font:14px Georgia,serif;color:#8a7a66;padding:2px 0 3px;border-bottom:1.5px solid transparent}
+.tc-chip.on{color:#2b2017;border-bottom-color:#2b2017}
+.tc-chip:focus-visible,.tc-row:focus-visible,.tc-link:focus-visible{outline:2px solid #3b5a9a;outline-offset:3px}
+.tc-rule{border-top:1px solid #3a2a1c55;margin:0 0 6px}.tc-rule.b{margin:8px 0 0}
+.tc-list{position:relative;--ind:58px}
+.tc-row{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;align-items:center;width:calc(100% - var(--ind));margin-left:var(--ind);min-height:46px;padding:6px 4px 6px 8px;color:#2b2017;font:15px Georgia,'Noto Serif KR',serif;-webkit-tap-highlight-color:transparent;border-radius:3px}
+.tc-row:hover{background:#ead9b333}
+.tc-n{font:600 12px Arial,sans-serif;letter-spacing:.06em;color:#6b5a48;width:62px;flex:none}
+.tc-t{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-d{flex:1 1 0;min-width:12px;border-bottom:1.5px dotted #b9a98f;margin:0 8px;transform:translateY(5px)}
+.tc-p{flex:none;font:12px Georgia,serif;color:#8a7a66;min-width:34px;text-align:right}
+.tc-row.done .tc-t{color:#7a6b58}
+.tc-row.cur{background:linear-gradient(90deg,#ead9b366,transparent 75%)}
+.tc-row.cur .tc-n{color:#2b2017;font-size:13px}.tc-row.cur .tc-t{font-weight:600}.tc-row.cur .tc-p{color:#3a2412;font-weight:600}
+.tc-clip{position:absolute;left:-58px;top:50%;width:62px;transform:translateY(-58%);filter:drop-shadow(1px 3px 2px #0005);pointer-events:none}
+.tc-stamp{display:inline-flex;width:22px;height:22px;border-radius:50%;border:1.5px solid #8a6420;color:#8a6420;align-items:center;justify-content:center;font:bold 11px Georgia;transform:rotate(-12deg);box-shadow:inset 0 0 0 2px #f6f0e2,inset 0 0 0 3px #8a642066}
+.tc-stamp.red{border-color:#8a3a2e;color:#8a3a2e;box-shadow:inset 0 0 0 2px #f6f0e2,inset 0 0 0 3px #8a3a2e55}
+.tc-draft{font:italic 12px Georgia;color:#8a6b3a}
+.tc-sec{font:10px Arial,sans-serif;letter-spacing:.24em;color:#8a7a66;margin:18px 0 2px 66px}
+.tc-empty{text-align:center;font:14px Georgia,'Noto Serif KR',serif;color:#8a7a66;margin:26px 0}
+.tc-foot{display:flex;justify-content:center;gap:22px;margin-top:16px}
+.tc-link{all:unset;cursor:pointer;font:13px Georgia,serif;color:#8a6b3a}
+@media(min-width:900px){.tc-list{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--half),auto);grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:36px;--ind:84px}.tc-row{font-size:16px}.tc-clip{left:-82px;width:84px}.toc2{max-width:none}}
+@media(max-width:680px){.tc-row{font-size:14.5px;padding:6px 2px 6px 6px}.tc-n{width:56px;font-size:11px}.tc-p{min-width:30px}.tc-h{font-size:21px;letter-spacing:.24em}}
+
+</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v1.9.2 · CONTENTS</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
 const SUPABASE_URL='https://qyrrtzilvdedzttvpn hg.supabase.co'.replace(' ','');
 const SUPABASE_PUBLIC_KEY='sb_publishable_qMf8WTxhz8JdbwiMcsGtSQ_yJY1vw4C';
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudTimer=null,cloudBusy=false,cloudDirty=false,cloudUpdatedAt=null;

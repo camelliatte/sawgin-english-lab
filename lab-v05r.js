@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.9.1b · 진열장 갤러리'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.9.2 · 책 목차'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -2165,6 +2165,39 @@ render=function(){render190();document.body.classList.toggle('not-home',view.pag
 {const tp=document.querySelector('header.top');if(tp&&!document.getElementById('navBack')){const b=document.createElement('button');b.id='navBack';b.type='button';b.innerHTML='‹ Back';b.setAttribute('aria-label','뒤로');b.onclick=navBack;tp.prepend(b);}}
 {const hh=()=>{const t=document.querySelector('header.top');if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px');};hh();addEventListener('resize',hh);if(window.ResizeObserver){const t=document.querySelector('header.top');if(t)new ResizeObserver(hh).observe(t);}}
 setTimeout(()=>{try{if(!history.state||!history.state.p)history.replaceState({p:view.page,m:view.mode,e:view.ep||null,i:0},'');}catch(_){}},0);
+
+/* ---------- v1.9.2 · 책 목차 (CONTENTS) ---------- */
+const TOC_TITLES={vocab:'VOCABULARY',guide:'WRITING GUIDE',writing:'PRACTICE',journal:'WRITING JOURNAL'};
+let tocFilter={};
+function tocKeys(mode){const s0=db.settings['sort_'+mode],f0=view.filterEpisode;let k=[];try{db.settings['sort_'+mode]='recent';view.filterEpisode='';k=packList(mode);}finally{db.settings['sort_'+mode]=s0;view.filterEpisode=f0;}
+ return k.slice().sort((a,b)=>{const ea=db.packs[mode][a].episode,eb=db.packs[mode][b].episode;return String(ea).localeCompare(String(eb),undefined,{numeric:true})||a.localeCompare(b,undefined,{numeric:true});});}
+function tocEpTitle(ep){return String(epTitleOnly(ep)||'').split(' · ')[0].trim();}
+function tocRow2(o){return `<button class="tc-row ${o.state}${o.cur?' cur':''}" ${o.attrs}>${o.cur?'<img class="tc-clip" src="shelf/handclip.webp" alt="" aria-hidden="true">':''}<span class="tc-n">${esc(o.no)}</span><span class="tc-t">${esc(o.title)}</span><span class="tc-d" aria-hidden="true"></span><span class="tc-p">${o.prog}</span></button>`;}
+const TC_STAMP='<span class="tc-stamp" aria-label="완료">✓</span>';
+function tocList(rows){if(!rows.length)return '';const half=Math.ceil(rows.length/2);return `<div class="tc-list" style="--half:${half}">${rows.map(tocRow2).join('')}</div>`;}
+function tocPackRows(mode){const keys=tocKeys(mode),cur=db.settings.bookMemory?.[mode]?.pack,per={};keys.forEach(k=>{const e=db.packs[mode][k].episode;per[e]=(per[e]||0)+1;});
+ return keys.map(k=>{const p=db.packs[mode][k],[done,all]=count(mode,k),fin=all>0&&done>=all,ep=p.episode;let t=tocEpTitle(ep)||p.title||ep;
+  if(per[ep]>1){const s=String(p.title||'').replace(/^EP[\d._\- ]+\s*·\s*/i,'');if(s&&s!==t)t+=' · '+s;}
+  return {no:epDash(ep),title:t,state:fin?'done':done>0?'doing':'todo',cur:k===cur,prog:fin?TC_STAMP:`${done}/${all}`,attrs:`data-action="open-pack" data-pack="${attr(k)}" aria-label="${attr(epDash(ep)+' '+t)} 열기"`};});}
+function tocJournalRows(){const eps=(typeof journalEpisodes==='function'?journalEpisodes():[]).slice().sort((a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true}));
+ const all=[];eps.forEach(e=>journalPrompts(e).forEach(r=>all.push({...r,ep:e})));const ids=new Set(all.map(r=>r.x.id));
+ const ents=Object.values(db.journalEntries||{});const last=ents.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];
+ const lab={todo:'',writing:'<span class="tc-draft">draft</span>',check:TC_STAMP,stamp:'<span class="tc-stamp red" aria-label="첨삭">✎</span>'};
+ const rows=all.map(r=>{const en=findEntryFor(r.x.id,'essay'),k=entryStatus(en);return {no:epDash(r.ep),title:r.x['제목']||r.x.localId||'글감',state:(k==='check'||k==='stamp')?'done':k==='writing'?'doing':'todo',cur:!!(last&&en&&en.id===last.id),prog:lab[k]||'',attrs:`data-action="toc-open" data-pack="${attr(r.key)}" data-item="${attr(r.x.id)}"`};});
+ const free=ents.filter(e=>!ids.has(e.source)).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).map(e=>{const k=entryStatus(e);return {no:e.episodes?.[0]?epDash(e.episodes[0]):(e.date||'').slice(5).replace('-','.'),title:e.title||'제목 없는 글',state:(k==='check'||k==='stamp')?'done':k==='writing'?'doing':'todo',cur:!!(last&&e.id===last.id),prog:lab[k]||'',attrs:`data-action="edit-entry" data-entry="${attr(e.id)}"`};});
+ return {rows,free};}
+function tocPage(mode){const f=tocFilter[mode]||'all',pass=o=>f==='all'||(f==='done'?o.state==='done':o.state!=='done');
+ let body='',free='';
+ if(mode==='journal'){const j=tocJournalRows();body=tocList(j.rows.filter(pass));const fr=j.free.filter(pass);if(fr.length)free=`<div class="tc-sec">FREE PAGES</div>${tocList(fr)}`;}
+ else body=tocList(tocPackRows(mode).filter(pass));
+ const empty=!body&&!free?`<p class="tc-empty">${f==='done'?'아직 끝낸 팩이 없어.':f==='doing'?'모두 끝냈어!':'아직 학습팩이 없어. Settings에서 가져와 줘.'}</p>`:'';
+ const chip=(v,l)=>`<button class="tc-chip${f===v?' on':''}" data-tocf="${v}" aria-pressed="${f===v}">${l}</button>`;
+ const links=mode==='journal'?`<button class="tc-link" data-action="new-entry">+ New page</button><button class="tc-link" onclick="$('filepick').click()">+ Import MD</button>`:`<button class="tc-link" onclick="$('filepick').click()">+ Import MD</button><button class="tc-link" data-action="toggle-edit">Edit</button>`;
+ return `<section class="toc2" aria-label="${attr(TOC_TITLES[mode])} 목차"><h1 class="tc-h">${TOC_TITLES[mode]}</h1><div class="tc-sub">CONTENTS</div><div class="tc-chips">${chip('all','All')}${chip('doing','In progress')}${chip('done','Done')}</div><div class="tc-rule"></div>${body}${free}${empty}<div class="tc-rule b"></div><div class="tc-foot">${links}<input id="filepick" type="file" accept=".md,.markdown" multiple class="hidden" onchange="loadFile(event)"></div></section>`;}
+const library192=library;
+library=function(){if(editPacks&&view.mode!=='journal')return library192();return tocPage(view.mode);};
+journalHome=function(){return tocPage('journal');};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tocf]');if(!b)return;e.preventDefault();tocFilter[view.mode]=b.dataset.tocf;render();},true);
 
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};
