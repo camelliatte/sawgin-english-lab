@@ -2140,7 +2140,7 @@ function galSheetHTML(){const A=galAwards(),T=galTrophies(),ownA=new Set(A.map(x
  const a=SEALS.map(s=>cell('a',s[0],'gallery/awards/'+s[0]+'.webp',s[1],ownA.has(s[0]),galSel.a.indexOf(s[0])+1)).join('');
  const t=T.length?T.map(x=>cell('t',x.id,x.img,x.label,true,galSel.t.indexOf(x.id)+1)).join(''):'<p style="font:13px Georgia,serif;color:#8a7a66;margin:0">에피소드 네 권을 다 마치면 트로피가 생겨.</p>';
  return `<div class="gp-ov" data-gal="bg"><section class="gp-sheet" role="dialog" aria-modal="true" aria-label="진열 편집"><div class="gp-head"><div><span class="eb">GLASS CASE · EDIT</span><strong>진열 편집</strong></div><button class="gp-x" data-gal="close" aria-label="닫기">×</button></div>
- <div class="gp-sec"><h4>FRAMES <small>· 액자 최대 4개 (폰은 앞 3개) · ${ownA.size}/${SEALS.length}</small></h4><div class="gp-grid">${a}</div></div>
+ <div class="gp-sec"><h4>FRAMES <small>· 액자 최대 4개 · 새로 고른 게 맨 앞 (폰은 앞 3개만 보여) · ${ownA.size}/${SEALS.length}</small></h4><div class="gp-grid">${a}</div></div>
  <div class="gp-sec"><h4>TROPHIES <small>· 트로피 최대 3개 · ${ownT.size}개</small></h4><div class="gp-grid">${t}</div></div>
  <div class="gp-foot"><button data-gal="auto">최근 순으로</button><button class="pri" data-gal="save">진열하기</button></div></section></div>`;}
 function galOpen(){const fr=galPick(galAwards(),db.settings.galleryFrames,4).map(x=>x.id),tr=galPick(galTrophies(),db.settings.galleryTrophies,3).map(x=>x.id);galSel={a:fr,t:tr};galDraw();}
@@ -2149,7 +2149,7 @@ function galClose(){galSel=null;document.querySelector('.gp-ov')?.remove();}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gal]');if(!b)return;const k=b.dataset.gal;
  if(k==='bg'&&e.target!==b)return;e.preventDefault();e.stopPropagation();
  if(k==='open')return galOpen();if(k==='close'||k==='bg')return galClose();
- if(k==='t'){const arr=b.dataset.k==='a'?galSel.a:galSel.t,max=b.dataset.k==='a'?4:3,id=b.dataset.id,i=arr.indexOf(id);if(i>=0)arr.splice(i,1);else{if(arr.length>=max)arr.shift();arr.push(id);}return galDraw();}
+ if(k==='t'){const arr=b.dataset.k==='a'?galSel.a:galSel.t,max=b.dataset.k==='a'?4:3,id=b.dataset.id,i=arr.indexOf(id);if(i>=0)arr.splice(i,1);else{arr.unshift(id);if(arr.length>max)arr.pop();}return galDraw();}
  if(k==='auto'){delete db.settings.galleryFrames;delete db.settings.galleryTrophies;save();galClose();render();toast('최근 받은 순으로 진열');return;}
  if(k==='save'){db.settings.galleryFrames=galSel.a.slice();db.settings.galleryTrophies=galSel.t.slice();save();galClose();render();toast('진열 완료');}
 },true);
