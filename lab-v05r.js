@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.7.1 · 방 한 면'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.8.0 · 진열장'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -2053,6 +2053,36 @@ function frImgSync(){const f=document.querySelector('.fridge');if(!f)return;cons
 const render171=render;
 render=function(){render171();requestAnimationFrame(frImgSync);};
 let frRz=0;addEventListener('resize',()=>{clearTimeout(frRz);frRz=setTimeout(frImgSync,120);});
+
+/* ---------- v1.8.0 · 진열장 (cabinet home) ---------- */
+function cabTagHTML(busy){const st=saveState(),k=busy?'busy':!st.login?'local':st.dirty?'dirty':'ok';return `<i class="led ${k}"></i>${k==='busy'?'SAVING':k==='local'?'LOCAL':k==='dirty'?'UNSAVED':'SAVED'}`;}
+function cabHTML(){
+ const books=SHELF.filter(b=>SH_BOOKS[b.mode]).slice(0,4).map((b,i)=>`<button class="cab-bk b${i} sh-${b.mode}" data-action="book" data-mode="${b.mode}" aria-label="${attr(b.label)} 열기"><img src="${SHI}${SH_BOOKS[b.mode]}.webp" alt="" decoding="async"></button>`).join('');
+ const board=corkHTML160().replace(/<div class="ck ck-lp">[\s\S]*?<\/div><div class="ck ck-pol">/,'<div class="ck ck-pol">').replace('<section class="cork"','<section class="cork chalk"').replace('aria-label="코르크 보드"','aria-label="칠판"');
+ const s=frLastStudio();
+ return `<section class="cab${tapeAud.paused?'':' playing'}" aria-label="진열장"><div class="cab-top"><button class="cab-spk" data-cas="open" aria-label="카세트 열기"><img src="${SHI}speaker.webp" alt="" decoding="async"><span class="cab-logo" aria-hidden="true">Saw &amp; Gin</span><span class="cab-led" aria-hidden="true"></span></button><a class="cab-tt" href="./script-studio.html" aria-label="Script Studio 열기${s.code?' · '+attr(s.label):''}"><img src="${SHI}turntable.webp" alt="" decoding="async"></a><span class="cab-sp"></span><img class="cab-ivy" src="${SHI}ivy.webp" alt="" decoding="async"></div><div class="cab-body"><span class="cab-plq" aria-hidden="true">SAW &amp; GIN · ENGLISH LAB</span>${books}<div class="cab-bd"><div class="cab-cv">${board}</div></div><button class="cab-slot" type="button" onclick="cloudPushManual()" aria-label="서버에 저장"></button><span class="cab-tag" id="cabTag">${cabTagHTML()}</span></div></section>`;}
+function cabFit(){document.querySelectorAll('.cab-bd').forEach(bd=>{const cv=bd.querySelector('.cab-cv');if(!cv)return;const w=bd.clientWidth,h=bd.clientHeight;if(!w||!h)return;const s=Math.min(w*.92/480,h*.92/470);cv.style.transform=`translate(${(w-480*s)/2}px,${(h-470*s)/2}px) scale(${s})`;});}
+const home180=home;
+home=function(){const c0=corkHTML,s0=shelfHTML;corkHTML=cabHTML;shelfHTML=()=>'';try{return home180();}finally{corkHTML=c0;shelfHTML=s0;}};
+boardIds=function(){return [];};
+const frPickHTML180=frPickHTML;
+frPickHTML=function(){return frPickHTML180().replace(/<div class="fp-tabs"[\s\S]*?<\/div>/,'').replace(' · 보드에 붙은 자석을 고르면 냉장고로 옮겨져','');};
+const shSync180=shSync;
+shSync=function(){shSync180();document.querySelectorAll('.cab').forEach(c=>c.classList.toggle('playing',!tapeAud.paused));};
+const refreshSaveUI180=refreshSaveUI;
+refreshSaveUI=function(){refreshSaveUI180();if(cloudBusy||Date.now()<transientUntil)return;const t=document.getElementById('cabTag');if(t)t.innerHTML=cabTagHTML();};
+const cloudStatus180=cloudStatus;
+cloudStatus=function(m){cloudStatus180(m);const t=document.getElementById('cabTag');if(t)t.innerHTML=cabTagHTML(!!cloudBusy);};
+/* fridge: image handles become magnet obstacles */
+function frHandles180(){const f=document.querySelector('.fridge');if(!f)return;const im=f.querySelectorAll('.fr-img > img');const band=im[1];if(!band)return;const w=f.offsetWidth,bt=band.offsetTop,bh=band.offsetHeight;if(!w||!bh)return;
+ const hs=[...f.querySelectorAll('.fr-handle')];const spec=[[hs[0],22,48],[hs[1],96,121]];
+ for(const [h,a,b] of spec){if(!h)continue;if(h.parentElement!==f)f.append(h);
+  h.classList.add('v180');Object.assign(h.style,{position:'absolute',left:(w*.035)+'px',top:(bt+a/138*bh)+'px',bottom:'auto',width:(w*.225)+'px',height:((b-a)/138*bh)+'px'});}}
+const frImgSync180=frImgSync;
+frImgSync=function(){frImgSync180();frHandles180();if(typeof frLayout==='function')frLayout();cabFit();};
+const render180=render;
+render=function(){render180();cabFit();requestAnimationFrame(()=>{cabFit();});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(cabFit);};
+{const ci=document.getElementById('cloudIndicator'),tp=document.querySelector('header.top');if(ci&&tp&&ci.parentElement!==tp)tp.append(ci);}
 
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};
