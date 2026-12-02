@@ -1276,7 +1276,7 @@ html{overflow-x:clip}
 .arc2 .tc-chips{margin:4px 0 24px}
 .kc{position:relative;width:min(620px,100%);margin:20px auto 0;aspect-ratio:1406/1050;container-type:inline-size;filter:drop-shadow(0 12px 14px #3a240f55)}
 .kc-bg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.kc-hole{position:absolute;overflow:hidden;--a:var(--a0)}
+.kc-hole{position:absolute;overflow:hidden;--a:0}
 .kc-hole.open{--a:1}
 .kc-card{position:absolute;left:8%;width:84%;top:calc(3% + var(--i) * 3.4%);filter:brightness(var(--b)) drop-shadow(0 -1px 1px #0004);transform-origin:50% 100%;transform:translateY(calc(var(--a) * 8%)) scale(calc(1 + var(--a) * .04));transition:transform .45s cubic-bezier(.2,.8,.3,1.1)}
 .kc-card.tab{margin-top:-7%}
@@ -1284,8 +1284,8 @@ html{overflow-x:clip}
 .kc-card i{position:absolute;inset:0;mix-blend-mode:multiply;-webkit-mask-size:100% 100%;mask-size:100% 100%}
 .kc-hole.open .kc-card.f1{transform:translateY(13%) scale(1.13);transition-delay:.08s}
 .kc-hole.open .kc-card.f2{transform:translateY(10%) scale(1.08);transition-delay:.08s}
-.kc-drw{all:unset;position:absolute;cursor:pointer;--a:var(--a0);transform-origin:50% 0;transform:translateY(calc(var(--a) * 24%)) scale(calc(1 + var(--a) * .11));box-shadow:0 calc(var(--a) * 14px) calc(var(--a) * 18px) rgba(30,15,5,calc(.15 + var(--a) * .35));transition:transform .35s ease,box-shadow .35s ease;z-index:2}
-@media(hover:hover){.kc-drw:hover{--a:calc(var(--a0) + .07)}}
+.kc-drw{all:unset;position:absolute;cursor:pointer;--a:0;transform-origin:50% 0;transform:translateY(calc(var(--r) * 100% + var(--a) * 24%)) scale(calc(1 + var(--a) * .11));box-shadow:0 calc(var(--a) * 14px + var(--r) * 30px) calc(var(--a) * 18px + var(--r) * 40px) rgba(30,15,5,calc(.12 + var(--a) * .35));transition:transform .35s ease,box-shadow .35s ease;z-index:2}
+@media(hover:hover){.kc-drw:hover{--a:.05}}
 .kc-drw.open{--a:1;z-index:3}
 .kc-drw:focus-visible{outline:2px solid #3b5a9a;outline-offset:2px}
 .kc-drw img{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -1317,7 +1317,7 @@ html{overflow-x:clip}
 .bp-pin:focus-visible{outline:2px solid #3b5a9a;outline-offset:2px}
 .bp-snip.pin svg{width:14px;height:15px;margin-right:4px;vertical-align:-2px}
 
-</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v1.9.3 · ARCHIVE</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
+</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v1.9.3b · ARCHIVE</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
 const SUPABASE_URL='https://qyrrtzilvdedzttvpn hg.supabase.co'.replace(' ','');
 const SUPABASE_PUBLIC_KEY='sb_publishable_qMf8WTxhz8JdbwiMcsGtSQ_yJY1vw4C';
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudTimer=null,cloudBusy=false,cloudDirty=false,cloudUpdatedAt=null;
