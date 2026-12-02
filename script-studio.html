@@ -580,6 +580,21 @@ body.loop-picking .studio-paper{outline:2px dashed var(--blu);outline-offset:4px
 .recset.on{opacity:1;color:#c2443f}
 .row:has(.recset){min-height:88px;box-sizing:border-box}
 @media(max-width:959px){.recset{right:-10px;opacity:.38}}
+
+/* v1.9.1 · round disc thumb + float buttons */
+.lcd-art{border-radius:50%!important;cursor:pointer;background:radial-gradient(circle,#2a1a10 0 8%,#774223 9% 100%)!important;box-shadow:0 0 0 1px #0003,inset 0 0 0 3px #0000001f;transition:transform .12s;-webkit-tap-highlight-color:transparent;align-items:center!important;justify-content:center!important}
+.lcd-art:active{transform:scale(.92)}
+.lcd-art img{border-radius:50%!important}
+.lcd-art b{padding:0!important;font-size:9px!important}
+body.sg-playing .lcd-art{animation:sgSpin 6s linear infinite}
+@keyframes sgSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){body.sg-playing .lcd-art{animation:none}}
+.sg-fab{position:fixed;right:16px;bottom:calc(var(--sgfab,24px) + env(safe-area-inset-bottom));z-index:6;display:flex;flex-direction:column;gap:8px}
+.sg-fab button{all:unset;box-sizing:border-box;cursor:pointer;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f6efdfd9;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 3px 10px #23181540,inset 0 0 0 1px #c9b89a;color:#3a2a1c;transition:opacity .2s,transform .12s}
+.sg-fab button:active{transform:scale(.92)}
+.sg-fab button.dim{opacity:.35}
+.sg-fab svg{width:18px;height:18px}
+.sg-fab button:focus-visible{outline:2px solid #3b5a9a;outline-offset:2px}
 </style></head>
 <body>
 <main>
@@ -1727,6 +1742,28 @@ Oliver: Cheers, Emma. You're a lifesaver.`;
   loadSources();loadSource(typeof storedSource==='string'?storedSource:'direct',true);
   placeDesk();updateSummary();updateMini();
   if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+})();
+</script>
+
+<script>
+/* v1.9.1 · studio: disc thumb opens ALBUMS, float buttons */
+(function(){
+ const $=id=>document.getElementById(id);
+ const art=$('lcdArt');if(art){art.setAttribute('data-crate','');art.setAttribute('role','button');art.setAttribute('tabindex','0');art.setAttribute('aria-label','ALBUMS 열기');
+  art.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();art.click();}});}
+ const fab=document.createElement('div');fab.className='sg-fab';
+ fab.innerHTML='<button id="sgTop" aria-label="맨 위로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button><button id="sgCur" aria-label="지금 대사로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg></button>';
+ document.body.appendChild(fab);
+ const list=$('list');
+ function scroller(){let e=list;while(e&&e!==document.body){const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowY)&&e.scrollHeight>e.clientHeight+4)return e;e=e.parentElement;}return null;}
+ $('sgTop').onclick=()=>{const s=scroller();if(s)s.scrollTo({top:0,behavior:'smooth'});window.scrollTo({top:0,behavior:'smooth'});};
+ $('sgCur').onclick=()=>{const m=$('miniNow');const r=list&&list.querySelector('.row.cur');if(r)r.scrollIntoView({block:'center',behavior:'smooth'});else if(m)m.click();};
+ function tick(){const p=$('play');document.body.classList.toggle('sg-playing',!!p&&/⏸/.test(p.textContent));
+  const mini=$('mini');const mh=mini&&getComputedStyle(mini).display!=='none'?mini.getBoundingClientRect():null;document.documentElement.style.setProperty('--sgfab',(mh?(innerHeight-mh.top+12):24)+'px');
+  const r=list&&list.querySelector('.row.cur');let vis=false;if(r){const b=r.getBoundingClientRect(),s=scroller(),c=s?s.getBoundingClientRect():{top:0,bottom:innerHeight};const bottom=mh?Math.min(c.bottom,mh.top):c.bottom;vis=b.top>=c.top&&b.bottom<=bottom;}
+  $('sgCur').classList.toggle('dim',vis);
+  const s=scroller(),y=s?s.scrollTop:scrollY;$('sgTop').classList.toggle('dim',y<40);}
+ setInterval(tick,400);addEventListener('scroll',tick,{passive:true,capture:true});tick();
 })();
 </script>
 </body>

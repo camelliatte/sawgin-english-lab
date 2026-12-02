@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.9.0b · 진열장 갤러리'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.9.1 · 진열장 갤러리'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -2103,7 +2103,7 @@ function cabHTML190(){const ph=cabPhone(),G=CAB_G[ph?'m':'pc'];cabMode=ph;const 
  const P=b=>`left:${(b[0]/W*100).toFixed(3)}%;top:${(b[1]/H*100).toFixed(3)}%;width:${((b[2]-b[0])/W*100).toFixed(3)}%;height:${((b[3]-b[1])/H*100).toFixed(3)}%`;
  const PB=b=>P([b[0],b[1],b[0]+b[2],b[1]+b[3]]);
  const bw=Math.min(...G.slots.map(s=>Math.min((s[3]-s[1])*.99*.66,(s[2]-s[0])*.94)));
- const books=SHELF.filter(b=>SH_BOOKS[b.mode]).slice(0,4).map((b,i)=>{const s=G.slots[i],hh=bw/.66,cx=(s[0]+s[2])/2;return `<button class="c2-bk sh-${b.mode}" style="left:${((cx-bw/2)/W*100).toFixed(3)}%;top:${((s[3]-hh+2+hh*.05)/H*100).toFixed(3)}%;width:${(bw/W*100).toFixed(3)}%" data-action="book" data-mode="${b.mode}" aria-label="${attr(b.label)} 열기"><img src="${SHI}${SH_BOOKS[b.mode]}.webp" alt="" decoding="async"></button>`;}).join('');
+ const BKF={vocab:[300/451,.062],guide:[300/455,.073],writing:[300/458,.057],journal:[300/458,.035]};const books=SHELF.filter(b=>SH_BOOKS[b.mode]).slice(0,4).map((b,i)=>{const s=G.slots[i],f=BKF[b.mode]||[.66,.05],hh=bw/f[0],cx=(s[0]+s[2])/2;return `<button class="c2-bk sh-${b.mode}" style="left:${((cx-bw/2)/W*100).toFixed(3)}%;top:${((s[3]-3-hh*(1-f[1]))/H*100).toFixed(3)}%;width:${(bw/W*100).toFixed(3)}%" data-action="book" data-mode="${b.mode}" aria-label="${attr(b.label)} 열기"><img src="${SHI}${SH_BOOKS[b.mode]}.webp" alt="" decoding="async"></button>`;}).join('');
  const n=typeof rcLive==='function'?rcLive().length:0;
  let board=corkHTML160().replace(/<div class="ck ck-lp">[\s\S]*?<\/div><div class="ck ck-pol">/,'<div class="ck ck-pol">').replace('<section class="cork"','<section class="cork chalk"').replace('aria-label="코르크 보드"','aria-label="칠판"');
  const s=frLastStudio();
@@ -2125,9 +2125,10 @@ function cabLayoutBoard(){document.querySelectorAll('.cab2').forEach(cab=>{const
   const w=Math.max(10,x2-er.left),h=Math.max(10,y2-er.top),r=G.board[n],s=Math.min(r[2]/w,r[3]/h),rot={slip:-1.2,pol:-3,rc:2.5,cal:0}[n];sc[n]=s;
   e.style.setProperty('left',(r[0]+(r[2]-w*s)/2)+'px','important');e.style.setProperty('top',r[1]+'px','important');e.style.setProperty('transform',`rotate(${rot}deg) scale(${s})`,'important');}
  const W=bd.clientWidth,H=bd.clientHeight;if(!W||!H)return;const S=Math.min(W*.97/480,H*.97/G.cvh);cv.style.transform=`translate(${(W-480*S)/2}px,${(H-G.cvh*S)/2}px) scale(${S})`;
- for(const n in map){const e=k.querySelector(map[n]);if(!e||!sc[n])continue;const px=(cabMode?7:9)/(sc[n]*S);const pp=n==='rc'?px*2.4:px;e.querySelectorAll('.ck-pin').forEach(p=>{p.style.setProperty('width',pp+'px','important');p.style.setProperty('height',pp+'px','important');});}
+ for(const n in map){const e=k.querySelector(map[n]);if(!e||!sc[n])continue;const px=(cabMode?7:9)/(sc[n]*S);const pp=n==='rc'?px*3.2:px;e.querySelectorAll('.ck-pin').forEach(p=>{p.style.setProperty('width',pp+'px','important');p.style.setProperty('height',pp+'px','important');});}
 });}
 cabFit=cabLayoutBoard;
+const cabHTML191=cabHTML;cabHTML=function(){return cabHTML191().replace(/(<div class="ck ck-rc">)(<[^>]*class="ck-pin"[^>]*>)(<\/i>|<\/span>)?/,(m,a,b,c)=>a+b+(typeof RC_DOME==='string'?RC_DOME:'')+(c||''));};
 addEventListener('resize',()=>{if(cabMode!==null&&cabMode!==cabPhone()&&view.page==='home')render();});
 grantLevelMagnets=function(){return false;};
 const openLevelSheet190=openLevelSheet;
