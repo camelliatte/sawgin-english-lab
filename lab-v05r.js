@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.9.2 · 책 목차'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.9.3 · 아카이브 서랍장'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -2166,7 +2166,7 @@ render=function(){render190();document.body.classList.toggle('not-home',view.pag
 {const hh=()=>{const t=document.querySelector('header.top');if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px');};hh();addEventListener('resize',hh);if(window.ResizeObserver){const t=document.querySelector('header.top');if(t)new ResizeObserver(hh).observe(t);}}
 setTimeout(()=>{try{if(!history.state||!history.state.p)history.replaceState({p:view.page,m:view.mode,e:view.ep||null,i:0},'');}catch(_){}},0);
 
-/* ---------- v1.9.2 · 책 목차 (CONTENTS) ---------- */
+/* ---------- v1.9.3 · 아카이브 서랍장 (CONTENTS) ---------- */
 const TOC_TITLES={vocab:'VOCABULARY',guide:'WRITING GUIDE',writing:'PRACTICE',journal:'WRITING JOURNAL'};
 let tocFilter={};
 function tocKeys(mode){const s0=db.settings['sort_'+mode],f0=view.filterEpisode;let k=[];try{db.settings['sort_'+mode]='recent';view.filterEpisode='';k=packList(mode);}finally{db.settings['sort_'+mode]=s0;view.filterEpisode=f0;}
@@ -2198,6 +2198,87 @@ const library192=library;
 library=function(){if(editPacks&&view.mode!=='journal')return library192();return tocPage(view.mode);};
 journalHome=function(){return tocPage('journal');};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tocf]');if(!b)return;e.preventDefault();tocFilter[view.mode]=b.dataset.tocf;render();},true);
+
+/* ---------- v1.9.3 · 목차 표지 띠 · 아카이브 카드 서랍장 · 표지 서가 ---------- */
+const BAND_IMG={vocab:'shelf/band-vocab.webp',guide:'shelf/band-guide.webp',writing:'shelf/band-practice.webp',journal:'shelf/band-journal.webp'};
+const unesc193=s=>{const t=document.createElement('textarea');t.innerHTML=s;return t.value;};
+const tocPage193=tocPage;
+tocPage=function(mode){let out=tocPage193(mode);
+ out=out.replace('<section class="toc2"',`<section class="toc2" data-bk="${mode}"`).replace(/<h1 class="tc-h">([^<]*)<\/h1><div class="tc-sub">CONTENTS<\/div>/,(m,t)=>`<div class="tc-band" style="--tile:url(${BAND_IMG[mode]})"><div class="tc-label"><h1 class="tc-h">${t}</h1><div class="tc-sub">CONTENTS</div></div></div>`);
+ if(editPacks&&mode!=='journal'){const n=[...selectedPacks].filter(k=>db.packs[mode]?.[k]).length;
+  out=out.replace('<div class="tc-chips">','<p class="tc-editnote">지울 팩을 골라 줘. 답안·진도 기록도 같이 지워져.</p><div class="tc-chips">');
+  out=out.replace(/<div class="tc-foot">[\s\S]*?<input id="filepick"/,`<div class="tc-foot"><button class="tc-link danger" data-action="delete-packs" ${n?'':'disabled'}>Delete selected${n?' ('+n+')':''}</button><button class="tc-link" data-action="toggle-edit">Done</button><input id="filepick"`);}
+ return out;};
+const tocRow2_193=tocRow2;
+tocRow2=function(o){if(!(editPacks&&/data-action="open-pack"/.test(o.attrs||'')))return tocRow2_193(o);
+ const raw=(/data-pack="([^"]*)"/.exec(o.attrs)||[])[1]||'',k=unesc193(raw),on=selectedPacks.has(k);
+ return `<label class="tc-row edit ${o.state}${on?' sel':''}"><input class="tc-chk" type="checkbox" data-select="${raw}" ${on?'checked':''} aria-label="${attr(o.no+' '+o.title)} 선택"><span class="tc-n">${esc(o.no)}</span><span class="tc-t">${esc(o.title)}</span><span class="tc-d" aria-hidden="true"></span><span class="tc-p">${o.prog}</span></label>`;};
+library=function(){return tocPage(view.mode);};
+
+/* Archive · card cabinet (Starred / Missed / Words / Sentences). */
+const ARC_DRAWERS={starred:['Starred','#efd9a0',[92,100,598,424]],missed:['Missed','#e9bcae',[718,100,598,424]],words:['Words','#c2d5e8',[92,558,598,390]],sentences:['Sentences','#cad9b0',[718,558,598,390]]};
+let slipDrawer=null;
+function missedRows(mode){const rows=[];for(const [key,p] of Object.entries(db.packs[mode]||{}))p.items.forEach(x=>{if(reviewWrong(mode,x))rows.push({key,p,x,meta:bookmarkMetadata()[x.id]||{}});});return rows;}
+const bookmarkRows193=bookmarkRows;
+bookmarkRows=function(mode){return slipDrawer==='missed'&&view.page==='review'&&view.reviewScreen==='slips'?missedRows(mode):bookmarkRows193(mode);};
+function starRows(mode){return bookmarkRows193(mode).filter(r=>r.meta.favorite);}
+function drawerCount(k,mode){const ms=mode?[mode]:['vocab','writing'];if(k==='words')return bookmarkRows193('vocab').length;if(k==='sentences')return bookmarkRows193('writing').length;return ms.reduce((n,m)=>n+(k==='starred'?starRows(m):missedRows(m)).length,0);}
+function cabRest(n){return n===0?0:n<=5?.2:n<=19?.3:.42;}
+function cabCards(n,tint){if(!n)return '';const N=Math.min(10,Math.max(2,Math.ceil(n/2.4)));let s='';
+ for(let i=0;i<N;i++){const tab=i%3===1?1+((i/3|0)%3):0,dep=N>1?i/(N-1):1,src='archive/card'+tab+'.webp';
+  s+=`<span class="kc-card${tab?' tab':''}${i===N-1?' f1':i===N-2?' f2':''}" style="--i:${i};--b:${(0.62+0.38*dep).toFixed(2)}"><img src="${src}" alt="">${tab?`<i style="background:${tint};-webkit-mask-image:url(${src});mask-image:url(${src})"></i>`:''}</span>`;}
+ return s;}
+function archiveCabinet(){const P=(v,t)=>(v/t*100).toFixed(3)+'%',box=h=>`left:${P(h[0],1406)};top:${P(h[1],1050)};width:${P(h[2],1406)};height:${P(h[3],1050)}`;
+ const holes=Object.entries(ARC_DRAWERS).map(([k,d])=>{const n=drawerCount(k);return `<div class="kc-hole" data-hole="${k}" style="${box(d[2])};--a0:${cabRest(n)}">${cabCards(n,d[1])}</div>`;}).join('');
+ const fronts=['words','sentences','starred','missed'].map(k=>{const d=ARC_DRAWERS[k],n=drawerCount(k);return `<button class="kc-drw" data-drawer="${k}" style="${box(d[2])};--a0:${cabRest(n)};--tint:${d[1]}" aria-label="${d[0]} 서랍 · ${n}장 열기"><img src="archive/drawer.webp" alt=""><span class="kc-tint" aria-hidden="true"></span><span class="kc-lab" aria-hidden="true"><b>${d[0]}</b><small>${n}</small></span></button>`;}).join('');
+ return `<div class="kc"><img class="kc-bg" src="archive/cabinet.webp" alt="">${holes}${fronts}</div>`;}
+function pushSlipState(mode){const cur=history.state||{};try{history.pushState({p:'review',m:mode,e:null,s:'slips',d:slipDrawer,i:(cur.i||0)+1},'');}catch(_){}}
+function openDrawer(k){let mode=k==='words'?'vocab':k==='sentences'?'writing':'vocab';
+ if(k==='starred'&&!starRows('vocab').length&&starRows('writing').length)mode='writing';
+ if(k==='missed'&&!missedRows('vocab').length&&missedRows('writing').length)mode='writing';
+ slipDrawer=(k==='starred'||k==='missed')?k:null;pushSlipState(mode);openSlips(mode);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-drawer]');if(!b)return;e.preventDefault();if(b.classList.contains('open'))return;const k=b.dataset.drawer;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return openDrawer(k);
+ b.classList.add('open');document.querySelector(`.kc-hole[data-hole="${k}"]`)?.classList.add('open');setTimeout(()=>openDrawer(k),540);});
+const openSlips193=openSlips;
+openSlips=function(mode){openSlips193(mode);if(slipDrawer==='starred'){slipFavorites=true;render();}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-slip]');if(!b)return;const a=b.dataset.slip;
+ if(a==='open'){slipDrawer=null;return;}
+ if(a==='back'&&history.state?.s==='slips'){e.preventDefault();e.stopImmediatePropagation();history.back();}},true);
+addEventListener('popstate',e=>{const st=e.state;if(st&&st.s==='slips'){slipDrawer=st.d||null;openSlips(st.m||'vocab');}});
+/* Slip page variants for the Starred / Missed drawers. */
+const PIN_SVG='<svg viewBox="0 0 20 22" width="18" height="20" aria-hidden="true"><path d="M5 2h10v18l-5-4-5 4z"/></svg>';
+const bookmarkSlips193=bookmarkSlips;
+bookmarkSlips=function(){let out=bookmarkSlips193();if(!slipDrawer)return out;const miss=slipDrawer==='missed';
+ const modes=[['vocab','Words'],['writing','Sentences']].map(([m,l])=>`<button class="tc-chip${view.mode===m?' on':''}" data-slipmode="${m}" aria-pressed="${view.mode===m}">${l} <i>${drawerCount(slipDrawer,m)}</i></button>`).join('');
+ out=out.replace(/<h1 class="bp-h1">[^<]*<\/h1>/,`<h1 class="bp-h1">${miss?'Missed Slips.':'Starred Slips.'}</h1><p class="sub bp-note">${miss?'최근에 틀린 문제야. 다시 맞히면 빠져.':'책갈피 중에 별을 찍어 둔 것만 모았어.'}</p><div class="bp-modes" role="group" aria-label="종류">${modes}</div>`);
+ out=out.replace(/<button class="smallbtn bp-favonly"[\s\S]*?<\/button>/,'');
+ if(miss){
+  out=out.replace(/<button class="bp-star" data-slip="favorite" data-id="([^"]*)"[^>]*>[\s\S]*?<\/button>/g,(m,id)=>{const on=!!db.reviewFlags[unesc193(id)];return `<button class="bp-pin${on?' on':''}" data-slip="pin" data-id="${id}" aria-pressed="${on}" aria-label="책갈피 ${on?'빼기':'꽂기'}">${PIN_SVG}</button>`;});
+  out=out.replace(/<button class="bp-snip" data-slip="snip" data-id="([^"]*)">[\s\S]*?<\/button>/g,(m,id)=>{const on=!!db.reviewFlags[unesc193(id)];return `<button class="bp-snip pin" data-slip="pin" data-id="${id}">${PIN_SVG}${on?'책갈피 빼기':'책갈피 꽂기'}</button>`;});
+  out=out.replace(/<button class="secondary" data-slip="(?:favorite-selected|unfavorite-selected|remove-selected)"[^>]*>[^<]*<\/button>/g,'');
+  out=out.replace(/(<button class="primary" data-slip="practice-selected"[^>]*>[^<]*<\/button>)/,`$1<button class="secondary" data-slip="pin-selected" ${slipSelection.size?'':'disabled'}>선택 책갈피 꽂기</button>`);
+  out=out.replace(/<div class="bp-empty">[\s\S]*?<\/div>/,'<div class="bp-empty">틀린 문제가 없어.<small>문제를 풀다 틀리면 여기에 모여.</small></div>');}
+ else out=out.replace(/<div class="bp-empty">[\s\S]*?<\/div>/,'<div class="bp-empty">별을 찍은 책갈피가 없어.<small>책갈피 목록에서 ☆를 눌러 별을 찍어 봐.</small></div>');
+ return out;};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-slipmode],[data-slip="pin"],[data-slip="pin-selected"]');if(!b||b.disabled)return;e.preventDefault();
+ if(b.dataset.slipmode){view.mode=b.dataset.slipmode;slipSelection.clear();slipEpisode='';openSlipId=null;slipFavorites=slipDrawer==='starred';try{history.replaceState({...(history.state||{}),m:view.mode},'');}catch(_){}render();return;}
+ if(b.dataset.slip==='pin'){const id=b.dataset.id;markReview(id,!db.reviewFlags[id]);save();render();return;}
+ const ids=[...slipSelection].filter(id=>!db.reviewFlags[id]);ids.forEach(id=>markReview(id,true));save();slipSelection.clear();render();toast(ids.length?ids.length+'개를 책갈피에 꽂았어.':'이미 다 책갈피에 있어.');});
+/* Completed shelf · every imported pack's cover, EP order; finished = colour. */
+function shelfAll(){const out=[];for(const m of ['vocab','writing'])for(const key of Object.keys(db.packs[m]||{})){const p=db.packs[m][key];out.push({m,key,p,done:reviewCompleted(m,key)});}
+ return out.sort((a,b)=>String(a.p.episode).localeCompare(String(b.p.episode),undefined,{numeric:true})||(a.m==='vocab'?0:1)-(b.m==='vocab'?0:1)||String(a.key).localeCompare(String(b.key),undefined,{numeric:true}));}
+function scFallback(img){const st=+(img.dataset.st||0);img.dataset.st=st+1;if(st===0){img.src=img.dataset.alt;return;}if(st===1){img.src=img.dataset.fb;img.parentElement.classList.add('fb');const t=img.parentElement.querySelector('.sc-ep');if(t)t.hidden=false;return;}img.remove();}
+function shelfCover(b){const ep=encodeURIComponent(b.p.episode),fb=b.m==='vocab'?'shelf/book-vocab.webp':'shelf/book-practice.webp',name=b.m==='vocab'?'Vocabulary':'Writing Practice';
+ return `<button class="sc${b.done?'':' off'}" ${b.done?'data-shelf="open"':'data-shelfgo="1"'} data-mode="${b.m}" data-key="${attr(b.key)}" aria-label="${name} ${attr(epDash(b.p.episode))} · ${b.done?'완료 · 복습 열기':'아직 진행 중 · 학습 열기'}"><img src="covers/${ep}_${b.m}.webp" data-alt="covers/${ep}.webp" data-fb="${fb}" alt="" loading="lazy" decoding="async" onerror="scFallback(this)"><span class="sc-ep" hidden>${esc(epDash(b.p.episode))}</span></button>`;}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-shelfgo]');if(!b)return;e.preventDefault();navigate('pack',b.dataset.mode,b.dataset.key);});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-shelff]');if(!b)return;e.preventDefault();db.settings.shelfView=b.dataset.shelff;save();render();});
+const SHELF_MQ=matchMedia('(min-width:900px)');
+SHELF_MQ.addEventListener?.('change',()=>{if(view.page==='review'&&!view.reviewScreen)render();});
+reviewCabinets=function(){const books=shelfAll(),f=db.settings.shelfView==='done'?'done':'all',show=f==='done'?books.filter(b=>b.done):books,per=SHELF_MQ.matches?6:4,nd=books.filter(b=>b.done).length;
+ let rows='';for(let i=0;i<show.length;i+=per)rows+=`<div class="cs-row"><div class="cs-books" style="--per:${per}">${show.slice(i,i+per).map(shelfCover).join('')}</div><div class="cs-plank" aria-hidden="true"></div></div>`;
+ const chip=(v,l)=>`<button class="tc-chip${f===v?' on':''}" data-shelff="${v}" aria-pressed="${f===v}">${l}</button>`;
+ return `<section class="arc2" aria-label="아카이브"><h1 class="tc-h">THE ARCHIVE</h1><div class="tc-sub">PERSONAL STUDY ARCHIVE</div>${archiveCabinet()}<div class="arc-sec"><b>COMPLETED SHELF</b><span>${nd} / ${books.length}</span></div><div class="tc-chips">${chip('all','All')}${chip('done','Done')}</div>${rows||`<p class="tc-empty">${f==='done'?'아직 끝낸 팩이 없어.':'아직 학습팩이 없어. Settings에서 가져와 줘.'}</p>`}</section>`;};
 
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};

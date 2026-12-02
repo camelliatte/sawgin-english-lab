@@ -1248,7 +1248,76 @@ header.top nav.nav #cloudSaveTop .save-dot.off{display:inline-block!important;vi
 @media(min-width:900px){.tc-list{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--half),auto);grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:36px;--ind:84px}.tc-row{font-size:16px}.tc-clip{left:-82px;width:84px}.toc2{max-width:none}}
 @media(max-width:680px){.tc-row{font-size:14.5px;padding:6px 2px 6px 6px}.tc-n{width:56px;font-size:11px}.tc-p{min-width:30px}.tc-h{font-size:21px;letter-spacing:.24em}}
 
-</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v1.9.2 · CONTENTS</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
+
+/* ===== v1.9.3 · 목차 표지 띠 · 아카이브 서랍장 · 표지 서가 ===== */
+html{overflow-x:clip}
+.toc2{--acc:#2b2017}
+.toc2[data-bk=vocab]{--acc:#8a2f25;--rib:#8a2f25;--lb:#b8954f}
+.toc2[data-bk=guide]{--acc:#6e1f1c;--rib:#d9c8a2;--lb:#b8954f}
+.toc2[data-bk=writing]{--acc:#46552a;--rib:#4b5a2a;--lb:#7a5a3a}
+.toc2[data-bk=journal]{--acc:#55709a;--rib:#6f88ad;--lb:#6d8a5a}
+.tc-band{position:relative;height:118px;margin:4px calc(50% - 50vw) 24px;background:var(--tile) repeat-x center/auto 100%;box-shadow:inset 0 -2px 0 #0002,0 1px 0 #fff8;display:flex;align-items:center;justify-content:center}
+.tc-band:after{content:"";position:absolute;right:28px;top:100%;width:14px;height:34px;background:var(--rib);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);filter:drop-shadow(0 2px 2px #0003)}
+.tc-label{background:#f5eedd;padding:10px 22px 9px;border:1px solid var(--lb);outline:1px solid var(--lb);outline-offset:-5px;box-shadow:0 2px 6px #0004;text-align:center;max-width:calc(100% - 40px)}
+.tc-label .tc-h{margin:2px 0 3px;font-size:19px;letter-spacing:.22em;white-space:nowrap}
+.tc-label .tc-sub{font-size:9px}
+.toc2 .tc-chip.on{border-bottom-color:var(--acc);color:var(--acc)}
+.toc2 .tc-rule{border-top-color:color-mix(in srgb,var(--acc) 45%,transparent)}
+@media(min-width:900px){.tc-band{height:150px;margin:4px 0 30px;border-radius:2px}.tc-label{padding:14px 40px 12px}.tc-label .tc-h{font-size:24px}.tc-band:after{right:60px;width:18px;height:44px}}
+.tc-editnote{text-align:center;font-size:12px;color:#9a3b32;margin:30px 0 2px}
+.tc-row.edit{cursor:pointer}.tc-row.edit.sel{background:#f1e4c9}
+.tc-chk{position:absolute;left:-34px;top:50%;transform:translateY(-50%);width:18px;height:18px;min-height:0;margin:0;accent-color:#6b4a2a}
+.tc-link.danger{color:#9a3b32}.tc-link:disabled{opacity:.4;cursor:default}
+/* archive */
+.arc2{max-width:980px;margin:6px auto 40px}
+.arc2>.tc-h{margin-top:14px}
+.arc-sec{display:flex;justify-content:space-between;align-items:baseline;font:10px Arial,sans-serif;letter-spacing:.28em;color:#8a7a66;margin:40px 0 12px;border-bottom:1px solid #3a2a1c40;padding-bottom:7px}
+.arc-sec b{font-weight:400;color:#2b2017}
+.arc2 .tc-chips{margin:4px 0 24px}
+.kc{position:relative;width:min(620px,100%);margin:20px auto 0;aspect-ratio:1406/1050;container-type:inline-size;filter:drop-shadow(0 12px 14px #3a240f55)}
+.kc-bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.kc-hole{position:absolute;overflow:hidden;--a:var(--a0)}
+.kc-hole.open{--a:1}
+.kc-card{position:absolute;left:8%;width:84%;top:calc(3% + var(--i) * 3.4%);filter:brightness(var(--b)) drop-shadow(0 -1px 1px #0004);transform-origin:50% 100%;transform:translateY(calc(var(--a) * 8%)) scale(calc(1 + var(--a) * .04));transition:transform .45s cubic-bezier(.2,.8,.3,1.1)}
+.kc-card.tab{margin-top:-7%}
+.kc-card img{display:block;width:100%}
+.kc-card i{position:absolute;inset:0;mix-blend-mode:multiply;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.kc-hole.open .kc-card.f1{transform:translateY(13%) scale(1.13);transition-delay:.08s}
+.kc-hole.open .kc-card.f2{transform:translateY(10%) scale(1.08);transition-delay:.08s}
+.kc-drw{all:unset;position:absolute;cursor:pointer;--a:var(--a0);transform-origin:50% 0;transform:translateY(calc(var(--a) * 24%)) scale(calc(1 + var(--a) * .11));box-shadow:0 calc(var(--a) * 14px) calc(var(--a) * 18px) rgba(30,15,5,calc(.15 + var(--a) * .35));transition:transform .35s ease,box-shadow .35s ease;z-index:2}
+@media(hover:hover){.kc-drw:hover{--a:calc(var(--a0) + .07)}}
+.kc-drw.open{--a:1;z-index:3}
+.kc-drw:focus-visible{outline:2px solid #3b5a9a;outline-offset:2px}
+.kc-drw img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.kc-tint{position:absolute;left:24.6%;width:51.8%;top:19%;height:22.8%;background:var(--tint);mix-blend-mode:multiply;border-radius:2px}
+.kc-lab{position:absolute;left:24.4%;width:52%;top:18.7%;height:23.3%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;color:#3a2a1c;font-family:Georgia,serif}
+.kc-lab b{font-weight:400;font-style:italic;font-size:3cqw}
+.kc-lab small{font:600 max(8px,1.4cqw) Arial,sans-serif;color:#7a5a32;letter-spacing:.12em;margin-top:.6cqw}
+@media(prefers-reduced-motion:reduce){.kc-drw,.kc-card{transition:none}}
+.cs-row{margin:0 0 40px}
+.cs-books{display:grid;grid-template-columns:repeat(var(--per),minmax(0,1fr));column-gap:2.6%;padding:0 4%;align-items:end;position:relative;z-index:1}
+.cs-plank{aspect-ratio:1400/50;background:url(archive/plank.webp) center/100% 100%;margin-top:-.6%;filter:drop-shadow(0 7px 6px #3a240f55)}
+.sc{all:unset;cursor:pointer;position:relative;display:block;aspect-ratio:1/1.41;box-shadow:2px 3px 6px #0005,0 0 0 1px #0002;border-radius:2px 3px 3px 2px;overflow:hidden;background:#d9ceb9;transition:transform .2s}
+.sc img{width:100%;height:100%;object-fit:cover;display:block}
+.sc.fb img{object-position:center 30%}
+.sc:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(90deg,#0004,#fff2 60%,#0000);z-index:1}
+.sc.off{opacity:.6;box-shadow:1px 2px 4px #0003}
+.sc.off img{filter:grayscale(1) sepia(.55) contrast(.85) brightness(1.04)}
+.sc-ep{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);background:#f5eedd;padding:3px 8px;font:600 11px Georgia,serif;letter-spacing:.06em;color:#2b2017;border:1px solid #b8954f;white-space:nowrap}
+@media(hover:hover){.sc:hover{transform:translateY(-3px)}}
+.sc:focus-visible{outline:2px solid #3b5a9a;outline-offset:3px}
+@media(max-width:899px){.cs-books{column-gap:3.5%}.sc-ep{font-size:9px;padding:2px 5px}.cs-row{margin-bottom:30px}}
+/* starred / missed slip pages */
+.bp-note{margin:2px 0 10px}
+.bp-modes{display:flex;gap:20px;justify-content:flex-start;margin:4px 0 14px}
+.bp-modes i{font-style:normal;font:11px Arial,sans-serif;color:#8a7a66;margin-left:3px}
+.bp-pin{all:unset;cursor:pointer;display:grid;place-items:center;width:34px;height:34px;flex:none}
+.bp-pin svg,.bp-snip.pin svg{fill:none;stroke:#7a5a32;stroke-width:1.6}
+.bp-pin.on svg{fill:#9a3b32;stroke:#9a3b32}
+.bp-pin:focus-visible{outline:2px solid #3b5a9a;outline-offset:2px}
+.bp-snip.pin svg{width:14px;height:15px;margin-right:4px;vertical-align:-2px}
+
+</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v1.9.3 · ARCHIVE</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
 const SUPABASE_URL='https://qyrrtzilvdedzttvpn hg.supabase.co'.replace(' ','');
 const SUPABASE_PUBLIC_KEY='sb_publishable_qMf8WTxhz8JdbwiMcsGtSQ_yJY1vw4C';
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudTimer=null,cloudBusy=false,cloudDirty=false,cloudUpdatedAt=null;
