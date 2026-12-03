@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.9.4b · 정리판'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.9.4c · 정리판'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -2166,7 +2166,7 @@ render=function(){render190();document.body.classList.toggle('not-home',view.pag
 {const hh=()=>{const t=document.querySelector('header.top');if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px');};hh();addEventListener('resize',hh);if(window.ResizeObserver){const t=document.querySelector('header.top');if(t)new ResizeObserver(hh).observe(t);}}
 setTimeout(()=>{try{if(!history.state||!history.state.p)history.replaceState({p:view.page,m:view.mode,e:view.ep||null,i:0},'');}catch(_){}},0);
 
-/* ---------- v1.9.4b · 정리판 (CONTENTS) ---------- */
+/* ---------- v1.9.4c · 정리판 (CONTENTS) ---------- */
 const TOC_TITLES={vocab:'VOCABULARY',guide:'WRITING GUIDE',writing:'PRACTICE',journal:'WRITING JOURNAL'};
 let tocFilter={};
 function tocKeys(mode){const s0=db.settings['sort_'+mode],f0=view.filterEpisode;let k=[];try{db.settings['sort_'+mode]='recent';view.filterEpisode='';k=packList(mode);}finally{db.settings['sort_'+mode]=s0;view.filterEpisode=f0;}
@@ -2352,8 +2352,8 @@ settings=function(){const raw=settings194(),doc=new DOMParser().parseFromString(
  const pc=matchMedia('(min-width:900px)').matches;if(pc&&!setSec194)setSec194=1;
  const ix=(d,side)=>`<button class="st-ix${d[0]===7?' red':''}${side&&d[0]===setSec194?' on':''}" data-setsec="${d[0]}"><span class="n">${d[0]}</span><span class="t">${side&&d[0]===4?'대사팩':d[1]}</span>${side?'':`<span class="d">${esc(status[d[0]]||'')}</span><span class="a" aria-hidden="true">›</span>`}</button>`;
  const hid=`<div hidden>${hidden}</div>`;
- if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v1.9.4b · 정리판</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
- if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v1.9.4b · 정리판</p>${hid}</section>`;
+ if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v1.9.4c · 정리판</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
+ if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v1.9.4c · 정리판</p>${hid}</section>`;
  const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2"><button class="st-back" data-setback="1">‹ Settings</button><h1 class="tc-h">${d[2]}</h1><div class="tc-sub">${d[0]} / 7</div><div class="rc-rule"></div>${body(setSec194)}${hid}</section>`;};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setsec],[data-setback]');if(!b)return;e.preventDefault();
  if(b.dataset.setback){if(history.state?.s==='set')history.back();else{setSec194=0;render();}return;}

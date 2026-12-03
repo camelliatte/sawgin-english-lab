@@ -1319,6 +1319,7 @@ html{overflow-x:clip}
 
 
 /* ===== v1.9.4 · 달력·Records·Settings·명판 ===== */
+.vcard-overlay,.seal-overlay,.mw-overlay{z-index:80!important}
 @media(min-width:681px){#navBack{display:inline-flex;visibility:hidden}body.not-home #navBack{visibility:visible}}
 button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 .cork.chalk .ck-cal .pc-top,.cork.chalk .ck-cal .pc-rem{display:none!important}
@@ -1404,7 +1405,7 @@ details.ep2-arch{margin-top:16px}details.ep2-arch>summary{cursor:pointer;font:13
 .st-main{flex:1;min-width:0;padding:8px 0 20px 48px}
 .st-sh{font:600 11px Arial,sans-serif;letter-spacing:.2em;margin:14px 0 4px;color:#2b2017}
 
-</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v1.9.4b · 정리판</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
+</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v1.9.4c · 정리판</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
 const SUPABASE_URL='https://qyrrtzilvdedzttvpn hg.supabase.co'.replace(' ','');
 const SUPABASE_PUBLIC_KEY='sb_publishable_qMf8WTxhz8JdbwiMcsGtSQ_yJY1vw4C';
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudTimer=null,cloudBusy=false,cloudDirty=false,cloudUpdatedAt=null;
