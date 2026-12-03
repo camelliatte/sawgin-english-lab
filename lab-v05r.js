@@ -232,7 +232,7 @@ async function cloudPullManual(){
   if(!validState(remote))throw Error('서버 기록 형식이 올바르지 않아.');
   const normalized=hydrate(JSON.parse(JSON.stringify(remote)));flushJournal();normalized.myWords=mergeMyWords(normalized.myWords,db.myWords);normalized.pocketRec=mergeMyWords(normalized.pocketRec,db.pocketRec);
   if(syncEqual(db,normalized)){setSyncBase(data.updated_at);cloudStatus('기기·서버 기록 동일');toast('이미 같은 기록이야');return;}
-  const base=getSyncBase(),unchanged=!!base&&syncHash(db)===base.localHash;
+  const base=getSyncBase(),unchanged=(!!base&&syncHash(db)===base.localHash)||dbIsEmpty194();
   if(!unchanged){if(!confirm('서버 기록으로 이 기기의 학습 기록 전체를 교체할까?\n\n확인을 누르면 현재 기기 기록 JSON을 먼저 다운로드해. Pocket 내 단어만 합치고, 나머지는 서버 기록으로 바뀌어.')){cloudStatus('서버 불러오기 취소');return;}backup();}
   beforeOverwrite('서버 기록 불러오기');
   normalized.cloudOwner=cloudUser.id;
@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.9.3b · 아카이브 서랍장'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.9.4 · 정리판'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -2166,7 +2166,7 @@ render=function(){render190();document.body.classList.toggle('not-home',view.pag
 {const hh=()=>{const t=document.querySelector('header.top');if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px');};hh();addEventListener('resize',hh);if(window.ResizeObserver){const t=document.querySelector('header.top');if(t)new ResizeObserver(hh).observe(t);}}
 setTimeout(()=>{try{if(!history.state||!history.state.p)history.replaceState({p:view.page,m:view.mode,e:view.ep||null,i:0},'');}catch(_){}},0);
 
-/* ---------- v1.9.3b · 아카이브 서랍장 (CONTENTS) ---------- */
+/* ---------- v1.9.4 · 정리판 (CONTENTS) ---------- */
 const TOC_TITLES={vocab:'VOCABULARY',guide:'WRITING GUIDE',writing:'PRACTICE',journal:'WRITING JOURNAL'};
 let tocFilter={};
 function tocKeys(mode){const s0=db.settings['sort_'+mode],f0=view.filterEpisode;let k=[];try{db.settings['sort_'+mode]='recent';view.filterEpisode='';k=packList(mode);}finally{db.settings['sort_'+mode]=s0;view.filterEpisode=f0;}
@@ -2279,6 +2279,86 @@ reviewCabinets=function(){const books=shelfAll(),f=db.settings.shelfView==='done
  let rows='';for(let i=0;i<show.length;i+=per)rows+=`<div class="cs-row"><div class="cs-books" style="--per:${per}">${show.slice(i,i+per).map(shelfCover).join('')}</div><div class="cs-plank" aria-hidden="true"></div></div>`;
  const chip=(v,l)=>`<button class="tc-chip${f===v?' on':''}" data-shelff="${v}" aria-pressed="${f===v}">${l}</button>`;
  return `<section class="arc2" aria-label="아카이브"><h1 class="tc-h">THE ARCHIVE</h1><div class="tc-sub">PERSONAL STUDY ARCHIVE</div>${archiveCabinet()}<div class="arc-sec"><b>COMPLETED SHELF</b><span>${nd} / ${books.length}</span></div><div class="tc-chips">${chip('all','All')}${chip('done','Done')}</div>${rows||`<p class="tc-empty">${f==='done'?'아직 끝낸 팩이 없어.':'아직 학습팩이 없어. Settings에서 가져와 줘.'}</p>`}</section>`;};
+
+/* ---------- v1.9.4 · 달력·이름·Records·Settings·명판 동기화 ---------- */
+function dbIsEmpty194(){try{return !Object.keys(db.activity||{}).length&&['vocab','guide','writing','journal'].every(m=>!Object.keys(db.packs?.[m]||{}).length)&&!(db.myWords||[]).length&&!(db.studioLog||[]).length;}catch(_){return false;}}
+/* name on the certificate */
+const sjCard194=sjCard;sjCard=function(){return sjCard194().replace('<div class="sj-name">Seojin</div>','<div class="sj-name">Minji</div>');};
+const cabCertHTML194=cabCertHTML;cabCertHTML=function(){return cabCertHTML194().replace('<span class="b">Seojin</span>','<span class="b">Minji</span>');};
+/* brass plaque → sync sheet */
+const cabHTML194=cabHTML190;cabHTML190=function(){return cabHTML194().replace(/<span class="c2-plq"([^>]*?) aria-hidden="true">([^<]*)<\/span>/,'<button class="c2-plq" type="button" data-sync="open"$1 aria-label="서버 기록 불러오기">$2</button>');};
+let syncPending194=false;
+function syncSheetClose(){document.getElementById('sync194')?.remove();try{localStorage.setItem('sg-firstsync-v1','1');}catch(_){}}
+function syncSheetOpen(){syncSheetClose();const login=!!cloudUser;
+ const body=login?`<div class="sy-row"><span>서버 기록</span><b id="sy194t">확인 중…</b></div><button class="sy-go" data-sync="pull">서버에서 불러오기</button>`:`<p class="sy-p">다른 기기에서 하던 기록을 이어서 하려면 로그인해 줘.</p><button class="sy-go" data-sync="login">로그인</button>`;
+ document.body.insertAdjacentHTML('beforeend',`<div id="sync194" class="sy-bg" data-sync="close"><div class="sy" role="dialog" aria-modal="true" aria-label="Cloud Sync"><div class="sy-h">CLOUD SYNC</div><div class="sy-s">SAW &amp; GIN · ENGLISH LAB</div>${body}<button class="sy-later" data-sync="close">나중에</button></div></div>`);
+ if(login)readCloud().then(({data,error})=>{const el=document.getElementById('sy194t');if(!el)return;el.textContent=error?'확인 못 함':data?.updated_at?v08Ago(data.updated_at):'서버에 기록 없음';}).catch(()=>{const el=document.getElementById('sy194t');if(el)el.textContent='확인 못 함';});}
+document.addEventListener('click',e=>{const p=e.target.closest('.c2-plq');if(p&&!p.dataset.sync){e.preventDefault();syncSheetOpen();}},true);
+document.addEventListener('keydown',e=>{const p=e.target.closest?.('.c2-plq');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();syncSheetOpen();}});
+const render194=render;render=function(){const r=render194.apply(this,arguments);document.querySelectorAll('span.c2-plq').forEach(p=>{p.setAttribute('role','button');p.setAttribute('tabindex','0');p.removeAttribute('aria-hidden');p.setAttribute('aria-label','서버 기록 불러오기');});return r;};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sync]');if(!b)return;const a=b.dataset.sync;
+ if(a==='close'){if(e.target!==b)return;syncSheetClose();return;}
+ e.preventDefault();if(a==='open'){syncSheetOpen();return;}
+ if(a==='login'){syncPending194=true;syncSheetClose();cloudShowLogin();return;}
+ if(a==='pull'){syncSheetClose();cloudPullManual();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('sync194'))syncSheetClose();});
+const cloudOnLogin194=cloudOnLogin;cloudOnLogin=async function(u){await cloudOnLogin194(u);if(syncPending194){syncPending194=false;setTimeout(syncSheetOpen,200);}};
+setTimeout(()=>{let seen='1';try{seen=localStorage.getItem('sg-firstsync-v1');}catch(_){}if(!seen&&dbIsEmpty194()&&!document.getElementById('sync194'))syncSheetOpen();},1600);
+/* Records · ledger + monthly loan card */
+let recMonth194=null;
+function rec194Dates(){const r=reviewData(),log=db.studioLog||[],m={};
+ const add=(d,k,v=1)=>{if(!/^\d{4}-\d\d-\d\d$/.test(d))return;const x=m[d]??={vocab:0,writing:0,review:0,lines:new Set(),best:0};x[k]+=v;};
+ for(const [d,a] of Object.entries(db.activity||{})){add(d,'vocab',a?.vocab||0);add(d,'writing',a?.writing||0);}
+ for(const l of r.logs)add(l.date,'review',1);
+ for(const e of log){add(e.date,'vocab',0);const x=m[e.date];x.lines.add(e.pack+'||'+e.line);x.best=Math.max(x.best,e.score);}
+ for(const k of Object.keys(m)){const x=m[k];if(!(x.vocab||x.writing||x.review||x.lines.size||(db.activity[k]?.pocket>0)))delete m[k];}
+ return m;}
+function rec194Head(){const c=(t,l,a)=>`<button class="tc-chip${(recordsTab==='feedback')===(t==='feedback')?' on':''}" ${a}>${l}</button>`;
+ return `<section class="rc2"><h1 class="tc-h">RECORDS</h1><div class="tc-sub">LEARNING LEDGER</div><div class="tc-chips rc-tabs">${c('study','기록','data-action="records-tab" data-tab="study"')}${c('feedback','첨삭 가져오기','data-rectab="feedback"')}</div><div class="rc-rule"></div>`;}
+const records194=records;
+records=function(){if(recordsTab==='feedback')return rec194Head()+feedbackRecords()+'</section>';recordsTab='study';
+ const m=rec194Dates(),days=Object.keys(m).sort(),months=[...new Set(days.map(d=>d.slice(0,7)))],sum=k=>Object.values(db.activity||{}).reduce((s,a)=>s+(Number(a?.[k])||0),0),tries=(db.studioLog||[]).length;
+ const cur=new Date(),cm=`${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}`;if(!recMonth194||(!months.includes(recMonth194)&&recMonth194!==cm))recMonth194=months.length?months[months.length-1]:cm;
+ const allM=[...new Set([...months,cm])].sort(),i=allM.indexOf(recMonth194),prev=allM[i-1],next=allM[i+1],mn=x=>new Date(x+'-01T00:00').toLocaleDateString('en-GB',{month:'short'}).toUpperCase(),ml=x=>new Date(x+'-01T00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}).toUpperCase();
+ const rows=days.filter(d=>d.startsWith(recMonth194)).reverse().map(d=>{const x=m[d],dd=d.slice(5).replace('-','·');return `<tr data-date="${d}"><td><span class="rc-stamp">${dd}</span></td><td>${x.vocab||'—'}</td><td>${x.writing||'—'}</td><td>${x.review||'—'}</td><td>${x.lines.size?`${x.lines.size}<small>${x.best}%</small>`:'—'}</td></tr>`;}).join('');
+ const pad=Math.max(3,8-(rows.match(/<tr/g)||[]).length),blank='<tr class="rc-blank"><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>'.repeat(pad);
+ const pc=matchMedia('(min-width:900px)').matches,cols=pc?['DATE DUE','단어 응시','영작 제출','복습','쉐도잉']:['DATE','단어','영작','복습','쉐도잉'];
+ return rec194Head()+`<div class="rc-stats"><div><b>${days.length}</b><span>STUDY DAYS</span></div><div><b>${sum('vocab')}</b><span>TESTS</span></div><div><b>${sum('writing')}</b><span>WRITINGS</span></div><div><b>${tries}</b><span>SHADOWING</span></div></div><p class="rc-note">Pocket Cards 풀이 ${sum('pocket')}회 · 단어 응시와 따로 셈</p>
+ <div class="rc-months">${prev?`<button data-recm="${prev}">‹ ${mn(prev)}</button>`:'<span></span>'}<b>${ml(recMonth194)}</b>${next?`<button data-recm="${next}">${mn(next)} ›</button>`:'<span></span>'}</div>
+ <div class="rc-cardw"><div class="rc-back" aria-hidden="true"></div><div class="rc-card"><div class="rc-t1">SAW &amp; GIN · PERSONAL LIBRARY</div><div class="rc-t2">STUDY RECORD CARD</div><div class="rc-t3">${ml(recMonth194)}</div>
+ <table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows}${blank}</tbody></table><div class="rc-ft">복습 = 완료한 복습 세트 · 쉐도잉 = 말해본 줄 (최고 %)</div></div></div></section>`;};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-recm]');if(!b)return;e.preventDefault();recMonth194=b.dataset.recm;render();});
+openRecordDate=function(key){recordsTab='study';recMonth194=key.slice(0,7);navigate('records');requestAnimationFrame(()=>{const row=document.querySelector(`[data-date="${key}"]`);if(!row)return;row.scrollIntoView({block:'center',behavior:'smooth'});row.classList.add('date-flash');setTimeout(()=>row.classList.remove('date-flash'),2200);});};
+/* Settings · index + one section at a time */
+let setSec194=0;const epOpen194=new Set();
+const SET194=[[1,'Cloud Sync','CLOUD SYNC',h=>/Cloud Sync/.test(h)],[2,'학습팩 가져오기','IMPORT',h=>/통합 MD/.test(h)],[3,'에피소드 관리','EPISODES',h=>/에피소드 공통/.test(h)],[4,'Script Studio 대사팩','DIALOGUE PACKS',h=>/대사팩/.test(h)],[5,'음성','VOICES',h=>/발음/.test(h)],[6,'백업 · 복구','BACKUP',h=>/백업|복구 사본/.test(h)],[7,'초기화','RESET',h=>/초기화/.test(h)]];
+const SET194_NOTE={1:'저장·불러오기는 버튼을 눌렀을 때만 실행돼.',2:'한 권짜리 MD도 각 책에서 가져올 수 있어.',3:'↑↓는 기본 에피소드 순서만 바꿔.',7:'가져온 학습팩·Journal 글은 남아. 초기화 직전 복구 사본을 먼저 저장해.'};
+const settings194=settings;
+settings=function(){const raw=settings194(),doc=new DOMParser().parseFromString('<div id="r194">'+raw+'</div>','text/html'),by={},stash=[];
+ doc.querySelectorAll('section.sheet').forEach(s=>{const h=s.querySelector('h3')?.textContent||'',d=SET194.find(x=>x[3](h));if(d)(by[d[0]]??=[]).push(s);else stash.push(s);});
+ const fail=doc.querySelector('section.sync-fail');let storage='';
+ const clean=s=>{s.querySelectorAll('h3,.eyebrow').forEach(e=>e.remove());s.querySelectorAll('p.sub').forEach(p=>{const t=p.textContent.trim();if(/저장 공간/.test(t)){storage=t;p.classList.add('st-keep');return;}if(!/^아직/.test(t))p.remove();});return s;};
+ const epTransform=s=>{const keep=[],arch=[];s.querySelectorAll('.packcard').forEach(pc=>{const code=(pc.querySelector('b')?.textContent||'').trim(),inp=pc.querySelector('[data-episode-title]'),hid=pc.querySelector('[data-episode-hidden]')?.hasAttribute('checked');
+   const title=(inp?.getAttribute('value')||code).replace(/^EP[\d-]+\s*·\s*/,'').replace(/\s*·\s*기본기 반복\s*$/,'');pc.querySelector('b')?.remove();
+   const det=doc.createElement('details');det.className='ep2';det.dataset.ep=code;if(epOpen194.has(code))det.setAttribute('open','');det.innerHTML=`<summary><b>${esc(epDash(code))}</b><span>${esc(title)}</span></summary><div class="ep2-b">${pc.innerHTML}</div>`;(hid?arch:keep).push(det);pc.remove();});
+   keep.forEach(d=>s.appendChild(d));if(arch.length){const a=doc.createElement('details');a.className='ep2-arch';a.innerHTML=`<summary>보관함 (${arch.length})</summary>`;arch.forEach(d=>a.appendChild(d));s.appendChild(a);}};
+ Object.values(by).flat().forEach(clean);(by[3]||[]).forEach(epTransform);
+ const status={1:cloudUser?'SIGNED IN':'LOCAL MODE',2:'',3:String((by[3]?.[0]?.querySelectorAll('details.ep2')||[]).length||''),4:'',5:'GB · US',6:(storage.match(/([\d.]+)MB\s*\/\s*([\d.]+)MB/)||[]).slice(1).join(' / ')+(storage?'MB':''),7:''};
+ const body=n=>{const parts=(by[n]||[]).map(s=>`<div class="st-part">${s.innerHTML}</div>`).join('');const acct=n===1?`<div class="save-rows st-acct"><div><span>계정</span><b>${cloudUser?esc(cloudUser.email||'로그인됨'):'로그인 안 함'}</b></div></div>`:'';return `${n===1&&fail?fail.outerHTML:''}${acct}${parts}${SET194_NOTE[n]?`<p class="st-note">${SET194_NOTE[n]}</p>`:''}`;};
+ const hidden=SET194.filter(d=>d[0]!==setSec194).flatMap(d=>(by[d[0]]||[]).flatMap(s=>[...s.querySelectorAll('input[type=file]')].map(i=>i.outerHTML))).join('')+stash.map(s=>[...s.querySelectorAll('input[type=file]')].map(i=>i.outerHTML).join('')).join('');
+ const pc=matchMedia('(min-width:900px)').matches;if(pc&&!setSec194)setSec194=1;
+ const ix=(d,side)=>`<button class="st-ix${d[0]===7?' red':''}${side&&d[0]===setSec194?' on':''}" data-setsec="${d[0]}"><span class="n">${d[0]}</span><span class="t">${side&&d[0]===4?'대사팩':d[1]}</span>${side?'':`<span class="d">${esc(status[d[0]]||'')}</span><span class="a" aria-hidden="true">›</span>`}</button>`;
+ const hid=`<div hidden>${hidden}</div>`;
+ if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v1.9.4 · 정리판</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
+ if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v1.9.4 · 정리판</p>${hid}</section>`;
+ const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2"><button class="st-back" data-setback="1">‹ Settings</button><h1 class="tc-h">${d[2]}</h1><div class="tc-sub">${d[0]} / 7</div><div class="rc-rule"></div>${body(setSec194)}${hid}</section>`;};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-setsec],[data-setback]');if(!b)return;e.preventDefault();
+ if(b.dataset.setback){if(history.state?.s==='set')history.back();else{setSec194=0;render();}return;}
+ const n=+b.dataset.setsec;setSec194=n;if(!matchMedia('(min-width:900px)').matches){const cur=history.state||{};try{history.pushState({p:'settings',m:view.mode,e:null,s:'set',n,i:(cur.i||0)+1},'');}catch(_){}}render();scrollTo(0,0);});
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('details.ep2'))return;d.open?epOpen194.add(d.dataset.ep):epOpen194.delete(d.dataset.ep);},true);
+addEventListener('popstate',e=>{const st=e.state;if(st&&st.s==='set'){setSec194=st.n;render();}else if(st&&st.p==='settings'&&!st.s){setSec194=0;render();}});
+const navigate194=navigate;navigate=function(p,...a){if(p==='settings')setSec194=0;return navigate194(p,...a);};
+matchMedia('(min-width:900px)').addEventListener?.('change',()=>{if(view.page==='settings'||view.page==='records')render();});
 
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};

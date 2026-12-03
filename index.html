@@ -1317,7 +1317,94 @@ html{overflow-x:clip}
 .bp-pin:focus-visible{outline:2px solid #3b5a9a;outline-offset:2px}
 .bp-snip.pin svg{width:14px;height:15px;margin-right:4px;vertical-align:-2px}
 
-</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v1.9.3b · ARCHIVE</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
+
+/* ===== v1.9.4 · 달력·Records·Settings·명판 ===== */
+@media(min-width:681px){#navBack{display:inline-flex;visibility:hidden}body.not-home #navBack{visibility:visible}}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
+.cork.chalk .ck-cal .pc-top,.cork.chalk .ck-cal .pc-rem{display:none!important}
+.cork.chalk .ck-cal .pc-d{opacity:.36}
+.cork.chalk .ck-cal .pc-d.done{opacity:1}
+.cork.chalk .ck-cal .pc-d.today{opacity:.85}
+.cab2 .c2-plq{pointer-events:auto!important;cursor:pointer}
+.cab2 button.c2-plq{background:none;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none}
+.cab2 .c2-plq:focus-visible{outline:2px solid #3b5a9a;outline-offset:2px}
+@media(min-width:681px){header.top{width:min(1152px,calc(100vw - 48px))!important;max-width:none!important;margin-left:50%!important;transform:translateX(-50%);box-sizing:border-box}}
+.sy-bg{position:fixed;inset:0;z-index:9000;background:#2b201755;display:flex;align-items:flex-end;justify-content:center}
+.sy{width:min(440px,100%);box-sizing:border-box;background:#fbf7ee;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px #0004;padding:22px 24px calc(22px + env(safe-area-inset-bottom));font-family:Georgia,'Noto Serif KR',serif;color:#2b2017;text-align:center}
+@media(min-width:900px){.sy-bg{align-items:center}.sy{border-radius:6px;box-shadow:0 12px 30px #0004}}
+.sy-h{font:500 18px Georgia,serif;letter-spacing:.3em}.sy-s{font:9px Arial,sans-serif;letter-spacing:.3em;color:#8a7a66;margin:3px 0 16px}
+.sy-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #3a2a1c1c;font-size:14px;text-align:left}.sy-row b{font-weight:400;color:#6d5c47;font-size:13px}
+.sy-p{font-size:13.5px;color:#6d5c47;margin:4px 0 6px}
+.sy-go{all:unset;cursor:pointer;display:inline-block;margin:20px 0 4px;font:17px Georgia,'Noto Serif KR',serif;border-bottom:1px solid #2b2017;padding-bottom:1px}
+.sy-later{all:unset;cursor:pointer;display:block;margin:16px auto 0;font:12px Georgia,'Noto Serif KR',serif;color:#8a7a66}
+.sy-go:focus-visible,.sy-later:focus-visible{outline:2px solid #3b5a9a;outline-offset:3px}
+/* records */
+.rc2{max-width:760px;margin:6px auto 40px}.rc2>.tc-h{margin-top:14px}
+.rc-tabs{margin:18px 0 6px}
+.rc-rule{border-top:1px solid #3a2a1c40;margin:10px 0}
+.rc-stats{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin:18px auto 6px;max-width:720px}
+.rc-stats div+div{border-left:1px solid #3a2a1c22}.rc-stats b{display:block;font:400 28px Georgia,serif;color:#2b2017}.rc-stats span{font:8.5px Arial,sans-serif;letter-spacing:.18em;color:#8a7a66}
+.rc-note{text-align:center;font:12px Georgia,'Noto Serif KR',serif;color:#8a7a66;margin:6px 0 0}
+.rc-months{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;margin:24px auto 0;max-width:360px;font:12px Georgia,serif;color:#8a7a66}
+.rc-months b{font-weight:400;color:#2b2017;border-bottom:1px solid;letter-spacing:.04em}
+.rc-months button{all:unset;cursor:pointer;justify-self:end}.rc-months button:last-child{justify-self:start}
+.rc-cardw{position:relative;z-index:0;max-width:640px;margin:22px auto 0}
+.rc-back{position:absolute;left:12px;right:-6px;top:-8px;bottom:8px;background:#e2cfa5;border-radius:3px;transform:rotate(1.2deg);z-index:-1;box-shadow:0 2px 6px #3a240f22}
+.rc-card{background:#ead9b4;box-shadow:0 3px 10px #3a240f33;padding:16px 16px 14px;border-radius:3px}
+.rc-t1{font:9px Arial,sans-serif;letter-spacing:.28em;color:#7a5a32;text-align:center;margin-top:4px}
+.rc-t2{font:500 18px Georgia,serif;text-align:center;margin:4px 0 2px;letter-spacing:.06em;color:#2b2017}
+.rc-t3{font:9.5px Arial,sans-serif;letter-spacing:.2em;color:#a8352a;text-align:center;margin-bottom:10px}
+.rc-card table{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+.rc-card th{font:600 9px Arial,sans-serif;letter-spacing:.12em;color:#a8352a;padding:6px 4px;border-top:2px solid #a8352a;border-bottom:1px solid #a8352a;text-align:center}
+.rc-card td{padding:7px 4px;border-bottom:1px solid #b9935a66;text-align:center;color:#3a2a1c;line-height:1.2}
+.rc-card td+td,.rc-card th+th{border-left:1px solid #b9935a66}
+.rc-card th:first-child,.rc-card td:first-child{width:24%}
+.rc-card td small{display:block;font:9px Arial,sans-serif;color:#8a7a66}
+.rc-stamp{display:inline-block;font:600 12px 'Courier New',monospace;letter-spacing:.04em;color:#5b4a8a;transform:rotate(-2deg);opacity:.88}
+.rc-card tr:nth-child(odd) .rc-stamp{transform:rotate(1.5deg)}
+.rc-ft{font:10.5px Georgia,'Noto Serif KR',serif;color:#7a5a32;margin-top:10px;text-align:center}
+.rc2 tr.date-flash td{background:#f7e9a6}
+@media(max-width:899px){.rc-stats b{font-size:24px}.rc-stats span{font-size:7.5px;letter-spacing:.12em}.rc-card{padding:14px 10px 12px}.rc-card table{font-size:12px}}
+/* settings */
+.st2{max-width:760px;margin:6px auto 40px}.st2>.tc-h{margin-top:14px}
+.st-ix{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:26px 1fr auto 14px;gap:6px;align-items:baseline;width:100%;padding:14px 0;border-bottom:1px solid #3a2a1c1c;font:16px Georgia,'Noto Serif KR',serif;color:#2b2017}
+.st-ix .n{font:700 12px Georgia,serif;color:#7a2a22}.st-ix .d{font:10px Arial,sans-serif;letter-spacing:.14em;color:#8a7a66}.st-ix .a{color:#b9a98e}
+.st-ix.red .t{color:#9a3b32}.st-ix:focus-visible{outline:2px solid #3b5a9a;outline-offset:2px}
+.st-ver{text-align:center;font:11px Georgia,serif;color:#8a7a66;margin-top:26px}
+.st-back{all:unset;cursor:pointer;font:14px Georgia,serif;color:#6d5c47;margin-top:10px}
+.st-note{font:11.5px Georgia,'Noto Serif KR',serif;color:#8a7a66;margin:22px 0 0}
+.st2 .sheet,.st2 .st-part{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important}
+.st-part{margin-top:8px!important}
+.st2 .save-rows>div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #3a2a1c1c;font-size:14px}.st2 .save-rows b{font-weight:400;color:#6d5c47;font-size:13px}
+.st2 .actions,.st2 .row{display:flex;flex-wrap:wrap;gap:10px 20px;margin:14px 0 4px}
+.st2 button.primary,.st2 button.secondary,.st2 a.secondary,.st2 .st-part>button,.st2 .st-part>p>button{all:unset;cursor:pointer;font:14px Georgia,'Noto Serif KR',serif;color:#2b2017;border-bottom:1px solid #2b2017;padding-bottom:1px;margin:6px 18px 6px 0;display:inline-block}
+.st2 button:disabled{opacity:.4;cursor:default}
+.st2 button[data-action="reset-learning"]{color:#9a3b32;border-color:#9a3b32}
+.st2 .smallbtn{font:12px Georgia,'Noto Serif KR',serif}
+.st2 p.st-keep{font:12px Georgia,serif;color:#6d5c47}
+details.ep2{border-bottom:1px solid #3a2a1c1c}
+details.ep2>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:78px 1fr 14px;gap:8px;align-items:baseline;padding:11px 0;font:14.5px Georgia,'Noto Serif KR',serif;color:#2b2017}
+details.ep2>summary::-webkit-details-marker{display:none}
+details.ep2>summary:after{content:"▾";font-size:10px;color:#8a7a66}details.ep2[open]>summary:after{content:"▴"}
+details.ep2>summary b{font:700 11px Arial,sans-serif;letter-spacing:.06em;color:#6d5c47}
+details.ep2[open]{background:#f3e9d6;margin:0 -10px;padding:0 10px 10px}
+.ep2-b{padding-left:86px}.ep2-b .row{margin:4px 0 8px}.ep2-b .fieldlabel{display:block;font-size:12px;color:#8a7a66;margin:6px 0}
+.ep2-b .fieldlabel input{display:block;width:100%;max-width:340px;margin-top:3px;background:transparent;border:0;border-bottom:1px solid #b9a98e;font:14px Georgia,'Noto Serif KR',serif;padding:3px 0}
+.ep2-b label{font-size:12.5px;color:#6d5c47;display:inline-flex;align-items:center;gap:6px;margin:4px 0}
+.ep2-b input[type=checkbox]{display:inline-block;width:auto;min-height:0;margin:0}
+.ep2-b .smallbtn{all:unset;cursor:pointer;font:12px Georgia,'Noto Serif KR',serif;color:#6d5c47;border-bottom:1px solid #b9a98e;margin-right:10px}
+details.ep2-arch{margin-top:16px}details.ep2-arch>summary{cursor:pointer;font:13px Georgia,serif;color:#8a7a66}
+@media(max-width:899px){.ep2-b{padding-left:0}details.ep2>summary{grid-template-columns:72px 1fr 14px}}
+.st2-pc{display:flex;gap:0;max-width:1060px}
+.st-side{width:230px;flex:none;border-right:1px solid #3a2a1c22;padding:8px 26px 20px 0;box-sizing:border-box}
+.st-side .tc-h{text-align:left;font-size:18px;margin:6px 0 16px}
+.st-side .st-ix{grid-template-columns:22px 1fr;font-size:14.5px;padding:10px 0}
+.st-side .st-ix.on{background:#f3e7cf;margin:0 -12px;padding:10px 12px;width:calc(100% + 24px)}
+.st-side .st-ver{text-align:left}
+.st-main{flex:1;min-width:0;padding:8px 0 20px 48px}
+.st-sh{font:600 11px Arial,sans-serif;letter-spacing:.2em;margin:14px 0 4px;color:#2b2017}
+
+</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v1.9.4 · 정리판</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
 const SUPABASE_URL='https://qyrrtzilvdedzttvpn hg.supabase.co'.replace(' ','');
 const SUPABASE_PUBLIC_KEY='sb_publishable_qMf8WTxhz8JdbwiMcsGtSQ_yJY1vw4C';
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudTimer=null,cloudBusy=false,cloudDirty=false,cloudUpdatedAt=null;
