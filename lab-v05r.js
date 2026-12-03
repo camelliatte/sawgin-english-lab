@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.9.4c · 정리판'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.9.5 · Notes'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -2166,7 +2166,7 @@ render=function(){render190();document.body.classList.toggle('not-home',view.pag
 {const hh=()=>{const t=document.querySelector('header.top');if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px');};hh();addEventListener('resize',hh);if(window.ResizeObserver){const t=document.querySelector('header.top');if(t)new ResizeObserver(hh).observe(t);}}
 setTimeout(()=>{try{if(!history.state||!history.state.p)history.replaceState({p:view.page,m:view.mode,e:view.ep||null,i:0},'');}catch(_){}},0);
 
-/* ---------- v1.9.4c · 정리판 (CONTENTS) ---------- */
+/* ---------- v1.9.5 · Notes (CONTENTS) ---------- */
 const TOC_TITLES={vocab:'VOCABULARY',guide:'WRITING GUIDE',writing:'PRACTICE',journal:'WRITING JOURNAL'};
 let tocFilter={};
 function tocKeys(mode){const s0=db.settings['sort_'+mode],f0=view.filterEpisode;let k=[];try{db.settings['sort_'+mode]='recent';view.filterEpisode='';k=packList(mode);}finally{db.settings['sort_'+mode]=s0;view.filterEpisode=f0;}
@@ -2352,8 +2352,8 @@ settings=function(){const raw=settings194(),doc=new DOMParser().parseFromString(
  const pc=matchMedia('(min-width:900px)').matches;if(pc&&!setSec194)setSec194=1;
  const ix=(d,side)=>`<button class="st-ix${d[0]===7?' red':''}${side&&d[0]===setSec194?' on':''}" data-setsec="${d[0]}"><span class="n">${d[0]}</span><span class="t">${side&&d[0]===4?'대사팩':d[1]}</span>${side?'':`<span class="d">${esc(status[d[0]]||'')}</span><span class="a" aria-hidden="true">›</span>`}</button>`;
  const hid=`<div hidden>${hidden}</div>`;
- if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v1.9.4c · 정리판</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
- if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v1.9.4c · 정리판</p>${hid}</section>`;
+ if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v1.9.5 · Notes</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
+ if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v1.9.5 · Notes</p>${hid}</section>`;
  const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2"><button class="st-back" data-setback="1">‹ Settings</button><h1 class="tc-h">${d[2]}</h1><div class="tc-sub">${d[0]} / 7</div><div class="rc-rule"></div>${body(setSec194)}${hid}</section>`;};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setsec],[data-setback]');if(!b)return;e.preventDefault();
  if(b.dataset.setback){if(history.state?.s==='set')history.back();else{setSec194=0;render();}return;}
@@ -2362,6 +2362,124 @@ document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('details
 addEventListener('popstate',e=>{const st=e.state;if(st&&st.s==='set'){setSec194=st.n;render();}else if(st&&st.p==='settings'&&!st.s){setSec194=0;render();}});
 const navigate194=navigate;navigate=function(p,...a){if(p==='settings')setSec194=0;return navigate194(p,...a);};
 matchMedia('(min-width:900px)').addEventListener?.('change',()=>{if(view.page==='settings'||view.page==='records')render();});
+
+/* ---------- v1.9.5 · Notes (marginalia) ---------- */
+const NT_TAGS={grammar:['문법','GRAMMAR','#3b5a9a'],expr:['표현','EXPRESSION','#a8352a'],pron:['발음','PRONUNCIATION','#a9861c'],culture:['문화','CULTURE','#4b5a2a'],etc:['기타','ETC','#7a5a32']};
+const NT_PROMPT='나는 영국식 영어를 공부하고 있어. 아래는 대본·가이드를 보다가 남긴 메모야.\n메모마다 5줄 이내로 답해 줘.\n답은 반드시 [N1], [N2] … 번호로 시작해서 메모별로 나눠 줘.';
+const hydrate195=hydrate;hydrate=function(s){s=hydrate195(s);if(!s.notes||typeof s.notes!=='object'||Array.isArray(s.notes))s.notes={};return s;};
+function ntDb(){if(!db.notes||typeof db.notes!=='object'||Array.isArray(db.notes))db.notes={};return db.notes;}
+function ntAll(){return Object.values(ntDb()).filter(n=>n&&n.id&&!n.deleted);}
+addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const o=JSON.parse(e.newValue);const m=mergeMyWords(ntDb(),o.notes||{});if(JSON.stringify(m)!==JSON.stringify(db.notes)){db.notes=m;if(view.page==='review'||view.page==='pack')render();}}catch(_){}});
+function ntNow(){return new Date().toISOString();}
+function ntId(){return 'nt_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function ntEp(n){return epDash(n.src?.ep||'')||'—';}
+function ntSrcLabel(n){const s=n.src||{};return s.kind==='guide'?'GUIDE':'STUDIO'+(s.ref?' '+s.ref:'');}
+let ntF={tag:'all',ep:'all',fb:'all',sort:'recent'},ntSelSet=null,ntOpen=null;
+/* toast with undo */
+function ntToast(msg,undo){let el=document.getElementById('ntToast');if(!el){el=document.createElement('div');el.id='ntToast';el.className='nt-toast';document.body.appendChild(el);}
+ el.innerHTML=`<span>${esc(msg)}</span>${undo?'<button type="button">되돌리기</button>':''}`;el.classList.add('show');clearTimeout(ntToast.t);ntToast.t=setTimeout(()=>el.classList.remove('show'),5000);
+ if(undo)el.querySelector('button').onclick=()=>{undo();el.classList.remove('show');};}
+/* memo sheet (main app) */
+function ntSheetClose(){document.getElementById('ntSheetM')?.remove();}
+function ntSheetM(o){ntSheetClose();const n=o.note,quote=n?n.quote:o.sel.text;let tag=n?(n.tag||'etc'):'';
+ const src=n?n.src:o.src,lbl=[epDash(src.ep||''),src.kind==='guide'?'GUIDE':'STUDIO',src.kind==='guide'?(src.title||''):src.ref].filter(Boolean).join(' · ');
+ document.body.insertAdjacentHTML('beforeend',`<div id="ntSheetM" class="nt-bg"><div class="nt-sh" role="dialog" aria-modal="true" aria-label="메모"><div class="nt-sl">NOTE ON</div><div class="nt-sq">“${esc(quote)}”</div><textarea id="ntMemoM" rows="4" placeholder="메모">${esc(n?.memo||'')}</textarea><div class="nt-tags">${Object.entries(NT_TAGS).map(([k,v])=>`<button type="button" data-ntag="${k}" class="${k===tag?'on':''}">${v[0]}</button>`).join('')}</div><div class="nt-sl">${esc(lbl)}</div><div class="nt-sa"><button type="button" data-ntsh="cancel">취소</button><button type="button" data-ntsh="save" class="go">저장</button></div></div></div>`);
+ const box=document.getElementById('ntSheetM');setTimeout(()=>box.querySelector('textarea').focus(),50);
+ box.addEventListener('click',e=>{if(e.target===box){ntSheetClose();return;}const t=e.target.closest('[data-ntag]');if(t){tag=tag===t.dataset.ntag?'':t.dataset.ntag;box.querySelectorAll('[data-ntag]').forEach(b=>b.classList.toggle('on',b.dataset.ntag===tag));return;}
+  const a=e.target.closest('[data-ntsh]');if(!a)return;if(a.dataset.ntsh==='cancel'){ntSheetClose();return;}
+  const memo=box.querySelector('textarea').value.trim(),now=ntNow(),id=n?n.id:ntId();
+  ntDb()[id]={...(n||{}),id,quote,sentence:n?n.sentence:o.sel.sentence,memo,tag:tag||'etc',src,createdAt:n?n.createdAt:now,updatedAt:now};save();ntSheetClose();try{getSelection().removeAllRanges();}catch(_){}render();toast(n?'메모를 고쳤어.':'메모를 남겼어.');});}
+/* footnote popover (guide) */
+function ntPopClose(){document.getElementById('ntPop')?.remove();}
+function ntPop(f){ntPopClose();const n=ntDb()[f.dataset.nid];if(!n||n.deleted)return;const T=NT_TAGS[n.tag]||NT_TAGS.etc,d=new Date(n.updatedAt||n.createdAt);
+ const el=document.createElement('div');el.id='ntPop';el.className='nt-pop';el.innerHTML=`<div class="nt-ph"><b style="color:${T[2]}">${T[1]}</b> · ${d.getMonth()+1}/${d.getDate()}</div><div class="nt-pm">${esc(n.memo||'(메모 없음)')}</div><div class="nt-pa"><button type="button" data-ntp="edit">수정</button><button type="button" data-ntp="del">삭제</button><button type="button" data-ntp="open" class="go">Notes에서 보기 →</button></div>`;
+ document.body.appendChild(el);const r=f.getBoundingClientRect(),w=Math.min(300,innerWidth-16);el.style.width=w+'px';el.style.left=Math.max(8,Math.min(r.left-24,innerWidth-w-8))+'px';const h=el.offsetHeight;el.style.top=(r.bottom+8+h>innerHeight?Math.max(8,r.top-h-8):r.bottom+8)+'px';
+ el.addEventListener('click',e=>{const a=e.target.closest('[data-ntp]');if(!a)return;const k=a.dataset.ntp;ntPopClose();if(k==='edit')ntSheetM({note:n});else if(k==='del')ntDelete(n.id);else ntOpenNotes(n.id);});}
+document.addEventListener('click',e=>{const f=e.target.closest('.nfn');if(f){e.preventDefault();e.stopPropagation();ntPop(f);return;}if(!e.target.closest('#ntPop'))ntPopClose();},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){ntPopClose();ntSheetClose();document.getElementById('ntPaste')?.remove();}if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('nfn')){e.preventDefault();ntPop(e.target);}});
+addEventListener('scroll',ntPopClose,{passive:true});
+function ntDelete(id){const prev=ntDb()[id];if(!prev)return;ntDb()[id]={id,deleted:true,updatedAt:ntNow()};if(ntOpen===id)ntOpen=null;save();render();ntToast('메모를 지웠어.',()=>{ntDb()[id]={...prev,updatedAt:ntNow()};save();render();});}
+/* guide: capture + marks */
+let ntGSel=null;
+function ntFabM(on,g){let b=document.getElementById('ntFab');if(!on){b?.remove();return;}if(!b){b=document.createElement('button');b.id='ntFab';b.type='button';b.className='nt-fab';b.textContent='메모';b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('touchstart',e=>{},{passive:true});b.addEventListener('click',e=>{e.preventDefault();if(ntGSel)ntGuideNew();});document.body.appendChild(b);}
+ try{const r=g.getRangeAt(0).getBoundingClientRect();const mob=!matchMedia('(hover:hover)').matches;b.style.left=Math.max(8,Math.min(r.right-30,innerWidth-80))+'px';b.style.top=Math.min(innerHeight-50,r.bottom+(mob?40:8))+'px';}catch(_){}}
+document.addEventListener('selectionchange',()=>{if(!(view.page==='pack'&&view.mode==='guide')){if(ntGSel){ntGSel=null;ntFabM(false);}return;}
+ let g;try{g=getSelection();}catch(_){return;}const s=String(g||'').replace(/\s+/g,' ').trim(),art=document.querySelector('#app article.sheet');
+ if(!s||s.length>160||!/[A-Za-z]/.test(s)||!art||!g.anchorNode||!art.contains(g.anchorNode)||!art.contains(g.focusNode)){ntGSel=null;ntFabM(false);return;}
+ const el=(g.anchorNode.nodeType===1?g.anchorNode:g.anchorNode.parentElement).closest('p,li,dd,td,.note,div,h2');ntGSel={text:s,sentence:(el?.textContent||s).replace(/\s+/g,' ').trim().slice(0,300)};ntFabM(true,g);});
+function ntGuideNew(){const p=db.packs.guide?.[view.ep],x=p&&(p.items[lessonIdx]||p.items[0]);if(!x||!ntGSel)return;const sel=ntGSel;ntFabM(false);
+ ntSheetM({sel,src:{kind:'guide',ep:p.episode,pack:view.ep,ref:x.id,title:x['제목']||x.localId||''}});}
+function ntWrap(root,ns){const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:t=>t.parentElement.closest('button,select,option,script,textarea,.nfn')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const nodes=[];let full='';while(walker.nextNode()){nodes.push([walker.currentNode,full.length]);full+=walker.currentNode.data;}
+ const used=[],found=[];ns.forEach(n=>{let at=full.indexOf(n.quote);while(at>=0&&used.some(u=>at<u[1]&&at+n.quote.length>u[0]))at=full.indexOf(n.quote,at+1);if(at>=0){used.push([at,at+n.quote.length]);found.push({n,at,end:at+n.quote.length});}});
+ found.sort((a,b)=>a.at-b.at).forEach((o,k)=>o.k=k+1);
+ found.slice().sort((a,b)=>b.at-a.at).forEach(o=>{let first=true;for(let j=nodes.length-1;j>=0;j--){const [node,start]=nodes[j],len=node.data.length;const s=Math.max(o.at,start),e=Math.min(o.end,start+len);if(s>=e)continue;
+   const right=node.splitText(e-start);const mid=node.splitText(s-start);const span=document.createElement('span');span.className='nu';mid.parentNode.insertBefore(span,mid);span.appendChild(mid);
+   if(first){const sup=document.createElement('sup');sup.className='nfn';sup.dataset.nid=o.n.id;sup.textContent=o.k;sup.tabIndex=0;sup.setAttribute('role','button');sup.setAttribute('aria-label','메모 '+o.k);span.after(sup);first=false;}
+   void right;}});}
+function ntPaintGuide(){if(!(view.page==='pack'&&view.mode==='guide'))return;const art=document.querySelector('#app article.sheet');const p=db.packs.guide?.[view.ep],x=p&&(p.items[lessonIdx]||p.items[0]);if(!art||!x)return;
+ const ns=ntAll().filter(n=>n.src?.kind==='guide'&&n.src.ref===x.id);if(ns.length)ntWrap(art,ns);}
+const render195=render;render=function(){const r=render195.apply(this,arguments);try{ntPaintGuide();}catch(_){}ntFabM(false);return r;};
+/* open notes page */
+function ntOpenNotes(id){ntOpen=id||null;ntSelSet=null;const cur=history.state||{};view={page:'review',mode:view.mode||'vocab',ep:null,idx:0,reviewScreen:'notes'};try{history.pushState({p:'review',m:view.mode,e:null,s:'notes',i:(cur.i||0)+1},'');}catch(_){}render();scrollTo(0,0);
+ if(id)requestAnimationFrame(()=>document.querySelector(`[data-nt-id="${CSS.escape(id)}"]`)?.scrollIntoView({block:'center'}));}
+addEventListener('popstate',e=>{const s=e.state;if(s&&s.s==='notes'){view={page:'review',mode:s.m||'vocab',ep:null,idx:0,reviewScreen:'notes'};render();}});
+function ntGo(n){const s=n.src||{};if(s.kind==='guide'){const p=db.packs.guide?.[s.pack];if(!p){toast('원래 가이드를 찾지 못했어.');return;}navigate('pack','guide',s.pack);const i=p.items.findIndex(x=>x.id===s.ref);if(i>=0){lessonIdx=i;render();}requestAnimationFrame(()=>{const f=document.querySelector(`.nfn[data-nid="${CSS.escape(n.id)}"]`);if(f){f.scrollIntoView({block:'center'});f.classList.add('flash');}else toast('원래 자리에서 문장을 찾지 못했어.');});return;}
+ try{localStorage.setItem('dkStudioSource',JSON.stringify('pack:'+s.pack));}catch(_){}location.href='./script-studio.html#nl='+encodeURIComponent(n.id);}
+/* notes page */
+function ntSorted(list){const pos=n=>[n.src?.kind==='guide'?1:0,n.src?.line??0,n.src?.w?.[0]??0,n.createdAt||''];return list.sort((a,b)=>{const A=pos(a),B=pos(b);for(let i=0;i<4;i++){if(A[i]<B[i])return -1;if(A[i]>B[i])return 1;}return 0;});}
+function ntDetail(n,big){const T=NT_TAGS[n.tag]||NT_TAGS.etc;return `${big?`<div class="nt-meta top"><b style="color:${T[2]}">${T[1]}</b> · ${esc(ntEp(n))} · ${esc(ntSrcLabel(n))}<span class="nt-go" data-nta="go" role="button" tabindex="0">원문으로 →</span></div><div class="nt-bq">“${esc(n.quote)}”</div><div class="nt-bm">${esc(n.memo||'')}</div>`:''}${n.fb?`<div class="nt-fb"><div class="nt-sl">FEEDBACK</div><p>${esc(n.fb).replace(/\n/g,'<br>')}</p></div>`:''}<div class="nt-acts"><button type="button" data-nta="edit">수정</button><button type="button" data-nta="paste">답 붙여넣기</button><button type="button" data-nta="star">${n.star?'다시 보기 해제':'다시 보기'}</button>${big?'':'<button type="button" data-nta="go">원문으로 →</button>'}<button type="button" data-nta="del" class="red">삭제</button></div>`;}
+function notesPage(){const all=ntAll(),pc=matchMedia('(min-width:900px)').matches,showTag=ntF.tag==='all';
+ const eps=[...new Set(all.map(n=>n.src?.ep).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ const L=all.filter(n=>(ntF.tag==='all'||(n.tag||'etc')===ntF.tag)&&(ntF.ep==='all'||n.src?.ep===ntF.ep)&&(ntF.fb==='all'||(ntF.fb==='yes'?!!n.fb:!n.fb)));
+ const groups={};L.forEach(n=>(groups[n.src?.ep||'']??=[]).push(n));Object.values(groups).forEach(ntSorted);
+ const keys=Object.keys(groups);if(ntF.sort==='ep')keys.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));else{const t=k=>Math.max(...groups[k].map(n=>Date.parse(n.createdAt||n.updatedAt)||0));keys.sort((a,b)=>t(b)-t(a));}
+ if(pc&&!ntSelSet&&(!ntOpen||!L.some(n=>n.id===ntOpen)))ntOpen=L.length?groups[keys[0]][0].id:null;
+ const entry=(n,k)=>{const T=NT_TAGS[n.tag]||NT_TAGS.etc,on=!!ntSelSet?.has(n.id),open=ntOpen===n.id&&!ntSelSet;
+  const lead=ntSelSet?`<span class="nt-ck${on?' on':''}" aria-hidden="true"></span>`:`<span class="nt-n">${k}${n.star?'<i>★</i>':''}</span>`;
+  return `<div class="nt-en${on?' sel':''}${open?' open':''}" data-nt-id="${attr(n.id)}" role="button" tabindex="0" aria-pressed="${ntSelSet?on:open}"><div class="nt-lead">${lead}</div><div class="nt-body"><div class="nt-q">“${esc(n.quote)}”</div>${pc?'':`<div class="nt-m">${esc(n.memo||'')}</div>`}<div class="nt-meta">${showTag?`<b style="color:${T[2]}">${T[1]}</b> · `:''}${esc(ntSrcLabel(n))}${n.fb?'<i>✓ 피드백</i>':''}</div>${open&&!pc?ntDetail(n,false):''}</div></div>`;};
+ const list=keys.map(k=>`<div class="nt-ep">${esc(epDash(k)||'—')}</div>${groups[k].map((n,i)=>entry(n,i+1)).join('')}`).join('')||`<p class="nt-empty">${all.length?'조건에 맞는 메모가 없어.':'아직 메모가 없어. 스튜디오 대본이나 가이드에서 글을 드래그하면 메모를 남길 수 있어.'}</p>`;
+ const sel=(k,opts)=>`<select data-ntf="${k}" aria-label="${k}">${opts.map(([v,l])=>`<option value="${attr(v)}" ${ntF[k]===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+ const chips=[['all','All'],...Object.entries(NT_TAGS).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button type="button" class="tc-chip${ntF.tag===k?' on':''}" data-ntchip="${k}">${l}</button>`).join('');
+ const bar=`<div class="nt-bar">${sel('ep',[['all','EP 전체'],...eps.map(e=>[e,epDash(e)])])}${sel('fb',[['all','피드백 전체'],['yes','피드백 있음'],['no','피드백 없음']])}${sel('sort',[['recent','최근순'],['ep','EP순']])}<button type="button" data-ntb="select" class="${ntSelSet?'on':''}">${ntSelSet?'완료':'선택'}</button></div>`;
+ const band=ntSelSet?`<div class="nt-band"><div class="r"><span>${ntSelSet.size}개 선택</span><button type="button" data-ntb="all">전체 선택</button></div><div class="r"><button type="button" data-ntb="paste">피드백 붙여넣기</button><button type="button" data-ntb="copy" class="go" ${ntSelSet.size?'':'disabled'}>복사</button></div></div>`:'';
+ const head=`<button type="button" class="nt-back" data-ntb="back">‹ Archive</button><h1 class="tc-h">NOTES</h1><div class="tc-sub">MARGINALIA</div><div class="tc-chips nt-chips">${chips}</div>${bar}`;
+ if(pc){const d=ntDb()[ntOpen];return `<section class="nt2 pc"><div class="nt-book"><div class="nt-pg">${head}<div class="nt-list">${list}</div></div><div class="nt-pg nt-det">${d&&!d.deleted&&!ntSelSet?ntDetail(d,true):`<p class="nt-empty">${ntSelSet?'왼쪽에서 물어볼 메모를 골라 줘.':'메모를 고르면 여기에 펼쳐져.'}</p>`}</div></div>${band}</section>`;}
+ return `<section class="nt2">${head}<div class="nt-list">${list}</div>${band}</section>`;}
+const review195=review;review=function(){if(view.reviewScreen==='notes')return notesPage();return review195();};
+function ntCopyText(ids){const ns=ids.map(id=>ntDb()[id]).filter(n=>n&&!n.deleted);return NT_PROMPT+'\n\n'+ns.map((n,i)=>{const T=NT_TAGS[n.tag]||NT_TAGS.etc;const s=n.src||{};return `[N${i+1}] ${[epDash(s.ep||''),s.kind==='guide'?'Guide'+(s.title?' '+s.title:''):'Studio'+(s.ref?' '+s.ref:''),T[0]].filter(Boolean).join(' · ')}\n원문: “${n.quote}”${n.sentence&&n.sentence!==n.quote?`\n문장: ${n.sentence}`:''}\n내 메모: ${n.memo||'(메모 없음)'}`;}).join('\n\n');}
+function ntParse(t){const parts={},idx=[];const re=/\[\s*N\s*(\d+)\s*\]/gi;let m;while((m=re.exec(t)))idx.push([+m[1],m.index,m.index+m[0].length]);idx.forEach((x,i)=>{const end=i+1<idx.length?idx[i+1][1]:t.length;const body=t.slice(x[2],end).trim();if(body)parts[x[0]]=(parts[x[0]]?parts[x[0]]+'\n':'')+body;});return parts;}
+function ntPasteSheet(single){document.getElementById('ntPaste')?.remove();const n=single?ntDb()[single]:null;
+ document.body.insertAdjacentHTML('beforeend',`<div id="ntPaste" class="nt-bg"><div class="nt-sh" role="dialog" aria-modal="true" aria-label="피드백 붙여넣기"><div class="nt-hd">FEEDBACK</div><div class="nt-sl" style="text-align:center">${n?'“'+esc(n.quote)+'”에 붙일 답':'받은 답을 통째로 붙여넣어 줘 · [N1] [N2] 번호대로 나눠 넣을게'}</div><textarea id="ntPasteT" rows="7" placeholder="AI 답 붙여넣기"></textarea><div id="ntPasteC"></div><div class="nt-sa"><button type="button" data-ntq="cancel">취소</button><button type="button" data-ntq="next" class="go">${n?'저장':'나눠 보기'}</button></div></div></div>`);
+ const box=document.getElementById('ntPaste');let plan=null;setTimeout(()=>box.querySelector('textarea').focus(),50);
+ box.addEventListener('click',e=>{if(e.target===box){box.remove();return;}const a=e.target.closest('[data-ntq]');if(!a)return;const k=a.dataset.ntq;if(k==='cancel'){box.remove();return;}
+  const t=box.querySelector('textarea').value.trim();if(!t){toast('붙여넣을 답이 없어.');return;}
+  if(n){ntApply([[n.id,t.replace(/^\s*\[\s*N\s*\d+\s*\]\s*/i,'')]]);box.remove();return;}
+  if(k==='save'&&plan){ntApply(plan.filter(x=>x[0]));box.remove();return;}
+  let last=[];try{last=JSON.parse(localStorage.getItem('sg-notes-lastcopy')||'{}').ids||[];}catch(_){}const parts=ntParse(t),live=ntAll();
+  plan=Object.entries(parts).map(([num,body])=>{let id=last[+num-1];if(!id||!ntDb()[id]||ntDb()[id].deleted){const hit=live.find(x=>x.quote&&body.includes(x.quote));id=hit?.id||null;}return [id,body,num];});
+  if(!plan.length){box.querySelector('#ntPasteC').innerHTML='<p class="nt-warn">[N1] 같은 번호를 못 찾았어. 메모 상세의 ‘답 붙여넣기’로 하나씩 넣어 줘.</p>';return;}
+  box.querySelector('#ntPasteC').innerHTML=plan.map(([id,body,num])=>{const x=id&&ntDb()[id];return `<div class="nt-cf"><div class="nt-sl">[N${num}] →</div>${x?`<div class="nt-q">“${esc(x.quote)}”</div>`:'<div class="nt-warn">어느 메모인지 모르겠어 · 저장 안 함</div>'}<p>${esc(body.slice(0,90))}${body.length>90?'…':''}</p>${x&&x.fb?'<div class="nt-warn">피드백 있음 → 덮어씀</div>':''}</div>`;}).join('');
+  a.dataset.ntq='save';a.textContent=`${plan.filter(x=>x[0]).length}개 저장`;});}
+function ntApply(pairs){if(!pairs.length){toast('저장할 피드백이 없어.');return;}const prev=pairs.map(([id])=>[id,ntDb()[id]?.fb||'',ntDb()[id]?.fbAt||null]),now=ntNow();
+ pairs.forEach(([id,body])=>{const x=ntDb()[id];if(x){x.fb=body;x.fbAt=now;x.updatedAt=now;}});save();render();
+ ntToast(`${pairs.length}개 메모에 피드백 저장했어.`,()=>{prev.forEach(([id,fb,at])=>{const x=ntDb()[id];if(x){x.fb=fb;x.fbAt=at;x.updatedAt=ntNow();}});save();render();});}
+document.addEventListener('change',e=>{const s=e.target.closest('[data-ntf]');if(!s)return;ntF[s.dataset.ntf]=s.value;render();});
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-ntchip]');if(c){ntF.tag=c.dataset.ntchip;render();return;}
+ const b=e.target.closest('[data-ntb]');if(b){const k=b.dataset.ntb;
+  if(k==='back'){if(history.state?.s==='notes')history.back();else{view={page:'review',mode:view.mode,ep:null,idx:0};render();}return;}
+  if(k==='select'){ntSelSet=ntSelSet?null:new Set();render();return;}
+  if(k==='all'){const vis=[...document.querySelectorAll('[data-nt-id]')].map(x=>x.dataset.ntId);const allOn=vis.every(id=>ntSelSet.has(id));vis.forEach(id=>allOn?ntSelSet.delete(id):ntSelSet.add(id));render();return;}
+  if(k==='copy'){const ids=[...document.querySelectorAll('[data-nt-id]')].map(x=>x.dataset.ntId).filter(id=>ntSelSet.has(id));if(!ids.length)return;try{localStorage.setItem('sg-notes-lastcopy',JSON.stringify({ids,at:Date.now()}));}catch(_){}copy(ntCopyText(ids));return;}
+  if(k==='paste'){ntPasteSheet(null);return;}return;}
+ const a=e.target.closest('[data-nta]');if(a){const host=a.closest('[data-nt-id]'),id=host?host.dataset.ntId:ntOpen,n=ntDb()[id];if(!n)return;e.stopPropagation();const k=a.dataset.nta;
+  if(k==='edit')ntSheetM({note:n});else if(k==='paste')ntPasteSheet(id);else if(k==='star'){n.star=!n.star;n.updatedAt=ntNow();save();render();}else if(k==='go')ntGo(n);else if(k==='del')ntDelete(id);return;}
+ const en=e.target.closest('[data-nt-id]');if(en&&view.reviewScreen==='notes'){const id=en.dataset.ntId;if(ntSelSet){ntSelSet.has(id)?ntSelSet.delete(id):ntSelSet.add(id);}else ntOpen=(ntOpen===id&&!matchMedia('(min-width:900px)').matches)?null:id;render();}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[data-nt-id],[data-nta]')){e.preventDefault();e.target.click();}});
+/* archive · tea + notebooks on top of the cabinet */
+const archiveCabinet195=archiveCabinet;archiveCabinet=function(){const n=ntAll().length;return archiveCabinet195().replace('<div class="kc">',`<div class="kc kc-n"><button type="button" class="kc-top" data-notes-open="1" aria-label="Notes · 메모 ${n}개"><span class="tea"><img src="archive/notes-tea.webp" alt="" decoding="async"><span class="tag">${n}</span></span><img class="bk" src="archive/notes-books.webp" alt="" decoding="async"></button>`);};
+document.addEventListener('click',e=>{if(e.target.closest('[data-notes-open]')){e.preventDefault();ntOpenNotes(null);}});
+setTimeout(()=>{try{const q=new URLSearchParams(location.search).get('notes');if(q){history.replaceState(history.state,'',location.pathname);ntOpenNotes(q==='1'?null:q);}}catch(_){}},700);
 
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};

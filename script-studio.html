@@ -612,6 +612,32 @@ body.sg-playing .lcd-art{animation:sgSpin 6s linear infinite}
  .studio-nav-bar a{font-size:13.5px!important}#stSave{font-size:12.5px!important}
  body{padding-top:56px}
 }
+
+.nt-bg{position:fixed;inset:0;z-index:9000;background:#2b201755;display:flex;align-items:flex-end;justify-content:center}
+.nt-sh{width:min(480px,100%);box-sizing:border-box;max-height:88vh;overflow:auto;background:#fbf7ee;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px #0004;padding:20px 22px calc(18px + env(safe-area-inset-bottom));font-family:Georgia,'Noto Serif KR',serif;color:#2b2017}
+@media(min-width:900px){.nt-bg{align-items:center}.nt-sh{border-radius:6px}}
+.nt-hd{text-align:center;font:500 18px Georgia,serif;letter-spacing:.3em;margin-bottom:6px}
+.nt-sl{font:9.5px Arial,sans-serif;letter-spacing:.2em;color:#8a7a66;text-transform:uppercase}
+.nt-sq{border-left:2px solid #7a2a22;padding:2px 10px;margin:6px 0 12px;font-style:italic;font-size:16px}
+.nt-sh textarea{display:block;width:100%;box-sizing:border-box;min-height:110px;border:0;background:repeating-linear-gradient(#fbf7ee 0 27px,#d9ccb4 27px 28px);line-height:28px;padding:2px 2px;font:15px/28px Georgia,'Noto Serif KR',serif;color:#2f3f6b;resize:vertical;outline:none}
+.nt-tags{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0}
+.nt-tags button,.nt-sa button{all:unset;cursor:pointer;font:13.5px Georgia,'Noto Serif KR',serif;color:#8a7a66;padding:2px 0}
+.nt-tags button.on{color:#2b2017;border-bottom:1px solid #2b2017}
+.nt-sa{display:flex;justify-content:space-between;margin-top:20px}.nt-sa button{font-size:15px}.nt-sa .go{color:#2b2017;border-bottom:1px solid #2b2017}
+.nt-tags button:focus-visible,.nt-sa button:focus-visible{outline:2px solid #3b5a9a;outline-offset:2px}
+.nt-pop{position:fixed;z-index:8800;background:#fffdf6;box-shadow:0 4px 12px #0003;padding:11px 13px 9px;transform:rotate(-.6deg);font-family:Georgia,'Noto Serif KR',serif;color:#2b2017;box-sizing:border-box}
+.nt-ph{font:10px Arial,sans-serif;letter-spacing:.14em;color:#8a7a66}.nt-pm{font-size:14px;line-height:1.55;color:#2f3f6b;margin-top:4px;white-space:pre-wrap}
+.nt-pa{display:flex;gap:14px;margin-top:9px;font-size:12.5px}.nt-pa button{all:unset;cursor:pointer;color:#6d5c47}.nt-pa .go{margin-left:auto;color:#2b2017;border-bottom:1px solid}
+.nt-fab{position:fixed;z-index:8700;background:#2b2017;color:#f3ead8;border:0;border-radius:3px;padding:6px 12px;font:13px Georgia,'Noto Serif KR',serif;box-shadow:0 3px 8px #0004;cursor:pointer}
+.nu{background:linear-gradient(transparent 86%,#6b655d99 86%,#6b655d99 95%,transparent 95%)}
+.nfn{font:700 .68em Georgia,serif;color:#7a2a22;vertical-align:super;line-height:0;margin-left:1px;cursor:pointer;padding:0 1px}
+.nfn.flash{background:#f7e9a6}
+.nt-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;z-index:9100;background:#2b2017;color:#f3ead8;padding:11px 14px;font:13px Georgia,'Noto Serif KR',serif;display:flex;gap:18px;align-items:center;border-radius:3px;transition:.25s}
+.nt-toast span,.nt-toast button{white-space:nowrap}.nt-toast{max-width:calc(100vw - 32px);box-sizing:border-box}
+.nt-toast.show{opacity:1;transform:translateX(-50%);pointer-events:auto}.nt-toast button{all:unset;cursor:pointer;border-bottom:1px solid #f3ead8}
+
+.row .k.nu{background:linear-gradient(transparent 86%,#6b655d99 86%,#6b655d99 95%,transparent 95%)}
+.selbar .sel-note{font-weight:600}
 </style></head>
 <body>
 <main>
@@ -746,7 +772,7 @@ body.sg-playing .lcd-art{animation:sgSpin 6s linear infinite}
 <div class="menu-back" id="menuBack"></div>
 
 
-<div class="selbar" id="selBar" hidden><a id="selYg" target="_blank" rel="noopener" href="#">🎬 실제 발음</a><button id="selCopy">⧉ 질문 복사</button></div>
+<div class="selbar" id="selBar" hidden><a id="selYg" target="_blank" rel="noopener" href="#">실제 발음</a><button id="selCopy">질문 복사</button><button id="selNote" class="sel-note">메모</button></div>
 <div id="sayRes"></div>
 <div class="stoast" id="sToast" role="status"></div>
 <div class="crate" id="crate" hidden><div class="crate-box" role="dialog" aria-modal="true" aria-label="앨범"><header><div><p>S&amp;G RECORDS</p><h2>Albums.</h2></div><button id="crateClose">✕ 닫기</button></header><div class="crate-bar"><div class="crate-tabs" id="crateTabs"></div><span class="sp"></span><button data-csort="num">번호순</button><button data-csort="recent">최근순</button></div><div class="wheel" id="crateGrid"><div class="w-big" id="wBig"></div><div class="w-sel" aria-hidden="true"></div><div class="w-items" id="wItems"></div><div class="w-scrub" id="wScrub"></div><button class="w-play" id="wPlay" hidden aria-hidden="true" tabindex="-1"></button><p class="w-empty hint" id="wEmpty" hidden>아직 대사팩이 없어. 앱 Settings에서 가져와 줘.</p></div><p class="crate-note">위아래로 돌려서 고르고, 가운데 판이나 PLAY →를 누르면 턴테이블에 올라가. 왼쪽 번호를 누르면 그 에피로 바로 가.</p></div></div>
@@ -861,6 +887,7 @@ Oliver: Cheers, Emma. You're a lifesaver.`;
     if(!lines.length) list.innerHTML='<p class="hint">스크립트를 입력해 주세요.</p>';
     const pc=$('phCount'); if(pc) pc.textContent=lines.length?lines.length+'줄':'';
     fillLoopSelects();
+    try{nmPaint();}catch(e){}
   }
 
   // ---------- words / blanks ----------
@@ -1056,7 +1083,7 @@ Oliver: Cheers, Emma. You're a lifesaver.`;
     const data=(PRESET_DICT[key] && PRESET_KO[sentence]) ? PRESET_DICT[key] : (cache[ck]||null);
     openDict(word, sentence, data);
     if(data) return;
-    dictBody(`<p class="hint">단어장에 없는 단어야. 뜻만 궁금하면 바로 물어보고, 넣을 거면 뜻을 붙여 넣거나 영수증에 담아 뒀다가 Pocket에서 몰아서 정리해.</p><div class="ctrl dict-act"><button class="primary" id="dCopy">⧉ 바로 물어보기</button><button id="dAdd" class="mw-addbtn">＋ 뜻 붙여넣기</button><button id="dRc" class="rc-addbtn">🧾 영수증에 담기</button></div><div id="mwBox"></div>`);
+    dictBody(`<p class="hint">단어장에 없는 단어야. 뜻만 궁금하면 바로 물어보고, 넣을 거면 뜻을 붙여 넣거나 영수증에 담아 뒀다가 Pocket에서 몰아서 정리해.</p><div class="ctrl dict-act"><button class="primary" id="dCopy">바로 물어보기</button><button id="dAdd" class="mw-addbtn">뜻 붙여넣기</button><button id="dRc" class="rc-addbtn">영수증에 담기</button></div><div id="mwBox"></div>`);
     $('dAdd').onclick=()=>openMwForm(word, sentence);
     $('dRc').onclick=()=>rcAdd(word, sentence);
     $('dCopy').onclick=()=>copyText(qWordShort(word, sentence),'질문을 복사했어. (Pocket에는 안 들어가)');
@@ -1176,7 +1203,7 @@ Oliver: Cheers, Emma. You're a lifesaver.`;
   document.addEventListener('selectionchange',()=>{
     let s=''; try{ s=String(window.getSelection()).replace(/\s+/g,' ').trim(); }catch(e){}
     const a=$('ygLink');
-    if(s && /[A-Za-z]/.test(s) && s.length<=60 && !/[가-힣]/.test(s)){ selActive=true; lastSel=s; clearTimeout(selHide); a.href=ygUrl(s); a.textContent='🎬 "'+s+'" 실제 발음'; $('ygCopy').hidden=false; $('selYg').href=ygUrl(s); $('selYg').textContent='🎬 "'+(s.length>22?s.slice(0,21)+'…':s)+'"'; if(!mqWide.matches) $('selBar').hidden=false; }
+    if(s && /[A-Za-z]/.test(s) && s.length<=60 && !/[가-힣]/.test(s)){ selActive=true; lastSel=s; clearTimeout(selHide); a.href=ygUrl(s); a.textContent='🎬 "'+s+'" 실제 발음'; $('ygCopy').hidden=false; $('selYg').href=ygUrl(s); $('selYg').textContent='실제 발음'; if(!mqWide.matches) $('selBar').hidden=false; }
     else if(!s){ clearTimeout(selHide); selHide=setTimeout(()=>{ $('selBar').hidden=true; },600); }
   });
 
@@ -1383,7 +1410,7 @@ Oliver: Cheers, Emma. You're a lifesaver.`;
     let h=`<div class="ctx">${vText(x['뜻'])}</div>`;
     if(x['예문 또는 결합']) h+=`<div class="h">예문 · 결합</div><div class="vex">${vText(x['예문 또는 결합'])}</div>`;
     if(x['학습 메모']||x['설명']) h+=`<div class="tip">💡 ${vText(x['학습 메모']||x['설명'])}</div>`;
-    h+=`<div class="ctrl" style="margin-top:12px"><button id="dCopy">⧉ 바로 물어보기</button></div>`;
+    h+=`<div class="ctrl" style="margin-top:12px"><button id="dCopy">바로 물어보기</button></div>`;
     dictBody(h); dict.classList.add('open');
     $('dCopy').onclick=()=>copyText(qWordShort(say,sentence),'질문을 복사했어.');
   }
@@ -1757,6 +1784,60 @@ Oliver: Cheers, Emma. You're a lifesaver.`;
   setBox.open=true;
   renderSnaps(); renderKo(); renderLastSay(); placeSay();
   loadSources();loadSource(typeof storedSource==='string'?storedSource:'direct',true);
+
+  // ---------- v1.9.5 · margin notes ----------
+  const NT_TAGS={grammar:['문법','GRAMMAR','#3b5a9a'],expr:['표현','EXPRESSION','#a8352a'],pron:['발음','PRONUNCIATION','#a9861c'],culture:['문화','CULTURE','#4b5a2a'],etc:['기타','ETC','#7a5a32']};
+  let ntSel=null;
+  function ntRaw(){ try{ return JSON.parse(localStorage.getItem(LAB_KEY)||'null'); }catch(e){ return null; } }
+  function ntPackId(){ return currentSource.startsWith('pack:')?currentSource.slice(5):''; }
+  function ntListAll(){ const raw=ntRaw(),p=ntPackId(); if(!raw||!p||!raw.notes) return []; return Object.values(raw.notes).filter(n=>n&&n.id&&!n.deleted&&n.src&&n.src.kind==='studio'&&n.src.pack===p); }
+  function ntRowOf(n){ const i=n.src.line; if(lines[i]&&lines[i].text===n.sentence) return i; return lines.findIndex(l=>l.text===n.sentence); }
+  function nmPaint(){
+    const ns=ntListAll().map(n=>({n,i:ntRowOf(n)})).filter(x=>x.i>=0).sort((a,b)=>a.i-b.i||((a.n.src.w||[0])[0]-(b.n.src.w||[0])[0]));
+    ns.forEach((x,k)=>{ const row=list.querySelector(`.row[data-i="${x.i}"]`); if(!row) return; const w=x.n.src.w||[]; let last=null;
+      if(w.length===2){ for(let j=w[0];j<=w[1];j++){ const el=row.querySelector(`.txt .k[data-w="${j}"]`); if(el){ el.classList.add('nu'); last=el; } } }
+      if(!last){ const ks=[...row.querySelectorAll('.txt .k')]; last=ks[ks.length-1]||null; }
+      const sup=document.createElement('sup'); sup.className='nfn'; sup.dataset.nid=x.n.id; sup.textContent=k+1; sup.tabIndex=0; sup.setAttribute('role','button'); sup.setAttribute('aria-label','메모 '+(k+1));
+      if(last) last.after(sup); });
+  }
+  function ntFab(on,g){ let b=$('ntFab'); if(!on){ if(b) b.remove(); return; }
+    if(!b){ b=document.createElement('button'); b.id='ntFab'; b.type='button'; b.className='nt-fab'; b.textContent='메모'; b.addEventListener('mousedown',e=>e.preventDefault()); b.addEventListener('click',e=>{ e.preventDefault(); if(ntSel) ntSheet({sel:ntSel}); }); document.body.appendChild(b); }
+    try{ const r=g.getRangeAt(0).getBoundingClientRect(); b.style.left=Math.max(8,Math.min(r.right-30,innerWidth-80))+'px'; const mob=!matchMedia('(hover:hover)').matches; b.style.top=Math.min(innerHeight-50,r.bottom+(mob?40:8))+'px'; }catch(e){} }
+  document.addEventListener('selectionchange',()=>{ let g; try{ g=window.getSelection(); }catch(e){ return; }
+    const s=String(g||'').replace(/\s+/g,' ').trim();
+    const kOf=nd=>{ const el=nd&&(nd.nodeType===1?nd:nd.parentElement); return el&&el.closest?el.closest('.k'):null; };
+    if(!s||!/[A-Za-z]/.test(s)||s.length>160){ ntSel=null; ntFab(false); return; }
+    const a=kOf(g.anchorNode), b=kOf(g.focusNode), ra=a&&a.closest('.row'), rb=b&&b.closest('.row'), row=ra||rb;
+    if(!row||!list.contains(row)||(ra&&rb&&ra!==rb)){ ntSel=null; ntFab(false); return; }
+    let w1=a?+a.dataset.w:null, w2=b?+b.dataset.w:null; if(w1==null) w1=w2; if(w2==null) w2=w1;
+    ntSel={i:+row.dataset.i,w:[Math.min(w1,w2),Math.max(w1,w2)],text:s}; ntFab(true,g); });
+  function ntClose(){ const x=$('ntSheet'); if(x) x.remove(); }
+  function ntSheet(o){ ntClose(); const n=o.note, l=n?null:lines[o.sel.i]; if(!n&&!l) return;
+    const quote=n?n.quote:o.sel.text; let tag=n?(n.tag||'etc'):'';
+    const pid=ntPackId(); if(!n&&!pid){ sToast('대사팩을 고른 대본에서만 메모를 남길 수 있어.'); return; }
+    const src=n?n.src:{kind:'studio',ep:tpEp(),pack:pid,ref:l.id?String(l.id):'',line:o.sel.i,w:o.sel.w};
+    const lbl=[epPretty(src.ep)||'','STUDIO',src.ref||''].filter(Boolean).join(' · ');
+    document.body.insertAdjacentHTML('beforeend',`<div id="ntSheet" class="nt-bg"><div class="nt-sh" role="dialog" aria-modal="true" aria-label="메모"><div class="nt-sl">NOTE ON</div><div class="nt-sq">“${esc(quote)}”</div><textarea rows="4" placeholder="메모">${esc(n&&n.memo||'')}</textarea><div class="nt-tags">${Object.entries(NT_TAGS).map(([k,v])=>`<button type="button" data-ntag="${k}" class="${k===tag?'on':''}">${v[0]}</button>`).join('')}</div><div class="nt-sl">${esc(lbl)}</div><div class="nt-sa"><button type="button" data-ntsh="cancel">취소</button><button type="button" data-ntsh="save" class="go">저장</button></div></div></div>`);
+    const box=$('ntSheet'); setTimeout(()=>box.querySelector('textarea').focus(),50);
+    box.addEventListener('click',e=>{ if(e.target===box){ ntClose(); return; } const t=e.target.closest('[data-ntag]'); if(t){ tag=tag===t.dataset.ntag?'':t.dataset.ntag; box.querySelectorAll('[data-ntag]').forEach(x=>x.classList.toggle('on',x.dataset.ntag===tag)); return; }
+      const a=e.target.closest('[data-ntsh]'); if(!a) return; if(a.dataset.ntsh==='cancel'){ ntClose(); return; }
+      const raw=ntRaw(); if(!raw){ sToast('앱 기록을 찾지 못했어. 앱을 한 번 열어 줘.'); return; }
+      if(!raw.notes||typeof raw.notes!=='object'||Array.isArray(raw.notes)) raw.notes={};
+      const now=new Date().toISOString(), id=n?n.id:'nt_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      raw.notes[id]=Object.assign({},n||{},{id,quote,sentence:n?n.sentence:l.text,memo:box.querySelector('textarea').value.trim(),tag:tag||'etc',src,createdAt:n?n.createdAt:now,updatedAt:now});
+      try{ localStorage.setItem(LAB_KEY,JSON.stringify(raw)); }catch(err){ sToast('저장 공간이 부족해서 못 남겼어.'); return; }
+      ntClose(); try{ window.getSelection().removeAllRanges(); }catch(err){} $('selBar').hidden=true; ntFab(false); renderList(); sToast(n?'메모를 고쳤어.':'메모를 남겼어.'); });
+  }
+  $('selNote').onclick=()=>{ if(ntSel) ntSheet({sel:ntSel}); };
+  function ntPopClose(){ const x=$('ntPop'); if(x) x.remove(); }
+  function ntPop(f){ ntPopClose(); const raw=ntRaw(), n=raw&&raw.notes&&raw.notes[f.dataset.nid]; if(!n||n.deleted) return; const T=NT_TAGS[n.tag]||NT_TAGS.etc, d=new Date(n.updatedAt||n.createdAt);
+    const el=document.createElement('div'); el.id='ntPop'; el.className='nt-pop'; el.innerHTML=`<div class="nt-ph"><b style="color:${T[2]}">${T[1]}</b> · ${d.getMonth()+1}/${d.getDate()}</div><div class="nt-pm">${esc(n.memo||'(메모 없음)')}</div><div class="nt-pa"><button type="button" data-ntp="edit">수정</button><button type="button" data-ntp="del">삭제</button><a class="go" href="./index.html?notes=${encodeURIComponent(n.id)}">Notes에서 보기 →</a></div>`;
+    document.body.appendChild(el); const r=f.getBoundingClientRect(), w=Math.min(300,innerWidth-16); el.style.width=w+'px'; el.style.left=Math.max(8,Math.min(r.left-24,innerWidth-w-8))+'px'; const h=el.offsetHeight; el.style.top=(r.bottom+8+h>innerHeight?Math.max(8,r.top-h-8):r.bottom+8)+'px';
+    el.addEventListener('click',e=>{ const a=e.target.closest('[data-ntp]'); if(!a) return; ntPopClose(); if(a.dataset.ntp==='edit') ntSheet({note:n}); else { const raw2=ntRaw(); if(!raw2||!raw2.notes) return; const prev=raw2.notes[n.id]; raw2.notes[n.id]={id:n.id,deleted:true,updatedAt:new Date().toISOString()}; try{ localStorage.setItem(LAB_KEY,JSON.stringify(raw2)); }catch(err){} renderList(); sToast('메모를 지웠어.'); void prev; } }); }
+  document.addEventListener('click',e=>{ const f=e.target.closest&&e.target.closest('.nfn'); if(f){ e.preventDefault(); e.stopPropagation(); ntPop(f); return; } if(!(e.target.closest&&e.target.closest('#ntPop'))) ntPopClose(); },true);
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ ntPopClose(); ntClose(); } if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('nfn')){ e.preventDefault(); ntPop(e.target); } });
+  addEventListener('scroll',ntPopClose,{passive:true,capture:true});
+  setTimeout(()=>{ const m=location.hash.match(/^#nl=(.+)$/); if(!m) return; try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} const id=decodeURIComponent(m[1]); const f=list.querySelector(`.nfn[data-nid="${id.replace(/"/g,'')}"]`); if(f){ f.scrollIntoView({block:'center'}); f.classList.add('flash'); setTimeout(()=>f.classList.remove('flash'),2400); } else sToast('원래 줄을 찾지 못했어.'); },900);
   placeDesk();updateSummary();updateMini();
   if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
 })();
