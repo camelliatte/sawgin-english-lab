@@ -1486,7 +1486,83 @@ button.nt-fab,#ntFab.nt-fab{position:fixed!important;z-index:8700!important;back
 .nt-bq{font-style:italic;font-size:22px;border-left:2px solid #7a2a22;padding:4px 14px;margin:14px 0 14px;line-height:1.35}
 .nt-bm{font-size:16.5px;line-height:1.6;color:#2f3f6b;white-space:pre-wrap}
 
-</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v1.9.5e · Notes</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
+
+/* ===== v1.9.6 · book heads · guide page · exam paper ===== */
+.ph{text-align:center;margin:6px 0 18px}
+.ph .ph-back{display:block;text-align:left;margin:4px 0 6px;background:none;border:0;padding:0;font:14px Georgia,serif;color:#6d5c47;min-height:0;box-shadow:none}
+.ph .tc-h{font-size:30px;margin:8px 0 0}
+.ph-title{font:21px/1.4 Georgia,'Noto Serif KR',serif;color:#2b2017;margin:10px auto 0;max-width:24em;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ph-meta{font:10.5px Arial,sans-serif;letter-spacing:.16em;color:#8a7a66;margin-top:8px;text-transform:uppercase}.ph-meta:empty{display:none}
+.ph-acts{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 22px;border-top:1px solid #3a2a1c40;border-bottom:1px solid #3a2a1c40;padding:10px 0;margin-top:18px}
+.ph-acts button.ph-a{all:unset;cursor:pointer;font:14px Georgia,'Noto Serif KR',serif;color:#6d5c47;padding:2px 0}
+.ph-acts button.ph-a.primary{color:#2b2017;border-bottom:1px solid #2b2017}
+.ph-acts button.ph-a:disabled{opacity:.4;cursor:default}
+.ph-acts button.ph-a:focus-visible,.ph .ph-back:focus-visible{outline:2px solid #3b5a9a;outline-offset:2px}
+.panel.ph-prog{background:none;border:0;box-shadow:none;padding:0;margin:0 0 22px;display:flex;align-items:center;gap:14px;flex-direction:row-reverse}
+.panel.ph-prog .lesson-progress{font:10.5px Arial,sans-serif;letter-spacing:.14em;color:#8a7a66;white-space:nowrap}
+.panel.ph-prog .bar{flex:1;height:2px;background:#3a2a1c22;border-radius:0}.panel.ph-prog .fill{background:#7a2a22;height:2px}
+@media(max-width:680px){.ph-title{font-size:18px}.ph .tc-h{font-size:26px}}
+/* guide = printed book page */
+#app[data-pm=guide] article.sheet{background:#fbf8f0;border:0;box-shadow:0 1px 0 #d9ccb4,0 2px 0 #fbf8f0,0 3px 0 #d9ccb4,0 8px 18px #3a2a1c1f;padding:46px 64px 54px;border-radius:0;position:relative}
+#app[data-pm=guide] article.sheet>.eyebrow:first-child{text-align:center;font:10px Arial,sans-serif;letter-spacing:.3em;color:#8a7a66;border-bottom:1px solid #3a2a1c33;padding-bottom:10px;margin-bottom:26px}
+#app[data-pm=guide] article.sheet>h2{text-align:center;font:400 26px Georgia,'Noto Serif KR',serif;margin:0 0 8px}
+#app[data-pm=guide] article.sheet>p.sub{text-align:center;font-style:italic;color:#6d5c47;margin:0 auto 26px;max-width:30em}
+#app[data-pm=guide] .example{background:none!important;border:0!important;padding:0!important;margin:0 0 24px!important}
+#app[data-pm=guide] .example .ex-head{border-bottom:1px solid #3a2a1c26;padding-bottom:6px;margin-bottom:8px}
+#app[data-pm=guide] .example .ex-head b{font:600 10px Arial,sans-serif;letter-spacing:.2em;color:#7a2a22}
+#app[data-pm=guide] .example.script .ex-head b:before{content:"§ "}
+#app[data-pm=guide] .pair{border:0!important;padding:6px 0!important}
+#app[data-pm=guide] .pair-no{font:italic 14px Georgia,serif;color:#7a2a22}
+#app[data-pm=guide] .pair-text{font-size:17px}
+#app[data-pm=guide] article.sheet:after{content:"— " counter(gpage) " —";counter-increment:gpage;display:block;text-align:center;font:italic 12px Georgia,serif;color:#8a7a66;margin-top:30px}
+#app[data-pm=guide]{counter-reset:gpage}
+#app[data-pm=guide]>select{background:transparent;border:0;border-bottom:1px solid #3a2a1c40;border-radius:0;font:15px Georgia,'Noto Serif KR',serif;color:#2b2017;padding:6px 0;margin-bottom:18px;width:auto;max-width:100%}
+@media(max-width:680px){#app[data-pm=guide] article.sheet{padding:30px 22px 36px}}
+
+/* practice = UK exam paper on newsprint */
+#app[data-pm=writing] .sheet.toc,#app[data-pm=writing] article.sheet{background:#e4e0d5 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .33  0 0 0 0 .3  0 0 0 .22 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");border:0;border-top:3px double #2b2a27;border-radius:0;box-shadow:0 1px 0 #cdc8bb,0 5px 14px #2b27211f;padding:22px 64px 30px 34px;font-family:Arial,Helvetica,'Noto Sans KR',sans-serif;color:#2b2a27;position:relative}
+#app[data-pm=writing] .sheet.toc:after,#app[data-pm=writing] article.sheet:after{content:"For Examiner's Use";position:absolute;right:0;top:0;bottom:0;width:40px;border-left:1px solid #2b2a27;writing-mode:vertical-rl;text-align:center;font:9.5px Arial,sans-serif;letter-spacing:.2em;color:#6a665d;padding-top:14px;box-sizing:border-box}
+#app[data-pm=writing] .u-top{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;border-bottom:2px solid #2b2a27;padding-bottom:12px}
+#app[data-pm=writing] .u-top>div:first-child{display:flex;flex-direction:column;gap:2px}#app[data-pm=writing] .u-top b{font:900 15px Arial,sans-serif;letter-spacing:.04em}#app[data-pm=writing] .u-top span{font-size:13px}#app[data-pm=writing] .u-paper{font-weight:700}
+#app[data-pm=writing] .u-cand{display:flex;flex-direction:column;gap:6px}#app[data-pm=writing] .u-cand label{display:flex;align-items:center;gap:8px;font-size:10.5px;justify-content:flex-end}
+#app[data-pm=writing] .u-cand label span{display:flex}#app[data-pm=writing] .u-cand i{font:13px Arial,sans-serif;font-style:normal;min-width:20px;height:22px;border:1px solid #2b2a27;margin-left:-1px;display:flex;align-items:center;justify-content:center}
+#app[data-pm=writing] .u-inst{border:1.5px solid #2b2a27;padding:10px 14px;font-size:12.5px;margin:14px 0;display:grid;grid-template-columns:1fr auto;align-items:end}
+#app[data-pm=writing] .u-inst>b:first-child{grid-column:1/-1;font-size:11px;letter-spacing:.12em}#app[data-pm=writing] .u-inst ul{margin:4px 0 0;padding-left:16px;line-height:1.6}#app[data-pm=writing] .u-total{font-size:12px}
+#app[data-pm=writing] .packcard{background:none!important;border:0!important;box-shadow:none!important;margin:0!important;padding:12px 0 6px 36px!important;position:relative;display:block}
+#app[data-pm=writing] .packcard .eyebrow{display:none}
+#app[data-pm=writing] .packcard:before{content:attr(data-n);position:absolute;left:0;top:12px;font:700 15px Arial,sans-serif}
+#app[data-pm=writing] .packcard>button{all:unset;cursor:pointer;font:14.5px/1.5 Arial,'Noto Sans KR',sans-serif;color:#2b2a27;display:block;padding-right:40px}
+#app[data-pm=writing] .packcard>button:after{content:"";display:block;border-bottom:1.5px dotted #7d786d;height:22px}
+#app[data-pm=writing] .packcard>button:focus-visible{outline:2px solid #3b5a9a;outline-offset:2px}
+#app[data-pm=writing] .packcard>.pill{position:absolute;right:0;top:12px;border:0;background:none;padding:0;font-size:0;color:#2b2a27}#app[data-pm=writing] .packcard>.pill:before{content:"[2]";font:700 13px Arial,sans-serif}
+#app[data-pm=writing] .packcard[data-st=sub]>button:after,#app[data-pm=writing] .packcard[data-st=fb]>button:after{border-bottom-color:#2b2a27}
+#app[data-pm=writing] .packcard[data-st=sub]:after{content:"✓";position:absolute;right:-52px;top:8px;width:40px;text-align:center;font:700 18px Arial,sans-serif;color:#b3261e}
+#app[data-pm=writing] .packcard[data-st=fb]:after{content:"✓";position:absolute;right:-46px;top:7px;width:24px;height:24px;line-height:24px;text-align:center;font:700 15px Arial,sans-serif;color:#b3261e;border:1.6px solid #b3261e;border-radius:50%}
+#app[data-pm=writing] .u-foot{display:flex;justify-content:space-between;border-top:1px solid #2b2a27;margin-top:18px;padding-top:6px;font-size:10.5px;color:#6a665d}#app[data-pm=writing] .u-foot b{color:#2b2a27;font-size:11px;letter-spacing:.14em}
+#app[data-pm=writing] .u-strip{display:flex;justify-content:space-between;font:11px Arial,sans-serif;letter-spacing:.08em;border-bottom:1px solid #2b2a27;padding-bottom:6px;margin-bottom:4px}
+#app[data-pm=writing] article.sheet .sheethead{display:none}
+#app[data-pm=writing] .qtype{font:11.5px Arial,'Noto Sans KR',sans-serif;color:#6a665d;margin:14px 0 2px}
+#app[data-pm=writing] .q-main{font:700 18px/1.5 Arial,'Noto Sans KR',sans-serif;margin:0 0 4px;padding-left:36px;position:relative}
+#app[data-pm=writing] .q-main:before{content:attr(data-n);position:absolute;left:0}
+#app[data-pm=writing] .q-main:after{content:"[2]";position:absolute;right:-4px;top:0;font-size:13px}
+#app[data-pm=writing] .q-note{font:italic 13.5px/1.6 Arial,'Noto Sans KR',sans-serif;color:#45423b;margin:4px 0 14px 36px}
+#app[data-pm=writing] .fieldlabel{margin-left:36px;font:10px Arial,sans-serif;letter-spacing:.14em;color:#6a665d}
+#app[data-pm=writing] textarea.answer{margin-left:36px;width:calc(100% - 36px);background:transparent repeating-linear-gradient(#0000 0 35px,#7d786d 35px 36px)!important;border:0!important;border-radius:0;box-shadow:none!important;font:16px/36px 'Noto Sans KR',system-ui,sans-serif;color:#1f2f5a;min-height:108px;padding:0}
+#app[data-pm=writing] article.sheet .savedstatus,#app[data-pm=writing] article.sheet .review-toggle,#app[data-pm=writing] #result{margin-left:36px}
+#app[data-pm=writing] article.sheet .actions{margin-left:36px}
+#app[data-pm=writing] article.sheet .actions button{border-radius:2px!important;font:400 13px Arial,'Noto Sans KR',sans-serif!important;background:transparent!important;color:#3a3730!important;border:1px solid #6a665d!important;box-shadow:none!important;padding:6px 12px!important;min-height:0!important}
+#app[data-pm=writing] article.sheet .actions button.primary{border:1.5px solid #2b2a27!important;color:#2b2a27!important}
+#app[data-pm=writing] .quizbar{font-family:Arial,sans-serif;border-bottom:1px solid #2b2a27}
+#app[data-pm=writing] .quizbar .smallbtn{border-radius:2px;border:1px solid #2b2a27;background:transparent;font:400 13px Arial,sans-serif}
+#app[data-pm=writing] .quizbar .eyebrow{font:10.5px Arial,sans-serif;letter-spacing:.08em}
+#app[data-pm=writing] .packcard .feedback-note{background:transparent!important;border:0!important;border-left:2px solid #b3261e!important;border-radius:0!important;box-shadow:none!important;margin:6px 40px 4px 0!important;padding:2px 0 2px 12px!important;font:13px/1.6 Arial,'Noto Sans KR',sans-serif;color:#7d1d17}
+#app[data-pm=writing] .packcard .feedback-note .eyebrow{display:block;font:10px Arial,sans-serif;letter-spacing:.12em;color:#b3261e}
+#app[data-pm=writing] .packcard .feedback-note .pill{font:10px Arial,sans-serif;border:1px solid #b3261e88;background:none;color:#7d1d17;border-radius:2px}
+#app[data-pm=writing] .quizbar .smallbtn{white-space:nowrap}
+#app[data-pm=writing] details.paste-sheet{background:transparent;border:1px solid #2b2a2755;box-shadow:none;border-radius:0}
+@media(max-width:680px){#app[data-pm=writing] .sheet.toc,#app[data-pm=writing] article.sheet{padding:18px 46px 24px 14px}#app[data-pm=writing] .sheet.toc:after,#app[data-pm=writing] article.sheet:after{width:30px;font-size:8.5px}#app[data-pm=writing] .u-top{flex-direction:column}#app[data-pm=writing] .u-cand label{justify-content:flex-start}#app[data-pm=writing] .packcard[data-st=sub]:after{right:-46px}#app[data-pm=writing] .packcard[data-st=fb]:after{right:-41px}}
+
+</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v1.9.6 · Paper</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
 const SUPABASE_URL='https://qyrrtzilvdedzttvpn hg.supabase.co'.replace(' ','');
 const SUPABASE_PUBLIC_KEY='sb_publishable_qMf8WTxhz8JdbwiMcsGtSQ_yJY1vw4C';
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudTimer=null,cloudBusy=false,cloudDirty=false,cloudUpdatedAt=null;

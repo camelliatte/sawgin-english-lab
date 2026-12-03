@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.9.5e · Notes'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.9.6 · Paper'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -2166,7 +2166,7 @@ render=function(){render190();document.body.classList.toggle('not-home',view.pag
 {const hh=()=>{const t=document.querySelector('header.top');if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px');};hh();addEventListener('resize',hh);if(window.ResizeObserver){const t=document.querySelector('header.top');if(t)new ResizeObserver(hh).observe(t);}}
 setTimeout(()=>{try{if(!history.state||!history.state.p)history.replaceState({p:view.page,m:view.mode,e:view.ep||null,i:0},'');}catch(_){}},0);
 
-/* ---------- v1.9.5e · Notes (CONTENTS) ---------- */
+/* ---------- v1.9.6 · Paper (CONTENTS) ---------- */
 const TOC_TITLES={vocab:'VOCABULARY',guide:'WRITING GUIDE',writing:'PRACTICE',journal:'WRITING JOURNAL'};
 let tocFilter={};
 function tocKeys(mode){const s0=db.settings['sort_'+mode],f0=view.filterEpisode;let k=[];try{db.settings['sort_'+mode]='recent';view.filterEpisode='';k=packList(mode);}finally{db.settings['sort_'+mode]=s0;view.filterEpisode=f0;}
@@ -2352,8 +2352,8 @@ settings=function(){const raw=settings194(),doc=new DOMParser().parseFromString(
  const pc=matchMedia('(min-width:900px)').matches;if(pc&&!setSec194)setSec194=1;
  const ix=(d,side)=>`<button class="st-ix${d[0]===7?' red':''}${side&&d[0]===setSec194?' on':''}" data-setsec="${d[0]}"><span class="n">${d[0]}</span><span class="t">${side&&d[0]===4?'대사팩':d[1]}</span>${side?'':`<span class="d">${esc(status[d[0]]||'')}</span><span class="a" aria-hidden="true">›</span>`}</button>`;
  const hid=`<div hidden>${hidden}</div>`;
- if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v1.9.5e · Notes</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
- if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v1.9.5e · Notes</p>${hid}</section>`;
+ if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v1.9.6 · Paper</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
+ if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v1.9.6 · Paper</p>${hid}</section>`;
  const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2"><button class="st-back" data-setback="1">‹ Settings</button><h1 class="tc-h">${d[2]}</h1><div class="tc-sub">${d[0]} / 7</div><div class="rc-rule"></div>${body(setSec194)}${hid}</section>`;};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setsec],[data-setback]');if(!b)return;e.preventDefault();
  if(b.dataset.setback){if(history.state?.s==='set')history.back();else{setSec194=0;render();}return;}
@@ -2514,6 +2514,46 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-notes-open]')){
 setTimeout(()=>{try{const q=new URLSearchParams(location.search).get('notes');if(q){history.replaceState(history.state,'',location.pathname);ntOpenNotes(q==='1'?null:q);}}catch(_){}},700);
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-vcopy]');if(!b)return;e.preventDefault();e.stopPropagation();copy(b.dataset.vcopy);},true);
+/* ---------- v1.9.6 · book heads · guide page · exam paper · actor voice in guide ---------- */
+function phHead(){if(view.page!=='pack')return;const app=document.getElementById('app');const eb=app.querySelector(':scope>.eyebrow'),h1=app.querySelector(':scope>h1'),sub=app.querySelector(':scope>.sub'),acts=app.querySelector(':scope>.actions');if(!eb||!h1||app.querySelector(':scope>.ph'))return;
+ const kind=(eb.textContent.split('/').pop()||'').trim(),pk=db.packs[view.mode]?.[view.ep],epc=pk?.episode||'',ept=epc?epTitleOnly(epc).split('·')[0].trim():'';
+ const m=h1.textContent.match(/^(EP[\w-]+)\s*·\s*(.+?)\s*(\d+)?$/)||[],count=m[3]||'',name=m[2]||h1.textContent;
+ const parts=(sub?.textContent||'').split('·').map(s=>s.trim()).filter(Boolean),tag=parts.find(x=>/기본기|심화|반복|확장/.test(x))||'';
+ const back=acts?.querySelector('[data-action="back-library"]'),others=acts?[...acts.querySelectorAll(':scope>button')].filter(b=>b!==back):[];
+ const unit={vocab:'WORD',guide:'GUIDE',writing:'QUESTION',journal:'TOPIC'}[view.mode]||'ITEM',nn=pk?.items?.length??(+count||0),cnt=nn?`${nn} ${unit}${nn===1?'':'S'}`:'';
+ const title=ept||name,head=document.createElement('div');head.className='ph';
+ head.innerHTML=`<h1 class="tc-h">${esc(epDash(epc)||m[1]||'')}</h1><div class="ph-title" title="${attr(title)}">${esc(title).replace(/([,·]) /g,'$1<wbr> ')}</div><div class="ph-meta">${[cnt,tag].filter(Boolean).map(esc).join(' · ')}</div>${others.length?'<div class="ph-acts"></div>':''}`;
+ const bk=back||Object.assign(document.createElement('button'),{type:'button'});bk.dataset.action='back-library';bk.className='nt-back ph-back';bk.textContent='‹ '+kind.charAt(0)+kind.slice(1).toLowerCase();head.prepend(bk);
+ const pa=head.querySelector('.ph-acts');others.forEach(b=>{b.classList.add('ph-a');pa.appendChild(b);});
+ eb.replaceWith(head);h1.remove();sub?.remove();acts?.remove();
+ const pn=app.querySelector(':scope>.panel');if(pn&&pn.querySelector('.bar'))pn.classList.add('ph-prog');}
+function exDeco(){const app=document.getElementById('app');if(view.page!=='pack'||view.mode!=='writing')return;const p=db.packs.writing[view.ep];if(!p)return;
+ const ep=epDash(p.episode)||'',n=p.items.length,d=new Date(),dd=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+ const box=s=>[...s].map(c=>`<i>${esc(c)}</i>`).join('');
+ const toc=app.querySelector('.sheet.toc'),art=app.querySelector('article.sheet');
+ if(toc&&!toc.querySelector('.ex-hd')){toc.insertAdjacentHTML('afterbegin',`<div class="ex-hd"><div class="u-top"><div><b>S&amp;G ENGLISH LAB</b><span>Practice Paper</span><span class="u-paper">Paper 1 · Writing</span></div><div class="u-cand"><label>Paper<span>${box(ep.replace(/^EP/,''))}</span></label><label>Date<span>${box(dd)}</span></label></div></div><div class="u-inst"><b>INSTRUCTIONS</b><ul><li>Answer <b>all</b> questions.</li><li>Write your answers in British English.</li><li>The marks for each question are shown in brackets [ ].</li></ul><div class="u-total">Total marks: <b>${n*2}</b></div></div></div>`);
+  toc.querySelectorAll('.packcard').forEach((c,i)=>{const x=p.items[i];c.dataset.n=i+1;const f=x&&db.feedback[x.id];c.dataset.st=f&&!f.stale?'fb':(x&&db.answers[x.id])?'sub':'new';});
+  toc.insertAdjacentHTML('beforeend','<div class="u-foot"><span>© S&amp;G English Lab</span><b>END OF PAPER</b></div>');}
+ if(art&&!art.querySelector('.u-strip')){const sh=art.querySelector('.sheethead span:last-child'),q=art.querySelector('.q-main'),no=sh?sh.textContent.split('/')[0].trim():'';if(q)q.dataset.n=no;
+  art.insertAdjacentHTML('afterbegin',`<div class="u-strip"><span>Paper 1 · Writing · ${esc(ep)}</span><span>Question ${esc(no)} of ${n}</span></div>`);}}
+const render196=render;render=function(){const r=render196.apply(this,arguments);const app=document.getElementById('app');if(app){app.dataset.pm=view.page==='pack'?(view.mode||''):'';try{phHead();}catch(e){}try{exDeco();}catch(e){}}return r;};
+/* actor voice for guide core sentences (uses audio downloaded in Script Studio on this device) */
+const gvAud=new Audio();gvAud.preload='auto';let gvQueue=[];
+const gvNorm=s=>String(s||'').toLowerCase().replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
+async function gvFile(ep,text,idx,srcIds){try{if(!('caches' in window))return null;const man=await tapeManifest(ep);if(!man||!man.size)return null;const pk=tapeDialog(ep),t=gvNorm(text);let id=null;
+ if(pk){const l=(pk.lines||[]).find(x=>gvNorm(x.en)===t)||(pk.lines||[]).find(x=>{const e=gvNorm(x.en);return t.length>12&&(e.includes(t)||t.includes(e)&&e.length>12);});if(l)id=String(l.id);}
+ if(!id&&srcIds[idx])id=srcIds[idx];if(!id||!man.has(id))return null;const c=await caches.open(TAPE_CACHE),r=await c.match(tapeKey(ep,man.get(id)));return r?URL.createObjectURL(await r.blob()):null;}catch(e){return null;}}
+function gvCtx(btn){const ex=btn.closest('.example.script');if(!ex)return null;const p=db.packs.guide?.[view.ep];const ep=p?tapeEp(p.episode):'';if(!ep)return null;const head=ex.querySelector('.ex-head b')?.textContent||'';const ids=(head.match(/D\d{2,4}/g)||[]);const texts=[...ex.querySelectorAll('.pair-text')].map(e=>e.textContent);return {ep,ids,texts};}
+function gvStop(){gvQueue=[];try{gvAud.pause();}catch(e){}}
+async function gvPlayList(ctx,list){gvStop();try{window.speechSynthesis&&speechSynthesis.cancel();}catch(e){}const my=gvQueue=list.slice();
+ const next=async()=>{if(gvQueue!==my||!my.length)return;const k=my.shift();const url=await gvFile(ctx.ep,ctx.texts[k],k,ctx.ids);if(gvQueue!==my)return;
+  if(url){gvAud.src=url;gvAud.onended=()=>{URL.revokeObjectURL(url);setTimeout(next,350);};gvAud.onerror=()=>{speak(ctx.texts[k],'en-GB');next();};try{await gvAud.play();}catch(e){speak(ctx.texts[k],'en-GB');}}
+  else{if(my.length===0&&list.length===1){speak(ctx.texts[k],'en-GB');}else{const u=new SpeechSynthesisUtterance(ctx.texts[k]);u.lang='en-GB';u.rate=.85;const v=pickVoice(speechSynthesis.getVoices(),'en-GB');if(v)u.voice=v;u.onend=()=>setTimeout(next,250);speechSynthesis.speak(u);}}};
+ next();}
+document.addEventListener('click',ev=>{const b=ev.target.closest('.example.script .say-btn,.example.script .say-all');if(!b)return;const ctx=gvCtx(b);if(!ctx)return;ev.preventDefault();ev.stopImmediatePropagation();
+ if(b.classList.contains('say-all'))gvPlayList(ctx,ctx.texts.map((_,i)=>i));else{const i=[...b.closest('.example.script').querySelectorAll('.say-btn')].indexOf(b);gvPlayList(ctx,[i]);}},true);
+addEventListener('pagehide',gvStop);
+
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};
 
