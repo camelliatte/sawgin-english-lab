@@ -1562,7 +1562,82 @@ button.nt-fab,#ntFab.nt-fab{position:fixed!important;z-index:8700!important;back
 #app[data-pm=writing] details.paste-sheet{background:transparent;border:1px solid #2b2a2755;box-shadow:none;border-radius:0}
 @media(max-width:680px){#app[data-pm=writing] .sheet.toc,#app[data-pm=writing] article.sheet{padding:18px 46px 24px 14px}#app[data-pm=writing] .sheet.toc:after,#app[data-pm=writing] article.sheet:after{width:30px;font-size:8.5px}#app[data-pm=writing] .u-top{flex-direction:column}#app[data-pm=writing] .u-cand label{justify-content:flex-start}#app[data-pm=writing] .packcard[data-st=sub]:after{right:-46px}#app[data-pm=writing] .packcard[data-st=fb]:after{right:-41px}}
 
-</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v1.9.6 · Paper</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
+.ck-rc .rc-mag{display:none}
+.fr-rc.rl{all:unset;cursor:pointer;display:block;width:112px}
+.rl-paper{display:block;position:relative;background:#fbfaf6;filter:drop-shadow(0 3px 4px #0005);}
+.rl-paper .rc-teeth{display:block;height:6px;background:linear-gradient(-45deg,#fbfaf6 3px,transparent 0) 0 0/6px 6px repeat-x,linear-gradient(45deg,#fbfaf6 3px,transparent 0) 0 0/6px 6px repeat-x;position:absolute;left:0;right:0}
+.rl-paper .rc-teeth.top{top:-6px;transform:scaleY(-1)}.rl-paper .rc-teeth.bot{bottom:-6px}
+.rl-body{display:flex;flex-direction:column;align-items:stretch;padding:12px 9px 12px;font:8.5px/1.55 'Courier New',monospace;color:#2b2724;min-height:var(--rlh,400px);box-sizing:border-box}
+.rl-ttl{text-align:center;font:700 9.5px 'Courier New',monospace;letter-spacing:.12em}
+.rl-sub{text-align:center;font-size:6.5px;letter-spacing:.1em;color:#6b655c}
+.rl-hr{display:block;border-top:1px dashed #8a847a;margin:6px 0}
+.rl-row{display:flex;justify-content:space-between;gap:4px;font-size:7.5px}.rl-w{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rl-e{color:#6b655c;flex:none}
+.rl-empty{text-align:center;color:#8a847a;padding:20px 0}
+.rl-more{text-align:center;color:#6b655c;font-size:7px}
+.rl-tot{display:flex;justify-content:space-between;font-size:8.5px}
+.rl-sp{flex:1}
+.rl-bar{display:flex;justify-content:center;gap:1px;height:22px;margin-top:2px}.rl-bar i{background:#2b2724;display:block}
+.rl-ty{text-align:center;font-size:6.5px;letter-spacing:.3em;margin-top:3px}
+.ck-slip .ck-pin{display:none}
+.ck-chalk{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:flex-end;text-align:right;width:300px;padding:6px 4px;color:#ece8dc;filter:url(#chalkF)}
+.ck-chalk:focus-visible{outline:2px dashed #ece8dc88;outline-offset:6px}
+.cc-eb{font:600 12px Arial,sans-serif;letter-spacing:.26em;opacity:.75;border-bottom:1px solid #ece8dc66;padding-bottom:5px;align-self:flex-end}
+.cc-w{display:block;font:400 46px/1.12 Georgia,'Noto Serif KR',serif;margin:12px 0 8px;letter-spacing:.01em;text-shadow:0 0 1px #ece8dc99;width:100%;box-sizing:border-box}
+.cc-mean{font:20px/1.5 'Noto Sans KR',system-ui,sans-serif;opacity:.82}
+
+.cork .ck-cal{pointer-events:none}.cork .ck-cal button{pointer-events:auto}
+
+#app[data-pm=writing] .xp-nav{display:flex;gap:6px;justify-content:center;margin:0 0 14px}
+#app[data-pm=writing] .xp-nav button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;width:44px;padding:5px 0 4px;border:1px solid #2b2a2755;background:#e4e0d5;font:700 13px Arial,sans-serif;color:#6a665d;gap:1px}
+#app[data-pm=writing] .xp-nav button span{font:400 9px Arial,sans-serif;letter-spacing:.14em}
+#app[data-pm=writing] .xp-nav button.done{color:#2b2a27}
+#app[data-pm=writing] .xp-nav button.on{background:#2b2a27;color:#e4e0d5;border-color:#2b2a27}
+#app[data-pm=writing] .xp-sec{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:16px 0 2px;font-family:Arial,sans-serif}
+#app[data-pm=writing] .xp-sec b{font:900 14px Arial,sans-serif;letter-spacing:.12em}
+#app[data-pm=writing] .xp-sn{font:13px Arial,'Noto Sans KR',sans-serif}
+#app[data-pm=writing] .xp-sm{margin-left:auto;font:11px Arial,sans-serif;color:#6a665d}
+#app[data-pm=writing] .xp-ins{font:italic 12.5px Arial,sans-serif;color:#45423b;margin:2px 0 4px;border-bottom:1px solid #2b2a2733;padding-bottom:8px}
+#app[data-pm=writing] .xp-q{padding:14px 0 6px;border-bottom:1px solid #2b2a2722}
+#app[data-pm=writing] .xp-q .q-main{font-size:16.5px}
+#app[data-pm=writing] .xp-q .q-note{margin-bottom:6px}
+#app[data-pm=writing] .xp-q textarea.answer{min-height:72px}
+#app[data-pm=writing] .xp-acts{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-left:36px}
+#app[data-pm=writing] .xp-acts button{all:unset;cursor:pointer;font:12px Arial,'Noto Sans KR',sans-serif;color:#45423b;border-bottom:1px solid #6a665d}
+#app[data-pm=writing] .xp-st{font:10px Arial,sans-serif;letter-spacing:.12em;color:#6a665d;margin-right:auto}
+#app[data-pm=writing] .xp-ex{margin:8px 0 4px 36px;border-left:2px solid #2b2a27;padding:4px 12px;font:14px Arial,sans-serif}
+#app[data-pm=writing] .xp-ex b{font:10px Arial,sans-serif;letter-spacing:.14em;color:#6a665d}#app[data-pm=writing] .xp-ex p{margin:3px 0 0}
+#app[data-pm=writing] .xp-band{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;background:#2b2a27;color:#e4e0d5;padding:11px 18px calc(11px + env(safe-area-inset-bottom));margin-top:18px;font:13px Arial,'Noto Sans KR',sans-serif}
+#app[data-pm=writing] .xp-band button{all:unset;cursor:pointer;border-bottom:1px solid #e4e0d5}
+
+#app[data-pm=writing] .xp-q .q-main{padding-right:30px}
+
+.ck-rc .rc-mag{display:none}
+.rl-body{min-height:330px}
+@media(max-width:680px){.rl-body{min-height:300px}}
+.vc-word{text-wrap:balance}
+.vc-ipa{height:auto!important;white-space:normal;max-width:100%;line-height:1.45;border-radius:12px;text-align:center}
+#app[data-pm=writing] .xp-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;margin:0 0 14px}
+#app[data-pm=writing] .xp-g{display:flex;flex-direction:column;align-items:center;gap:4px}
+#app[data-pm=writing] .xp-g>span{font:11px Arial,'Noto Sans KR',sans-serif;color:#6a665d;white-space:nowrap}
+#app[data-pm=writing] .xp-g>div{display:flex;gap:4px}
+#app[data-pm=writing] .xp-nav button{all:unset;cursor:pointer;min-width:52px;text-align:center;padding:6px 6px;border:1px solid #2b2a2755;background:#e4e0d5;font:700 12.5px Arial,sans-serif;color:#7d786d;box-sizing:border-box}
+#app[data-pm=writing] .xp-nav button.done{color:#2b2a27;border-color:#2b2a27aa}
+#app[data-pm=writing] .xp-nav button.on{background:#2b2a27;color:#e4e0d5;border-color:#2b2a27}
+#app[data-pm=writing] .xp-nav button:focus-visible{outline:2px solid #3b5a9a;outline-offset:2px}
+@media(max-width:680px){#app[data-pm=writing] .xp-nav{gap:8px 8px}#app[data-pm=writing] .xp-nav button{min-width:0;padding:6px 5px;font-size:11.5px}#app[data-pm=writing] .xp-g>span{font-size:10.5px}}
+#app[data-pm=writing] .xp .u-top{margin-bottom:10px}
+#app[data-pm=writing] .xp-acts{flex-wrap:wrap}
+#app[data-pm=writing] .xp-acts .xp-l{all:unset;cursor:pointer;font:12px Arial,'Noto Sans KR',sans-serif;color:#45423b;border-bottom:1px solid #6a665d}
+#app[data-pm=writing] .xp-ex .note{background:transparent;border:0;padding:0;margin:0;box-shadow:none;font:13.5px/1.6 Arial,'Noto Sans KR',sans-serif}
+#app[data-pm=writing] .xp-ex[hidden]{display:none}
+#app[data-pm=writing] .xp-open{all:unset;cursor:pointer;margin:8px 0 4px 36px;display:inline-block;font:13px Arial,'Noto Sans KR',sans-serif;border:1px solid #2b2a27;padding:6px 12px}
+#app[data-pm=writing] .xp-q .review-toggle{margin-left:36px;font:11.5px Arial,'Noto Sans KR',sans-serif;color:#6a665d;display:block;margin-top:4px}
+#app[data-pm=writing] .xp-q .feedback-note{margin-left:36px!important}
+#app[data-pm=writing] .u-foot .xp-turn{all:unset;cursor:pointer;font:700 11px Arial,sans-serif;letter-spacing:.14em;color:#2b2a27}
+#app[data-pm=writing] .u-foot .xp-turn:focus-visible,#app[data-pm=writing] .xp-band button:focus-visible{outline:2px solid #3b5a9a;outline-offset:2px}
+#app[data-pm=writing] .xp-band{z-index:20}
+
+</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v1.9.7 · Chalk</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
 const SUPABASE_URL='https://qyrrtzilvdedzttvpn hg.supabase.co'.replace(' ','');
 const SUPABASE_PUBLIC_KEY='sb_publishable_qMf8WTxhz8JdbwiMcsGtSQ_yJY1vw4C';
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudTimer=null,cloudBusy=false,cloudDirty=false,cloudUpdatedAt=null;

@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.9.6 · Paper'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.9.7 · Chalk'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -2166,7 +2166,7 @@ render=function(){render190();document.body.classList.toggle('not-home',view.pag
 {const hh=()=>{const t=document.querySelector('header.top');if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px');};hh();addEventListener('resize',hh);if(window.ResizeObserver){const t=document.querySelector('header.top');if(t)new ResizeObserver(hh).observe(t);}}
 setTimeout(()=>{try{if(!history.state||!history.state.p)history.replaceState({p:view.page,m:view.mode,e:view.ep||null,i:0},'');}catch(_){}},0);
 
-/* ---------- v1.9.6 · Paper (CONTENTS) ---------- */
+/* ---------- v1.9.7 · Chalk (CONTENTS) ---------- */
 const TOC_TITLES={vocab:'VOCABULARY',guide:'WRITING GUIDE',writing:'PRACTICE',journal:'WRITING JOURNAL'};
 let tocFilter={};
 function tocKeys(mode){const s0=db.settings['sort_'+mode],f0=view.filterEpisode;let k=[];try{db.settings['sort_'+mode]='recent';view.filterEpisode='';k=packList(mode);}finally{db.settings['sort_'+mode]=s0;view.filterEpisode=f0;}
@@ -2352,8 +2352,8 @@ settings=function(){const raw=settings194(),doc=new DOMParser().parseFromString(
  const pc=matchMedia('(min-width:900px)').matches;if(pc&&!setSec194)setSec194=1;
  const ix=(d,side)=>`<button class="st-ix${d[0]===7?' red':''}${side&&d[0]===setSec194?' on':''}" data-setsec="${d[0]}"><span class="n">${d[0]}</span><span class="t">${side&&d[0]===4?'대사팩':d[1]}</span>${side?'':`<span class="d">${esc(status[d[0]]||'')}</span><span class="a" aria-hidden="true">›</span>`}</button>`;
  const hid=`<div hidden>${hidden}</div>`;
- if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v1.9.6 · Paper</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
- if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v1.9.6 · Paper</p>${hid}</section>`;
+ if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v1.9.7 · Chalk</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
+ if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v1.9.7 · Chalk</p>${hid}</section>`;
  const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2"><button class="st-back" data-setback="1">‹ Settings</button><h1 class="tc-h">${d[2]}</h1><div class="tc-sub">${d[0]} / 7</div><div class="rc-rule"></div>${body(setSec194)}${hid}</section>`;};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setsec],[data-setback]');if(!b)return;e.preventDefault();
  if(b.dataset.setback){if(history.state?.s==='set')history.back();else{setSec194=0;render();}return;}
@@ -2553,6 +2553,66 @@ async function gvPlayList(ctx,list){gvStop();try{window.speechSynthesis&&speechS
 document.addEventListener('click',ev=>{const b=ev.target.closest('.example.script .say-btn,.example.script .say-all');if(!b)return;const ctx=gvCtx(b);if(!ctx)return;ev.preventDefault();ev.stopImmediatePropagation();
  if(b.classList.contains('say-all'))gvPlayList(ctx,ctx.texts.map((_,i)=>i));else{const i=[...b.closest('.example.script').querySelectorAll('.say-btn')].indexOf(b);gvPlayList(ctx,[i]);}},true);
 addEventListener('pagehide',gvStop);
+
+/* ---------- v1.9.7 · chalk slip · narrow receipt · word fit · paged exam ---------- */
+function rcLongHTML(){const live=rcLive(),n=live.length,recent=[...live].reverse().slice(0,12),d=new Date(),dt=`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getFullYear()).slice(2)} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+ const rows=n?recent.map((x,i)=>`<span class="rl-row"><span class="rl-w">${esc(x.word)}</span><span class="rl-e">${esc(rcEpShort(x.ep))}</span></span>`).join('')+(n>12?`<span class="rl-more">… +${n-12}</span>`:''):'<span class="rl-empty">NO ITEMS</span>';
+ const bars=[...Array(34)].map((_,i)=>`<i style="width:${[1,2,1,3,1,2][(i*7)%6]}px"></i>`).join('');
+ return `<button class="fr-rc rl" data-action="pocket-home" aria-label="Pocket Cards 열기 · 미정리 단어 ${n}개"><span class="rl-paper"><span class="rc-teeth top"></span><span class="rl-body"><b class="rl-ttl">S&amp;G POCKET</b><span class="rl-sub">UNSORTED WORDS</span><span class="rl-sub">${dt}</span><span class="rl-hr"></span>${rows}<span class="rl-sp"></span><span class="rl-hr"></span><span class="rl-tot"><b>TOTAL</b><b>${n}/${RC_MAX}</b></span><span class="rl-hr"></span><span class="rl-bar">${bars}</span><span class="rl-ty">THANK YOU</span></span><span class="rc-teeth bot"></span></span></button>`;}
+function chalkSlipHTML(){const s=todaySlip();if(!s)return `<button class="ck-chalk" data-slip="open" data-mode="vocab" aria-label="단어 책갈피 목록 열기"><span class="cc-eb">TODAY'S SLIP</span><span class="cc-mean">책갈피한 단어가 생기면 여기에 적혀.</span></button>`;
+ const w=(s.match(/<span class="memo-word">(?:<span class="hl">)?([^<]*)/)||[])[1]||'',m=(s.match(/<span class="memo-mean">([^<]*)/)||[])[1]||'';
+ return `<button class="ck-chalk" data-slip="open" data-mode="vocab" aria-label="단어 책갈피 목록 열기 · ${w}"><span class="cc-eb">TODAY'S SLIP</span><span class="cc-w">${w}</span><span class="cc-mean">${m}</span></button>`;}
+
+function chalkFit(){document.querySelectorAll('.ck-chalk .cc-w').forEach(el=>{let f=46;const set=(n,nw)=>{el.style.fontSize=n+'px';el.style.whiteSpace=nw?'nowrap':'normal';el.style.textWrapStyle=nw?'':'balance';};
+ set(f,true);while(el.scrollWidth>el.clientWidth&&f>34){f--;set(f,true);}if(el.scrollWidth<=el.clientWidth)return;
+ f=40;set(f,false);const two=()=>{const r=document.createRange();r.selectNodeContents(el);const t=new Set([...r.getClientRects()].map(x=>Math.round(x.top)));return t.size<=2;};while(!two()&&f>22){f--;set(f,false);}
+ if(!two()){el.style.display='-webkit-box';el.style.webkitLineClamp='2';el.style.webkitBoxOrient='vertical';el.style.overflow='hidden';}});}
+
+Object.assign(CAB_G.pc.board,{rc:[30,300,100,214],slip:[140,296,314,210],pol:[346,28,114,180]});
+Object.assign(CAB_G.m.board,{rc:[26,244,90,176],slip:[124,240,328,176],pol:[340,22,108,168]});
+frReceipt=rcLongHTML;
+(function(){const add=()=>{if(document.getElementById('chalkF'))return;document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="chalkF"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/><feComposite operator="in" in2="SourceGraphic"/></filter></svg>');};if(document.body)add();else addEventListener('DOMContentLoaded',add);})();
+function chalkSwap(){const sl=document.querySelector('.cab2 .cork .ck-slip');if(!sl||sl.querySelector('.ck-chalk'))return false;sl.innerHTML='<div class="ck-in">'+chalkSlipHTML()+'</div>';chalkFit();return true;}
+/* vocab card headword: one line first, then balanced two lines */
+function vcFit(){document.querySelectorAll('.vc-word').forEach(el=>{const txt=el.textContent;if(el.dataset.fit===txt)return;el.dataset.fit=txt;el.style.fontSize='';el.style.whiteSpace='';el.style.textWrapStyle='';
+ const base=parseFloat(getComputedStyle(el).fontSize)||42,min=matchMedia('(max-width:680px)').matches?22:26;let f=base;const set=(n,nw)=>{el.style.fontSize=n+'px';el.style.whiteSpace=nw?'nowrap':'normal';el.style.textWrapStyle=nw?'':'balance';};
+ set(f,true);while(el.scrollWidth>el.clientWidth+1&&f>min){f--;set(f,true);}if(el.scrollWidth<=el.clientWidth+1)return;
+ f=Math.max(min,Math.round(base*.8));set(f,false);const two=()=>{const r=document.createRange();r.selectNodeContents(el);return new Set([...r.getClientRects()].map(x=>Math.round(x.top))).size<=2;};while(!two()&&f>18){f--;set(f,false);}});}
+new MutationObserver(()=>{if(vcFit.t)return;vcFit.t=requestAnimationFrame(()=>{vcFit.t=0;try{vcFit();}catch(e){}});}).observe(document.documentElement,{childList:true,subtree:true});
+/* practice: paged exam by section */
+const XP_SEC=[['A','원문 회상','Recall the original line.'],['B','변형','Change one part of the sentence.'],['C','상황 영작','Write short sentences for the situation.'],['D','복습','Use the structures you have already learnt.']];
+const XP_INLINE=['translation','free','transform','build','blank','phrase'];
+const xpPageBy={};
+function xpSecOf(x){const t=(x['제목']||'').split('·')[0].trim();return /^원문/.test(t)?'A':/^변형/.test(t)?'B':/^상황/.test(t)?'C':/^(복습|누적)/.test(t)?'D':'A';}
+function xpPages(p){const groups={};p.items.forEach((x,i)=>(groups[xpSecOf(x)]??=[]).push(i));const out=[];XP_SEC.forEach(([k])=>{const g=groups[k]||[];for(let i=0;i<g.length;i+=6)out.push({sec:k,idx:g.slice(i,i+6),cont:i>0,more:i+6<g.length});});return out;}
+function xpQuizBits(p,k){const keep=view.idx;view.idx=k;let h='';try{h=quiz(p);}catch(e){}view.idx=keep;
+ const rel=(h.match(/<button class="secondary" data-action="related"[^>]*>[^<]*<\/button>/)||[''])[0].replace('class="secondary"','class="xp-l"');const rev=(h.match(/<label class="review-toggle">[\s\S]*?<\/label>/)||[''])[0];return {rel,rev};}
+function xpHTML(p){const pages=xpPages(p);if(!pages.length)return '';let pi=xpPageBy[p.id]??0;if(pi>=pages.length)pi=0;xpPageBy[p.id]=pi;const pg=pages[pi],S=XP_SEC.find(s=>s[0]===pg.sec),ep=epDash(p.episode)||'',n=p.items.length,done=p.items.filter(x=>db.answers[x.id]).length;
+ const rng=q=>q.idx[0]+1+'–'+(q.idx[q.idx.length-1]+1);
+ const nav=XP_SEC.map(([k,name])=>{const ps=pages.map((q,i)=>[q,i]).filter(([q])=>q.sec===k);if(!ps.length)return '';return `<div class="xp-g"><span>${esc(name)}</span><div>${ps.map(([q,i])=>`<button type="button" data-xp="${i}" class="${i===pi?'on':''}${q.idx.every(j=>db.answers[p.items[j].id])?' done':''}" aria-label="${attr(name)} 문항 ${rng(q)}"${i===pi?' aria-current="page"':''}>${rng(q)}</button>`).join('')}</div></div>`;}).join('');
+ let prevNote='';const qs=pg.idx.map(k=>{const x=p.items[k],type=x['문제 유형']||'translation',a=db.answerDrafts[x.id]??db.answers[x.id]??'',note=x['지시']||'',showNote=note&&note!==prevNote;prevNote=note;const {rel,rev}=xpQuizBits(p,k),f=db.feedback[x.id];
+  const body=XP_INLINE.includes(type)?`<textarea class="answer" rows="2" data-xpq="${k}" aria-label="${k+1}번 답">${esc(a)}</textarea>`:`<button type="button" class="xp-open" data-action="open-question" data-index="${k}">이 문제 풀기 →</button>`;
+  return `<div class="xp-q" data-xq="${k}"><div class="q-main" data-n="${k+1}">${esc(x['한국어']||x['제목']||'')}</div>${x['문제']?`<div class="q-note">${esc(x['문제'])}</div>`:''}${showNote?`<div class="q-note">${esc(note)}</div>`:''}${body}<div class="xp-acts"><span class="xp-st">${db.answers[x.id]?(f&&!f.stale?'feedback':'saved'):''}</span>${rel}<button type="button" class="xp-l" data-xpex="${k}">예시 답안</button></div><div class="xp-ex" hidden></div>${f?feedbackHTML(x.id):''}${rev}</div>`;}).join('');
+ const last=pi===pages.length-1,next=pages[pi+1];
+ const cover=pi===0?`<div class="u-top"><div><b>S&amp;G ENGLISH LAB</b><span>Practice Paper</span><span class="u-paper">Paper 1 · Writing</span></div><div class="u-cand"><label>Paper<span>${[...ep.replace(/^EP/,'')].map(c=>`<i>${esc(c)}</i>`).join('')}</span></label><label>Date<span>${[...(()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');})()].map(c=>`<i>${c}</i>`).join('')}</span></label></div></div><div class="u-inst"><b>INSTRUCTIONS</b><ul><li>Answer <b>all</b> questions.</li><li>Write your answers in British English.</li><li>The marks for each question are shown in brackets [ ].</li></ul><div class="u-total">Total marks: <b>${n*2}</b></div></div>`:'';
+ return `<nav class="xp-nav" aria-label="시험지 페이지">${nav}</nav><article class="sheet xp" id="xpSheet">${cover}<div class="u-strip"><span>Paper 1 · Writing · ${esc(ep)}</span><span>Page ${pi+1} of ${pages.length}</span></div>
+ <div class="xp-sec"><b>SECTION ${pg.sec}</b><span class="xp-sn">${esc(S[1])}${pg.cont?' (continued)':''}</span><span class="xp-sm">Questions ${rng(pg)} · ${pg.idx.length*2} marks</span></div>${pg.cont?'':`<p class="xp-ins">${esc(S[2])}</p>`}${qs}
+ <div class="u-foot">${pi>0?`<button type="button" class="xp-turn" data-xp="${pi-1}">◀ Back</button>`:'<span></span>'}${last?'<b>END OF PAPER</b>':`<button type="button" class="xp-turn" data-xp="${pi+1}">${next&&next.sec!==pg.sec?'Section '+next.sec+' · ':''}Turn over ▶</button>`}</div></article>
+ <div class="xp-band"><span><b>${done}</b> / ${n} 작성</span><button type="button" data-xpcopy="1">첨삭용 전체 복사</button></div>`;}
+const writingList197=writingList;writingList=function(p){const h=writingList197(p),tail=(h.match(/<details class="sheet"><summary>문장 책갈피[\s\S]*$/)||[''])[0];return xpHTML(p)+tail;};
+function xpSave(ta){const k=+ta.dataset.xpq,p=db.packs.writing[view.ep],x=p&&p.items[k];if(!x)return;const val=ta.value.trim();if(!val||val===db.answers[x.id])return;
+ const keep={idx:view.idx,rev:view.reveal},t0=toast;ta.id='useranswer';view.idx=k;toast=()=>{};try{submitAnswer();}finally{toast=t0;ta.removeAttribute('id');view.idx=keep.idx;view.reveal=keep.rev;}
+ const st=ta.closest('.xp-q')?.querySelector('.xp-st');if(st)st.textContent='saved';const b=document.querySelector('.xp-band b');if(b)b.textContent=p.items.filter(y=>db.answers[y.id]).length;
+ const nb=document.querySelector(`.xp-nav button.on`);if(nb){const pg=xpPages(p)[xpPageBy[p.id]||0];if(pg&&pg.idx.every(j=>db.answers[p.items[j].id]))nb.classList.add('done');}}
+document.addEventListener('focusout',e=>{const ta=e.target.closest?.('textarea[data-xpq]');if(ta)xpSave(ta);});
+document.addEventListener('input',e=>{const ta=e.target.closest?.('textarea[data-xpq]');if(!ta)return;const p=db.packs.writing[view.ep],x=p&&p.items[+ta.dataset.xpq];if(x){db.answerDrafts[x.id]=ta.value;clearTimeout(xpSave.t);xpSave.t=setTimeout(()=>save(),600);}});
+addEventListener('pagehide',()=>{const a=document.activeElement;if(a&&a.matches?.('textarea[data-xpq]'))xpSave(a);});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-xp],[data-xpex],[data-xpcopy]');if(!b)return;const p=db.packs.writing[view.ep];if(!p)return;
+ if(b.dataset.xpcopy){const a=document.activeElement;if(a&&a.matches?.('textarea[data-xpq]'))xpSave(a);exportReview(view.ep);return;}
+ if(b.dataset.xpex!=null){const k=+b.dataset.xpex,box=b.closest('.xp-q').querySelector('.xp-ex');if(box.hidden){const keep=view.mode;box.innerHTML=revealHTML(p.items[k]);box.hidden=false;b.textContent='예시 답안 닫기';}else{box.hidden=true;b.textContent='예시 답안';}return;}
+ const a=document.activeElement;if(a&&a.matches?.('textarea[data-xpq]'))xpSave(a);xpPageBy[p.id]=+b.dataset.xp;render();const nv=document.querySelector('.xp-nav');if(nv)scrollTo({top:nv.getBoundingClientRect().top+scrollY-90});});
+/* home: chalk slip swap; head: drop start/copy buttons on practice */
+const render197=render;render=function(){const r=render197.apply(this,arguments);try{if(view.page==='home'&&chalkSwap()){cabLayoutBoard();setTimeout(cabLayoutBoard,60);}}catch(e){}try{if(view.page==='pack'&&view.mode==='writing'&&!view.quiz){document.querySelectorAll('#app .ph-acts .ph-a').forEach(b=>{if(b.dataset.action==='quiz-start'||/exportReview/.test(b.getAttribute('onclick')||''))b.remove();});const pa=document.querySelector('#app .ph-acts');if(pa&&!pa.children.length)pa.remove();}}catch(e){}return r;};
 
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};
