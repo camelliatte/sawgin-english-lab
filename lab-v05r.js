@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.9.8 · Ledger'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.9.9 · Curriculum'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -2166,7 +2166,7 @@ render=function(){render190();document.body.classList.toggle('not-home',view.pag
 {const hh=()=>{const t=document.querySelector('header.top');if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px');};hh();addEventListener('resize',hh);if(window.ResizeObserver){const t=document.querySelector('header.top');if(t)new ResizeObserver(hh).observe(t);}}
 setTimeout(()=>{try{if(!history.state||!history.state.p)history.replaceState({p:view.page,m:view.mode,e:view.ep||null,i:0},'');}catch(_){}},0);
 
-/* ---------- v1.9.8 · Ledger (CONTENTS) ---------- */
+/* ---------- v1.9.9 · Curriculum (CONTENTS) ---------- */
 const TOC_TITLES={vocab:'VOCABULARY',guide:'WRITING GUIDE',writing:'PRACTICE',journal:'WRITING JOURNAL'};
 let tocFilter={};
 function tocKeys(mode){const s0=db.settings['sort_'+mode],f0=view.filterEpisode;let k=[];try{db.settings['sort_'+mode]='recent';view.filterEpisode='';k=packList(mode);}finally{db.settings['sort_'+mode]=s0;view.filterEpisode=f0;}
@@ -2352,8 +2352,8 @@ settings=function(){const raw=settings194(),doc=new DOMParser().parseFromString(
  const pc=matchMedia('(min-width:900px)').matches;if(pc&&!setSec194)setSec194=1;
  const ix=(d,side)=>`<button class="st-ix${d[0]===7?' red':''}${side&&d[0]===setSec194?' on':''}" data-setsec="${d[0]}"><span class="n">${d[0]}</span><span class="t">${side&&d[0]===4?'대사팩':d[1]}</span>${side?'':`<span class="d">${esc(status[d[0]]||'')}</span><span class="a" aria-hidden="true">›</span>`}</button>`;
  const hid=`<div hidden>${hidden}</div>`;
- if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v1.9.8 · Ledger</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
- if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v1.9.8 · Ledger</p>${hid}</section>`;
+ if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v1.9.9 · Curriculum</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
+ if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v1.9.9 · Curriculum</p>${hid}</section>`;
  const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2"><button class="st-back" data-setback="1">‹ Settings</button><h1 class="tc-h">${d[2]}</h1><div class="tc-sub">${d[0]} / 7</div><div class="rc-rule"></div>${body(setSec194)}${hid}</section>`;};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setsec],[data-setback]');if(!b)return;e.preventDefault();
  if(b.dataset.setback){if(history.state?.s==='set')history.back();else{setSec194=0;render();}return;}
@@ -2677,6 +2677,30 @@ const records198=records;records=function(){if(recordsTab==='export')return rec1
 document.addEventListener('click',e=>{if(e.target.closest('[data-recx]')){recordsTab='export';render();return;}const g=e.target.closest('[data-rxgo]');if(!g)return;const md=rxBuild();if(!md){toast('내보낼 기록이 없어.');return;}
  if(g.dataset.rxgo==='copy'){copy(md);return;}const eps=rxEpisodes(),name=`sawgin-records-${dateKey()}_${epDash(rxOpt.from||eps[0])}-${epDash(rxOpt.to||eps[eps.length-1])}.md`;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);toast('MD 파일을 받았어.');});
 document.addEventListener('change',e=>{const s=e.target.closest('[data-rxsel]');if(s){rxOpt[s.dataset.rxsel]=s.value;if(rxNum(rxOpt.from)>rxNum(rxOpt.to)){const k=s.dataset.rxsel==='from'?'to':'from';rxOpt[k]=s.value;}render();return;}const c=e.target.closest('[data-rxsec]');if(c){c.checked?rxOpt.secs.add(c.dataset.rxsec):rxOpt.secs.delete(c.dataset.rxsec);render();}});
+
+/* ---------- v1.9.9 · v2.0 curriculum: 6 practice sections · 목표/단계 · goal tags in export ---------- */
+XP_SEC.length=0;XP_SEC.push(['A','원문 회상','Recall the original line.'],['B','형태 통제','Choose the right form.'],['C','변형','Change one part of the sentence.'],['D','상황 적용','Write short sentences for the situation.'],['E','독립 생성','Write in your own words.'],['F','이전 연결','Use what you learnt before.']);
+xpSecOf=function(x){const t=(x['제목']||'').split('·')[0].trim(),lv=String(x['단계']||'').trim().toUpperCase();
+ if(/^원문/.test(t))return 'A';if(/^형태/.test(t))return 'B';if(/^(한 요소 )?변형/.test(t))return 'C';if(/^상황/.test(t))return 'D';if(/^독립/.test(t))return 'E';if(/^(이전|복습|누적)/.test(t))return 'F';
+ if(/^L1/.test(lv))return 'A';if(/^L2/.test(lv))return 'B';if(/^L3/.test(lv))return 'D';if(/^L4/.test(lv))return 'E';return 'A';};
+const xpGoal=x=>[x['목표'],x['단계']].filter(Boolean).map(s=>String(s).trim()).join(' · ');
+/* export: goals/levels per practice line + goal summary */
+RX_SECS.splice(1,0,['goals','목표별']);rxOpt.secs.add('goals');
+const rxBuild199=rxBuild;rxBuild=function(){let md=rxBuild199();if(!md)return md;
+ const eps=rxEpisodes(),lo=rxNum(rxOpt.from||eps[0]),hi=rxNum(rxOpt.to||eps[eps.length-1]),inR=ep=>{const n=rxNum(ep);return n>=lo&&n<=hi;};
+ const W=Object.values(db.packs.writing||{}).filter(p=>inR(p.episode)),items=W.flatMap(p=>p.items.map(x=>[p,x]));
+ /* annotate practice lines with 목표·단계 */
+ const lidOf=x=>x.localId||String(x.id).split(':').pop();items.forEach(([p,x])=>{const g=xpGoal(x);if(!g||!db.answers[x.id])return;const head=`- ${lidOf(x)} · `;const i=md.indexOf(head+String(x['제목']||'').replace(/\s*\n\s*/g,' / ').trim());if(i>=0){const e=md.indexOf('\n',i);md=md.slice(0,e)+` · ${g}`+md.slice(e);}});
+ if(!rxOpt.secs.has('goals'))return md;
+ const goal={},tags={};const add=(k,f)=>{const o=goal[k]??={items:0,done:0,ok:0,fix:0,noFb:0};f(o);};
+ items.forEach(([p,x])=>{const gs=String(x['목표']||'').split(/[,\s]+/).filter(s=>/^[SC]\d+/.test(s));if(!gs.length)return;const a=db.answers[x.id],f=db.feedback[x.id];gs.forEach(g=>add(g,o=>{o.items++;if(a){o.done++;if(f&&!f.stale){f.verdict==='correct'?o.ok++:o.fix++;}else o.noFb++;}}));});
+ const fbs=[...items.map(([p,x])=>db.feedback[x.id]),...Object.values(db.journalEntries||{}).filter(e=>(e.episodes||[]).some(inR)).flatMap(e=>(e.submissions||[]).map(s=>db.feedback[s.id]))].filter(f=>f&&!f.stale);
+ fbs.forEach(f=>(f.tags||[]).forEach(t=>{t=String(t).trim();if(!t)return;tags[t]=(tags[t]||0)+1;}));
+ const out=['# 목표별',''];const gk=Object.keys(goal).sort((a,b)=>a[0].localeCompare(b[0])||(+a.slice(1))-(+b.slice(1)));
+ if(gk.length){out.push('| 목표 | 문항 | 작성 | 첨삭 맞음 | 첨삭 수정 | 첨삭 없음 |','|---|---|---|---|---|---|');gk.forEach(k=>{const o=goal[k];out.push(`| ${k} | ${o.items} | ${o.done} | ${o.ok} | ${o.fix} | ${o.noFb} |`);});out.push('');}else out.push('- 목표 칸이 있는 연습 문항 없음','');
+ const tk=Object.keys(tags);if(tk.length){const byAxis={};tk.forEach(t=>{const [ax,g]=t.split(':');(byAxis[ax]??=[]).push([g||'',tags[t]]);});out.push('## 첨삭 태그','');Object.keys(byAxis).sort().forEach(ax=>{const arr=byAxis[ax].sort((a,b)=>b[1]-a[1]);out.push(`- ${ax}: ${arr.map(([g,n])=>(g?g+' ':'')+'×'+n).join(', ')}`);});
+  const re=tk.filter(t=>/^grammar:/.test(t)).sort((a,b)=>tags[b]-tags[a]);if(re.length){out.push('','## Recheck 후보 (grammar 태그 빈도순)','');re.slice(0,10).forEach(t=>out.push(`- ${t.split(':')[1]} ×${tags[t]}`));}out.push('');}
+ const block=out.join('\n')+'\n';const at=md.indexOf('\n# 단어');const at2=at>=0?at:md.indexOf('\n# 연습');return at2>=0?md.slice(0,at2+1)+block+md.slice(at2+1):md+'\n'+block;};
 
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};
