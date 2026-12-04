@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.9.9 · Curriculum'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.9.9b · Curriculum'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -2166,7 +2166,7 @@ render=function(){render190();document.body.classList.toggle('not-home',view.pag
 {const hh=()=>{const t=document.querySelector('header.top');if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px');};hh();addEventListener('resize',hh);if(window.ResizeObserver){const t=document.querySelector('header.top');if(t)new ResizeObserver(hh).observe(t);}}
 setTimeout(()=>{try{if(!history.state||!history.state.p)history.replaceState({p:view.page,m:view.mode,e:view.ep||null,i:0},'');}catch(_){}},0);
 
-/* ---------- v1.9.9 · Curriculum (CONTENTS) ---------- */
+/* ---------- v1.9.9b · Curriculum (CONTENTS) ---------- */
 const TOC_TITLES={vocab:'VOCABULARY',guide:'WRITING GUIDE',writing:'PRACTICE',journal:'WRITING JOURNAL'};
 let tocFilter={};
 function tocKeys(mode){const s0=db.settings['sort_'+mode],f0=view.filterEpisode;let k=[];try{db.settings['sort_'+mode]='recent';view.filterEpisode='';k=packList(mode);}finally{db.settings['sort_'+mode]=s0;view.filterEpisode=f0;}
@@ -2352,8 +2352,8 @@ settings=function(){const raw=settings194(),doc=new DOMParser().parseFromString(
  const pc=matchMedia('(min-width:900px)').matches;if(pc&&!setSec194)setSec194=1;
  const ix=(d,side)=>`<button class="st-ix${d[0]===7?' red':''}${side&&d[0]===setSec194?' on':''}" data-setsec="${d[0]}"><span class="n">${d[0]}</span><span class="t">${side&&d[0]===4?'대사팩':d[1]}</span>${side?'':`<span class="d">${esc(status[d[0]]||'')}</span><span class="a" aria-hidden="true">›</span>`}</button>`;
  const hid=`<div hidden>${hidden}</div>`;
- if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v1.9.9 · Curriculum</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
- if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v1.9.9 · Curriculum</p>${hid}</section>`;
+ if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v1.9.9b · Curriculum</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
+ if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v1.9.9b · Curriculum</p>${hid}</section>`;
  const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2"><button class="st-back" data-setback="1">‹ Settings</button><h1 class="tc-h">${d[2]}</h1><div class="tc-sub">${d[0]} / 7</div><div class="rc-rule"></div>${body(setSec194)}${hid}</section>`;};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setsec],[data-setback]');if(!b)return;e.preventDefault();
  if(b.dataset.setback){if(history.state?.s==='set')history.back();else{setSec194=0;render();}return;}
@@ -2701,6 +2701,29 @@ const rxBuild199=rxBuild;rxBuild=function(){let md=rxBuild199();if(!md)return md
  const tk=Object.keys(tags);if(tk.length){const byAxis={};tk.forEach(t=>{const [ax,g]=t.split(':');(byAxis[ax]??=[]).push([g||'',tags[t]]);});out.push('## 첨삭 태그','');Object.keys(byAxis).sort().forEach(ax=>{const arr=byAxis[ax].sort((a,b)=>b[1]-a[1]);out.push(`- ${ax}: ${arr.map(([g,n])=>(g?g+' ':'')+'×'+n).join(', ')}`);});
   const re=tk.filter(t=>/^grammar:/.test(t)).sort((a,b)=>tags[b]-tags[a]);if(re.length){out.push('','## Recheck 후보 (grammar 태그 빈도순)','');re.slice(0,10).forEach(t=>out.push(`- ${t.split(':')[1]} ×${tags[t]}`));}out.push('');}
  const block=out.join('\n')+'\n';const at=md.indexOf('\n# 단어');const at2=at>=0?at:md.indexOf('\n# 연습');return at2>=0?md.slice(0,at2+1)+block+md.slice(at2+1):md+'\n'+block;};
+
+/* ---------- v1.9.9b · guide 말맛/추가학습 · code-only 목표 hidden · someone/oneself slots ---------- */
+const isGoalCode=s=>/^\s*[SC]\d+(\s*[,·\/]\s*[SC]\d+)*\s*$/.test(String(s||''));
+const guidePack199=guidePack;guidePack=function(p){
+ const items=p.items.map(x=>isGoalCode(x['목표'])?{...x,'목표':''}:x);
+ let h=guidePack199({...p,items});const x=items[lessonIdx]||items[0];if(!x)return h;
+ const mm=x['말맛 메모'],ad=x['추가학습 권장'];if(!mm&&!ad)return h;
+ const add=(mm?`<div class="note g-mm"><b>말맛</b>${rich(mm)}</div>`:'')+(ad?`<div class="g-ad"><div class="g-ad-h"><b>더 공부하고 싶으면</b><button type="button" class="g-ad-copy" data-gcopy="${attr(x.id)}">질문 복사</button></div><p>${esc(plain(ad))}</p></div>`:'');
+ const mk='<div class="actions"><button class="primary" data-action="read-guide"';const i=h.lastIndexOf(mk);
+ return i>=0?h.slice(0,i)+add+h.slice(i):h.replace(/<\/article>(?![\s\S]*<\/article>)/,add+'</article>');};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-gcopy]');if(!b)return;e.preventDefault();
+ const it=Object.values(db.packs.guide||{}).flatMap(p=>p.items).find(x=>x.id===b.dataset.gcopy);if(!it)return;const t=plain(it['추가학습 권장']);
+ let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(_){}if(!ok){try{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove();}catch(_){}}
+ if(ok){toast('질문을 복사했어. GPT에 붙여 넣어 줘.');b.textContent='복사됨';setTimeout(()=>{b.textContent='질문 복사'},1500);}else prompt('아래 내용을 복사해줘',t);});
+/* vocab: someone / someone's / one's / oneself slots accept any pronoun or name */
+const vSlotRe=c=>{const n=normAnswer(c);if(!/\b(someone|somebody|one's|oneself|someone's|somebody's)\b/.test(n))return null;
+ const esc2=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const P="(?:my|your|his|her|its|our|their|someone's|somebody's|one's|[a-z]+'s)",O='(?:me|you|him|her|it|us|them|someone|somebody|[a-z]+)',R='(?:myself|yourself|himself|herself|itself|ourselves|yourselves|themselves|oneself)';
+ const src=n.split(/\b(someone's|somebody's|one's|oneself|someone|somebody)\b/).map((s,i)=>i%2?({"someone's":P,"somebody's":P,"one's":P,oneself:R}[s]||O):esc2(s)).join('');
+ try{return new RegExp('^'+src+'$');}catch(_){return null;}};
+const matchesVocabAnswer199=matchesVocabAnswer;matchesVocabAnswer=function(item,value){if(matchesVocabAnswer199(item,value))return true;
+ const a=normAnswer(value);if(!a)return false;const primary=plain(item['정답']);
+ return [primary,...primary.split(/[|/,，]/),...plain(item['허용 정답']).split('|')].filter(s=>s.trim()).some(c=>{const r=vSlotRe(c);return r&&r.test(a);});};
 
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};
