@@ -1650,7 +1650,22 @@ button.nt-fab,#ntFab.nt-fab{position:fixed!important;z-index:8700!important;back
 .epd-act{display:flex;justify-content:flex-end;margin-top:10px}
 .epd-del:focus-visible,.epd-tg:focus-visible{outline:2px solid #3b5a9a;outline-offset:2px}
 
-</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v1.9.7b · Chalk</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
+
+/* v1.9.8 · records export */
+.rx{max-width:760px;margin:18px auto 60px;font-family:Georgia,'Noto Serif KR',serif;color:#2b2017}
+.rx-row{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #3a2a1c26}
+.rx-l{font:10.5px Arial,sans-serif;letter-spacing:.16em;color:#8a7a66;min-width:44px}
+.rx select{background:transparent;border:0;border-bottom:1px solid #3a2a1c55;font:14px Georgia,'Noto Serif KR',serif;color:#2b2017;padding:3px 2px;border-radius:0}
+.rx-secs label{display:inline-flex;align-items:center;gap:5px;font-size:14px;cursor:pointer}
+.rx-pv{margin-top:16px}
+.rx-meta{display:flex;justify-content:space-between;font:10.5px Arial,sans-serif;letter-spacing:.12em;color:#8a7a66;margin-bottom:6px}
+.rx pre{max-height:360px;overflow:auto;background:#fffdf6;border:1px solid #3a2a1c26;padding:12px 14px;font:12px/1.6 ui-monospace,Menlo,Consolas,'Noto Sans KR',monospace;white-space:pre-wrap;word-break:break-word;margin:0;color:#3a2a1c}
+.rx-act{display:flex;justify-content:flex-end;gap:22px;margin-top:14px}
+.rx-act button{all:unset;cursor:pointer;font:15px Georgia,'Noto Serif KR',serif;color:#6d5c47;border-bottom:1px solid #b9a98e}
+.rx-act .go{color:#2b2017;border-bottom-color:#2b2017}
+.rx-act button:focus-visible,.rx select:focus-visible{outline:2px solid #3b5a9a;outline-offset:2px}
+
+</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v1.9.8 · Ledger</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
 const SUPABASE_URL='https://qyrrtzilvdedzttvpn hg.supabase.co'.replace(' ','');
 const SUPABASE_PUBLIC_KEY='sb_publishable_qMf8WTxhz8JdbwiMcsGtSQ_yJY1vw4C';
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudTimer=null,cloudBusy=false,cloudDirty=false,cloudUpdatedAt=null;
