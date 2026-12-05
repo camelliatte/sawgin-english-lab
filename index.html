@@ -1672,7 +1672,53 @@ button.nt-fab,#ntFab.nt-fab{position:fixed!important;z-index:8700!important;back
 .g-ad-h b{font-size:.82em;letter-spacing:.06em}
 .g-ad p{margin:0;font-size:.92em;line-height:1.6}
 .g-ad-copy{font:inherit;font-size:.8em;font-weight:500;background:none;border:1px solid currentColor;border-radius:4px;padding:3px 10px;cursor:pointer;color:inherit}
-</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v1.9.9c · Curriculum</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
+/* v1.9.9d */
+.sgi{display:inline-block;vertical-align:-.18em;flex:none}
+.sgu{display:inline-flex!important;align-items:center;justify-content:center;gap:6px}
+.sgu-i{gap:0}.sgu .sgt{white-space:nowrap}
+.sge{display:inline-flex;vertical-align:-.15em}.sge .sgi{width:1.05em;height:1.05em}
+/* bookmark slips: two lines */
+.slip-pad .bp-main{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding-top:7px;padding-bottom:8px;text-align:left}
+.slip-pad .bp-title,.slip-pad .bp-title.ko{max-width:100%!important;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;padding:0 4px}
+.slip-pad .bp-title .hl{margin:0;padding:0 2px}
+.slip-pad .bp-sub{text-align:left!important;white-space:normal;overflow:visible;text-overflow:clip;padding-left:4px;font:12px/1.45 'Noto Serif KR',serif!important;color:#7a6e62!important;flex:none;width:100%}
+/* notes */
+.nt-list .nt-q{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.nt2:not(.pc) .nt-en.open .nt-q{white-space:normal}
+.nt-body{min-width:0}
+.nt-en{padding:9px 0}
+.nt-meta .nt-fbi{display:inline-flex;margin-left:auto;color:#3b5a9a}
+.nt-bar{align-items:center}
+.nt-bar .nt-findb{all:unset;cursor:pointer;color:#6d5c47;display:inline-flex;margin-left:auto;padding:2px 4px}
+.nt-bar .nt-findb.on{color:#2b2017}
+.nt-bar .nt-findb+button{margin-left:6px!important}
+.nt-find{display:flex;align-items:center;gap:8px;border-bottom:1px solid #3a2a1c33;padding:6px 0 6px;margin:4px 0 2px;color:#8a7a66}
+.nt-find input{flex:1;min-width:0;border:0;background:transparent;font:14px Georgia,'Noto Serif KR',serif;color:#2b2017;outline:none;padding:2px 0}
+.nt-find input::-webkit-search-cancel-button{display:none}
+.nt-find .nt-cnt{font:11px Arial,sans-serif;color:#8a7a66}
+.nt-find button{all:unset;cursor:pointer;display:inline-flex;color:#8a7a66}
+.nt-pager{display:flex;justify-content:center;align-items:center;gap:6px;margin:16px 0 0;font:13px Georgia,serif}
+.nt-pager button{all:unset;cursor:pointer;min-width:22px;text-align:center;color:#9a8e80;padding:2px 3px;display:inline-flex;justify-content:center}
+.nt-pager button.on{color:#2b2017;border-bottom:1px solid #2b2017}
+.nt-pager button:disabled{opacity:.3;cursor:default}
+.nt-pager .gap{color:#b3a796}
+.nt-band .sgi{vertical-align:-3px}
+/* PC top menu dropdown */
+.sg-dd{position:absolute;z-index:200;min-width:178px;background:#fbf7ef;border:1px solid #e1d6c4;box-shadow:0 10px 28px rgba(60,40,20,.12);padding:10px 0}
+.sg-dd[hidden]{display:none}
+.sg-dd::before{content:'';position:absolute;top:-6px;left:var(--ax,50%);width:10px;height:10px;background:#fbf7ef;border-left:1px solid #e1d6c4;border-top:1px solid #e1d6c4;transform:translateX(-50%) rotate(45deg)}
+.sg-dd button{all:unset;display:block;box-sizing:border-box;width:100%;cursor:pointer;padding:7px 22px;font:12px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#3a3029;white-space:nowrap}
+.sg-dd button:hover,.sg-dd button:focus-visible{background:#f1e8d8}
+.sg-dd button.on{font-weight:700}
+.sg-dd hr{border:0;border-top:1px solid #e6dccb;margin:6px 18px}
+@media (hover:none),(max-width:899px){.sg-dd{display:none!important}}
+
+.nt2.pc .nt-bar{flex-wrap:nowrap;gap:10px}
+.nt2.pc .nt-bar select[data-ntf=ep]{width:70px}.nt2.pc .nt-bar select[data-ntf=fb]{width:96px}.nt2.pc .nt-bar select[data-ntf=sort]{width:122px}
+.nt2.pc .nt-bar select{max-width:none;text-overflow:ellipsis}
+.nt2.pc .nt-book{min-height:760px}
+.nt2:not(.pc) .nt-chips{flex-wrap:wrap;justify-content:center;gap:4px 14px;overflow:visible}
+</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v1.9.9d · Curriculum</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
 const SUPABASE_URL='https://qyrrtzilvdedzttvpn hg.supabase.co'.replace(' ','');
 const SUPABASE_PUBLIC_KEY='sb_publishable_qMf8WTxhz8JdbwiMcsGtSQ_yJY1vw4C';
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudTimer=null,cloudBusy=false,cloudDirty=false,cloudUpdatedAt=null;

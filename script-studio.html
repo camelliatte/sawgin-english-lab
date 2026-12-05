@@ -693,13 +693,13 @@ button.nt-fab,#ntFab.nt-fab{position:fixed!important;z-index:8700!important;back
    <h4>PLAY · 재생</h4><div class="snaps" data-snaps></div>
    <div class="ko-seg" id="koSeg"><button data-km="both">의역+직역</button><button data-km="nat">의역</button><button data-km="lit">직역</button><button data-km="off">끔</button></div>
    <h4>LOOP · 구간</h4><div class="q-loop"><button id="qOne">이 줄만</button><button id="qAround">앞뒤 2줄</button><button id="qClear">해제</button></div>
-   <p class="hint">🔁 구간 모드는 아래 플레이어 🔁로 켜고, 대본에서 시작 줄 → 끝 줄을 탭해.</p>
+   <p class="hint">🔁 구간: 시작 줄 → 끝 줄 탭</p>
    <h4>LAST SAY</h4><div class="lastsay" data-lastsay></div>
   </section>
   <h4 class="set-h">CAST · PRACTICE · SCRIPT</h4>
   <section class="card studio-source"><label for="studioSource">연습 자료</label><div class="ctrl"><select id="studioSource" aria-label="연습 자료"><option value="direct">직접 입력한 문장</option></select><button id="reloadPacks">목록 새로고침</button><a class="studio-settings" href="./?studio=settings">Settings · 대사팩 관리 →</a></div><p class="hint" id="sourceNote"></p></section>
   <details class="studio-set" id="studioSet">
-    <summary><span class="set-sum" id="setSummary"></span><span class="set-btn">⚙ 설정</span></summary>
+    <summary><span class="set-sum" id="setSummary"></span><span class="set-btn">⚙ Settings</span></summary>
     <div class="set-body">
   <details class="card" id="editBox">
     <summary>Script · 스크립트 입력 / 수정</summary>
@@ -724,10 +724,10 @@ button.nt-fab,#ntFab.nt-fab{position:fixed!important;z-index:8700!important;back
       <div class="grp"><label><input type="checkbox" id="blank"> ✏️ 빈칸 모드</label><button id="reshuffle">빈칸 바꾸기</button><button id="reveal">정답 보기</button></div>
     </div>
     <div class="ctrl mobile-only set-extra"><button id="stopM">■ 처음으로</button><button id="toggleKoM">뜻 보기</button></div>
-    <p class="hint" style="margin-top:8px">💡 단어를 누르면 발음, 단어장 단어(파란 밑줄)는 뜻까지. 멈춘 상태에서 줄을 누르면 그 줄만 한 번 읽어.</p>
+    <p class="hint" style="margin-top:8px">💡 단어 탭 = 발음·뜻 · 멈춘 상태에서 줄 탭 = 한 줄 읽기</p>
   </div>
   <details class="card set-guide"><summary>사용 안내</summary>
-    <p class="hint">🎬 대사에서 2~4단어를 드래그하면 그 표현만 YouGlish(영국 발음 영상)에서 찾고, ⧉로 질문을 복사해.<br>● 말해보기(R 키): 지금 대사를 말하고 잠깐 멈추면 알아들은 말과 일치율을 보여줘. 처음 한 번은 마이크 허용을 물어봐.<br>📒 점수는 이 기기에 남고, 홈을 한 번 열면 학습 기록에 합쳐져. 녹음은 저장하지 않아.</p>
+    <p class="hint">🎬 2~4단어 드래그 = YouGlish · ⧉ 질문 복사<br>🎙 R 키 = 말해보기 · 녹음은 저장 안 함<br>📒 점수는 홈을 열면 기록에 합쳐짐</p>
   </details>
     </div>
   </details>
@@ -775,7 +775,7 @@ button.nt-fab,#ntFab.nt-fab{position:fixed!important;z-index:8700!important;back
 <div class="selbar" id="selBar" hidden><a id="selYg" target="_blank" rel="noopener" href="#">실제 발음</a><button id="selCopy">질문 복사</button><button id="selNote" class="sel-note">메모</button></div>
 <div id="sayRes"></div>
 <div class="stoast" id="sToast" role="status"></div>
-<div class="crate" id="crate" hidden><div class="crate-box" role="dialog" aria-modal="true" aria-label="앨범"><header><div><p>S&amp;G RECORDS</p><h2>Albums.</h2></div><button id="crateClose">✕ 닫기</button></header><div class="crate-bar"><div class="crate-tabs" id="crateTabs"></div><span class="sp"></span><button data-csort="num">번호순</button><button data-csort="recent">최근순</button></div><div class="wheel" id="crateGrid"><div class="w-big" id="wBig"></div><div class="w-sel" aria-hidden="true"></div><div class="w-items" id="wItems"></div><div class="w-scrub" id="wScrub"></div><button class="w-play" id="wPlay" hidden aria-hidden="true" tabindex="-1"></button><p class="w-empty hint" id="wEmpty" hidden>아직 대사팩이 없어. 앱 Settings에서 가져와 줘.</p></div><p class="crate-note">위아래로 돌려서 고르고, 가운데 판이나 PLAY →를 누르면 턴테이블에 올라가. 왼쪽 번호를 누르면 그 에피로 바로 가.</p></div></div>
+<div class="crate" id="crate" hidden><div class="crate-box" role="dialog" aria-modal="true" aria-label="앨범"><header><div><p>S&amp;G RECORDS</p><h2>Albums.</h2></div><button id="crateClose">✕ 닫기</button></header><div class="crate-bar"><div class="crate-tabs" id="crateTabs"></div><span class="sp"></span><button data-csort="num">번호순</button><button data-csort="recent">최근순</button></div><div class="wheel" id="crateGrid"><div class="w-big" id="wBig"></div><div class="w-sel" aria-hidden="true"></div><div class="w-items" id="wItems"></div><div class="w-scrub" id="wScrub"></div><button class="w-play" id="wPlay" hidden aria-hidden="true" tabindex="-1"></button><p class="w-empty hint" id="wEmpty" hidden>아직 대사팩이 없어. 앱 Settings에서 가져와 줘.</p></div></div></div>
 <div id="dict" aria-live="polite"><div class="inner" id="dictInner"></div></div>
 
 <script src="./script-packs.js"></script>
@@ -1083,7 +1083,7 @@ Oliver: Cheers, Emma. You're a lifesaver.`;
     const data=(PRESET_DICT[key] && PRESET_KO[sentence]) ? PRESET_DICT[key] : (cache[ck]||null);
     openDict(word, sentence, data);
     if(data) return;
-    dictBody(`<p class="hint">단어장에 없는 단어야. 뜻만 궁금하면 바로 물어보고, 넣을 거면 뜻을 붙여 넣거나 영수증에 담아 뒀다가 Pocket에서 몰아서 정리해.</p><div class="ctrl dict-act"><button class="primary" id="dCopy">바로 물어보기</button><button id="dAdd" class="mw-addbtn">뜻 붙여넣기</button><button id="dRc" class="rc-addbtn">영수증에 담기</button></div><div id="mwBox"></div>`);
+    dictBody(`<p class="hint">단어장에 없는 단어야.</p><div class="ctrl dict-act"><button class="primary" id="dCopy">바로 물어보기</button><button id="dAdd" class="mw-addbtn">뜻 붙여넣기</button><button id="dRc" class="rc-addbtn">영수증에 담기</button></div><div id="mwBox"></div>`);
     $('dAdd').onclick=()=>openMwForm(word, sentence);
     $('dRc').onclick=()=>rcAdd(word, sentence);
     $('dCopy').onclick=()=>copyText(qWordShort(word, sentence),'질문을 복사했어. (Pocket에는 안 들어가)');
@@ -1758,11 +1758,11 @@ Oliver: Cheers, Emma. You're a lifesaver.`;
     let h='<b class="aud-h">VOICE · 녹음 음성</b>';
     const download=audDownloads.get(pack);
     if(download?.busy) h+=`<p>받는 중… ${download.done} / ${download.total||'?'}</p><div class="aud-bar"><i style="width:${download.total?Math.round(download.done/download.total*100):3}%"></i></div>`;
-    else if(audMeta) h+=`<p>이 기기에 저장됨 · ${audMeta.count}줄 · ${mb(audMeta.bytes)}<br><small>녹음이 있는 줄은 녹음 음성, 없는 줄은 기기 음성으로 읽어. 삭제는 앱 Settings에서.</small></p><button data-aud="get">다시 받기</button>`;
-    else if(audServer&&audServer.has(pack)) h+=`<p>서버에 이 판의 녹음 음성이 있어. 받아 두면 이 기기에서 오프라인으로도 재생돼.</p><button class="primary" data-aud="get">이 EP 음성 받기</button>`;
+    else if(audMeta) h+=`<p>이 기기에 저장됨 · ${audMeta.count}줄 · ${mb(audMeta.bytes)}</p><button data-aud="get">다시 받기</button>`;
+    else if(audServer&&audServer.has(pack)) h+=`<p>녹음 있음 · 아직 안 받음</p><button class="primary" data-aud="get">이 EP 음성 받기</button>`;
     else if(audChecking) h+='<p>서버 확인 중…</p>';
-    else if(audSignedOut) h+='<p>지금은 기기 음성으로 읽어. 녹음 음성을 받으려면 앱에서 로그인해 줘.</p><button data-aud="check">다시 확인</button>';
-    else if(audServer) h+='<p>이 판은 아직 녹음 음성이 없어. 기기 음성으로 읽어.</p><button data-aud="check">다시 확인</button>';
+    else if(audSignedOut) h+='<p>기기 음성 · 녹음을 받으려면 로그인</p><button data-aud="check">다시 확인</button>';
+    else if(audServer) h+='<p>녹음 없음 · 기기 음성</p><button data-aud="check">다시 확인</button>';
     else h+='<p>지금은 기기 음성으로 읽어.</p><button data-aud="check">서버 확인</button>';
     const error=download?.error||audServerError;
     if(error) h+=`<p class="warn">${esc(error)}</p>`;
@@ -1862,6 +1862,63 @@ Oliver: Cheers, Emma. You're a lifesaver.`;
   $('sgCur').classList.toggle('dim',vis);
   const s=scroller(),y=s?s.scrollTop:scrollY;$('sgTop').classList.toggle('dim',y<40);}
  setInterval(tick,400);addEventListener('scroll',tick,{passive:true,capture:true});tick();
+})();
+</script>
+<style>.sgi{display:inline-block;vertical-align:-.18em;flex:none}.sgu{display:inline-flex!important;align-items:center;justify-content:center;gap:6px}.sgu-i{gap:0}.sge{display:inline-flex;vertical-align:-.15em}.sge .sgi{width:1.05em;height:1.05em}</style><script>window.SGUI_MAP={'🔊':['speaker',''],'⧉':['copy',''],'⧉ 형식 질문 복사':['copy','Copy format'],'질문 복사':['copy','Copy question'],'✕':['close',''],'✕ 닫기':['close',''],'닫기':['close',''],
+'메모':[0,'Note'],'번호순':[0,'By number'],'최근순':[0,'Recent'],'바로 물어보기':[0,'Ask now'],'뜻 붙여넣기':[0,'Paste meaning'],'영수증에 담기':['receipt','Add to receipt'],'🧾 영수증에 담기':['receipt','Add to receipt'],
+'되돌리기':['undo','Undo'],'다시 ›':[0,'Again ›'],'다시 받기':[0,'Re-download'],'이 EP 음성 받기':[0,'Download voice'],'다시 확인':[0,'Recheck'],'서버 확인':[0,'Check server'],'취소':[0,'Cancel'],'저장':[0,'Save'],'수정':['pencil',''],'삭제':['trash',''],
+'목록 새로고침':[0,'Refresh'],'적용':[0,'Apply'],'빈칸 바꾸기':[0,'New blanks'],'정답 보기':[0,'Show answer'],'뜻 보기':[0,'Show meaning'],'이 줄만':[0,'This line'],'앞뒤 2줄':[0,'±2 lines'],'해제':[0,'Clear'],
+'🎙 말해보기':['mic','Say it'],'■ 그만':['stop','Stop'],'사용 안내':[0,'How to use'],'Script · 스크립트 입력 / 수정':[0,'Script · Edit'],'■ 처음으로':['stop','Stop'],'◀◀':['rew',''],'▶▶':['ff','']};
+window.SGUI_RX=[];window.SGUI_EXCLUDE='#play,#mPlay,#mPrev,#mNext,#mLoop,#mSay,#mMenu,.ko-seg button,[data-km]';/* ---------- v1.9.9d · SG UI: mono icons + English labels (DOM layer) ---------- */
+(function(){
+const P={
+speaker:'<path d="M4 9.5h3.2L11.5 6v12l-4.3-3.5H4z"/><path d="M15 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4"/>',
+mic:'<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.7v3M9 20.7h6"/>',
+receipt:'<path d="M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/>',
+repeat:'<path d="M5 11V9.5A3.5 3.5 0 0 1 8.5 6H18l-2.5-2.5M19 13v1.5a3.5 3.5 0 0 1-3.5 3.5H6l2.5 2.5"/>',
+bulb:'<path d="M9 17.5h6M10 20.5h4M8.6 14.2A5.5 5.5 0 1 1 15.4 14.2c-.8.7-1.2 1.4-1.2 2.3H9.8c0-.9-.4-1.6-1.2-2.3z"/>',
+film:'<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M7.5 5v14M16.5 5v14M3.5 9h4M3.5 15h4M16.5 9h4M16.5 15h4"/>',
+note:'<path d="M6 3.5h9.5L19 7v13.5H6z"/><path d="M15 3.5V7.5h4M9 11h7M9 14.5h7M9 18h4"/>',
+pencil:'<path d="M15.5 4.5l4 4L9 19H5v-4z"/><path d="M13.5 6.5l4 4"/>',
+trash:'<path d="M4.5 6.5h15M9.5 6.5V4h5v2.5M6.5 6.5l1 14h9l1-14"/><path d="M10.2 10v7M13.8 10v7"/>',
+cut:'<circle cx="6.5" cy="17" r="2.5"/><circle cx="17.5" cy="17" r="2.5"/><path d="M8.4 15.4L18 4.5M15.6 15.4L6 4.5"/>',
+copy:'<rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V5.5a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3"/>',
+close:'<path d="M6 6l12 12M18 6L6 18"/>',
+prev:'<path d="M14.5 5.5L8 12l6.5 6.5"/>',next:'<path d="M9.5 5.5L16 12l-6.5 6.5"/>',
+out:'<path d="M13 4.5h6.5V11M19.5 4.5L11 13"/><path d="M17 14.5v5H4.5V7h5"/>',
+shuffle:'<path d="M4 7h3.5c4.5 0 5.5 10 10 10H20M4 17h3.5c1.6 0 2.7-1.2 3.6-2.8M13 9.8c.9-1.6 2-2.8 3.5-2.8H20M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/>',
+undo:'<path d="M9 6.5L4.5 11 9 15.5"/><path d="M4.5 11h10a5 5 0 0 1 0 10h-3"/>',
+bm:'<path d="M7 3.5h10v17l-5-3.8-5 3.8z"/>',bmOn:'<path d="M7 3.5h10v17l-5-3.8-5 3.8z" fill="currentColor"/>',
+star:'<path d="M12 3.8l2.5 5.3 5.7.7-4.2 3.9 1.1 5.7L12 16.6l-5.1 2.8 1.1-5.7-4.2-3.9 5.7-.7z"/>',starOn:'<path d="M12 3.8l2.5 5.3 5.7.7-4.2 3.9 1.1 5.7L12 16.6l-5.1 2.8 1.1-5.7-4.2-3.9 5.7-.7z" fill="currentColor"/>',
+check:'<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.4"/>',
+play:'<path d="M8 5.5v13l10.5-6.5z"/>',rew:'<path d="M11.5 6.5L4.5 12l7 5.5zM19.5 6.5L12.5 12l7 5.5z"/>',ff:'<path d="M12.5 6.5l7 5.5-7 5.5zM4.5 6.5l7 5.5-7 5.5z"/>',
+stop:'<rect x="6.5" y="6.5" width="11" height="11" rx="1"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.3M12 18.2v2.3M3.5 12h2.3M18.2 12h2.3M6 6l1.6 1.6M16.4 16.4L18 18M6 18l1.6-1.6M16.4 7.6L18 6"/><circle cx="12" cy="12" r="6.2"/>',
+search:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
+fb:'<path d="M4.5 5.5h15v10h-8l-4.5 3.5v-3.5H4.5z"/>',
+plus:'<path d="M12 5v14M5 12h14"/>'};
+const sgi=window.sgi=(n,s)=>`<svg class="sgi" width="${s||16}" height="${s||16}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
+const D=window.SGUI_MAP||{};
+const RX=window.SGUI_RX||[];
+const EMO=[['🔊','speaker'],['🎙️','mic'],['🎙','mic'],['🧾','receipt'],['🔁','repeat'],['💡','bulb'],['🎬','film'],['📒','note'],['⚙️','gear'],['⚙','gear'],['✏️','pencil'],['✏','pencil'],['🔖','bm'],['✂️','cut'],['✂','cut'],['🙋','mic'],['👏','']];
+const EMO_RE=/🔊|🎙️?|🧾|🔁|💡|🎬|📒|⚙️?|✏️?|🔖|✂️?|🙋|👏/u;
+const SKIP='textarea,input,select,option,script,style,svg,[contenteditable="true"],.sgui-skip';
+const norm=t=>t.replace(/\s+/g,' ').trim();
+function lookup(k){if(D[k])return D[k];for(const [re,f] of RX){const m=k.match(re);if(m)return f(m);}return null;}
+function doBtn(b){if(b.closest(SKIP))return;if(window.SGUI_EXCLUDE&&b.matches(window.SGUI_EXCLUDE))return;
+ const raw=norm(b.textContent);if(!raw||b.dataset.sgu===raw)return;
+ const v=lookup(raw);if(!v){return;}
+ const [icon,text]=v;if(b.tagName==='SUMMARY'){b.textContent=text||raw;b.dataset.sgu=norm(b.textContent);return;}b.innerHTML=(icon?sgi(icon,icon&&!text?17:15):'')+(text?`<span class="sgt">${text}</span>`:'');
+ b.classList.add('sgu');b.classList.toggle('sgu-i',!text);if(!text){if(!b.getAttribute('aria-label'))b.setAttribute('aria-label',raw);if(!b.title)b.title=raw;}
+ b.dataset.sgu=norm(b.textContent);}
+function doEmoji(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>EMO_RE.test(n.nodeValue)&&!n.parentElement?.closest(SKIP)?1:2});const L=[];let n;while(n=w.nextNode())L.push(n);
+ L.forEach(t=>{let s=t.nodeValue;const frag=document.createDocumentFragment();let m;while((m=s.match(EMO_RE))){const i=m.index;if(i)frag.appendChild(document.createTextNode(s.slice(0,i)));const e=EMO.find(x=>x[0]===m[0]);if(e&&e[1]){const sp=document.createElement('span');sp.className='sge';sp.innerHTML=sgi(e[1],'1.05em');frag.appendChild(sp);}s=s.slice(i+m[0].length).replace(/^\s?/,e&&e[1]?' ':'');}
+  if(s)frag.appendChild(document.createTextNode(s));t.parentNode.replaceChild(frag,t);});}
+const O=window.SGUI_OPT||{};function doOpt(o){const t=norm(o.textContent);if(O[t])o.textContent=O[t];}
+let q=0;function run(){q=0;try{const root=document.body;root.querySelectorAll('button,summary,a.secondary,a.linkbtn,[role=button]').forEach(doBtn);root.querySelectorAll('option').forEach(doOpt);doEmoji(root);}catch(e){}}
+function sched(){if(!q)q=requestAnimationFrame(run);}
+new MutationObserver(sched).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+if(document.readyState!=='loading')sched();else document.addEventListener('DOMContentLoaded',sched);
 })();
 </script>
 </body>
