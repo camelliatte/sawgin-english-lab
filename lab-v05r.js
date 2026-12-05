@@ -346,11 +346,11 @@ function parseEpisodeBundle(raw,filename='episode.md'){
   const header=Object.entries(combined).map(([k,v])=>'- '+k+': '+v).join('\n');
   const p=parseRichMD('# Learning Pack\n'+header+'\n\n'+body.slice(itemStart),mode);p.bundleId=bundleId;parts.push(p);
  }
- return {isBundle:true,ep:root.episode,title:root.title||root.episode,bundleId,version:root.version||'',parts};
+ parts.forEach(p=>{p.kind=root.kind||'';});return {isBundle:true,ep:root.episode,title:root.title||root.episode,bundleId,version:root.version||'',kind:root.kind||'',parts};
 }
 function bundleCandidates(p){return Object.entries(db.packs[p.mode]).filter(([key,x])=>x.episode===p.ep)}
 function showBundlePreview(bundle){
- cloudModal(`<h2>에피소드 통합 가져오기</h2><p class="eyebrow">${esc(bundle.ep)} · ${esc(bundle.version)}</p><h3>${esc(bundle.title)}</h3><p class="sub">${bundle.parts.length}권으로 나눠 넣어. 포함되지 않은 책과 다른 에피소드는 바꾸지 않아.</p>${bundle.parts.map(p=>{
+ cloudModal(`<h2>에피소드 통합 가져오기</h2><p class="eyebrow">${esc(bundle.ep)} · ${esc(bundle.version)}${bundle.kind==='review'?' · DEEP REVIEW':''}</p><h3>${esc(bundle.title)}</h3><p class="sub">${bundle.parts.length}권으로 나눠 넣어. 포함되지 않은 책과 다른 에피소드는 바꾸지 않아.</p>${bundle.parts.map(p=>{
  const existing=bundleCandidates(p),exact=existing.filter(([k,x])=>x.sourceId===p.sourceId),defaultKey=exact.length===1?exact[0][0]:!exact.length&&existing.length===1?existing[0][0]:null;
  return `<div class="packcard"><b>${BOOKS[p.mode]} · ${p.items.length}개</b><p>${esc(p.title)}</p><label class="fieldlabel" for="bundle-choice-${p.mode}">등록 방식</label><select id="bundle-choice-${p.mode}"><option value="new" ${!defaultKey?'selected':''}>별도 팩으로 추가</option>${existing.map(([k,x])=>`<option value="update:${attr(k)}" ${k===defaultKey?'selected':''}>갱신: ${esc(x.title)} · ${count(p.mode,k)[0]}/${x.items.length}</option>`).join('')}<option value="skip">이 책은 건너뛰기</option></select></div>`
  }).join('')}<p class="sub">갱신은 같은 문항 ID의 기록과 이 책의 수동 위치를 유지해. 추가는 독립된 새 팩을 만들어. 선택한 영역은 모두 검증한 뒤 한 번에 저장해.</p><div class="actions"><button class="primary" data-action="bundle-apply">선택한 내용 등록</button><button class="secondary" data-action="bundle-cancel">취소</button></div>`);
@@ -366,7 +366,7 @@ function applyEpisodeBundle(){const bundle=pendingImport;if(!bundle?.isBundle)re
    const instance=old?updateKey:'p'+uid(),byLocal=new Map((old?.items||[]).map(x=>[x.localId||x.id.split(':').at(-1),x.id]));
    const items=p.items.map(x=>({...x,id:byLocal.get(x.localId)||`${p.mode}:${p.ep}:${instance}:${x.localId}`}));
    const copies=Object.values(staged.packs[p.mode]).filter(x=>x.sourceId===p.sourceId).length;
-   staged.packs[p.mode][instance]={episode:p.ep,instanceId:instance,sourceId:p.sourceId,bundleId:bundle.bundleId,title:!old&&copies?p.title+' · 복사본 '+(copies+1):p.title,version:p.version,items,ownedIds:[...new Set([...(old?.ownedIds||[]),...(old?.items||[]).map(x=>x.id),...items.map(x=>x.id)])],updatedAt:Date.now()};
+   staged.packs[p.mode][instance]={episode:p.ep,instanceId:instance,sourceId:p.sourceId,bundleId:bundle.bundleId,title:!old&&copies?p.title+' · 복사본 '+(copies+1):p.title,version:p.version,kind:bundle.kind||'',items,ownedIds:[...new Set([...(old?.ownedIds||[]),...(old?.items||[]).map(x=>x.id),...items.map(x=>x.id)])],updatedAt:Date.now()};
    staged.settings.manualOrder[p.mode]??=Object.keys(staged.packs[p.mode]);if(!staged.settings.manualOrder[p.mode].includes(instance))staged.settings.manualOrder[p.mode].push(instance);n++;
   }
   if(!n)return toast('등록할 영역을 골라 줘.');
@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v1.9.9e · Curriculum'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.0.0 · Review'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -2166,7 +2166,7 @@ render=function(){render190();document.body.classList.toggle('not-home',view.pag
 {const hh=()=>{const t=document.querySelector('header.top');if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px');};hh();addEventListener('resize',hh);if(window.ResizeObserver){const t=document.querySelector('header.top');if(t)new ResizeObserver(hh).observe(t);}}
 setTimeout(()=>{try{if(!history.state||!history.state.p)history.replaceState({p:view.page,m:view.mode,e:view.ep||null,i:0},'');}catch(_){}},0);
 
-/* ---------- v1.9.9e · Curriculum (CONTENTS) ---------- */
+/* ---------- v2.0.0 · Review (CONTENTS) ---------- */
 const TOC_TITLES={vocab:'VOCABULARY',guide:'WRITING GUIDE',writing:'PRACTICE',journal:'WRITING JOURNAL'};
 let tocFilter={};
 function tocKeys(mode){const s0=db.settings['sort_'+mode],f0=view.filterEpisode;let k=[];try{db.settings['sort_'+mode]='recent';view.filterEpisode='';k=packList(mode);}finally{db.settings['sort_'+mode]=s0;view.filterEpisode=f0;}
@@ -2352,8 +2352,8 @@ settings=function(){const raw=settings194(),doc=new DOMParser().parseFromString(
  const pc=matchMedia('(min-width:900px)').matches;if(pc&&!setSec194)setSec194=1;
  const ix=(d,side)=>`<button class="st-ix${d[0]===7?' red':''}${side&&d[0]===setSec194?' on':''}" data-setsec="${d[0]}"><span class="n">${d[0]}</span><span class="t">${d[1]}</span>${side?'':`<span class="d">${esc(status[d[0]]||'')}</span><span class="a" aria-hidden="true">›</span>`}</button>`;
  const hid=`<div hidden>${hidden}</div>`;
- if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v1.9.9e · Curriculum</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
- if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v1.9.9e · Curriculum</p>${hid}</section>`;
+ if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v2.0.0 · Review</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
+ if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v2.0.0 · Review</p>${hid}</section>`;
  const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2"><button class="st-back" data-setback="1">‹ Settings</button><h1 class="tc-h">${d[2]}</h1><div class="tc-sub">${d[0]} / 7</div><div class="rc-rule"></div>${body(setSec194)}${hid}</section>`;};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setsec],[data-setback]');if(!b)return;e.preventDefault();
  if(b.dataset.setback){if(history.state?.s==='set')history.back();else{setSec194=0;render();}return;}
@@ -2943,6 +2943,145 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset?.slipSelec
 document.addEventListener('click',e=>{const en=e.target.closest('[data-nt-id]');if(!en||!ntSelSet||view.reviewScreen!=='notes')return;const id=en.dataset.ntId;
  if(e.shiftKey&&ntLastSel&&ntLastSel!==id){const all=[...document.querySelectorAll('[data-nt-id]')].map(x=>x.dataset.ntId),a=all.indexOf(ntLastSel),b=all.indexOf(id);if(a>=0&&b>=0){e.stopImmediatePropagation();const on=!ntSelSet.has(id);const [lo,hi]=a<b?[a,b]:[b,a];all.slice(lo,hi+1).forEach(x=>on?ntSelSet.add(x):ntSelSet.delete(x));ntLastSel=id;render();return;}}
  ntLastSel=id;},true);
+
+/* ---------- v2.0.0 · Review: quick review, review shelf, today's mix, deep review, home indicator ---------- */
+const QR_GAPS=[3,7],QR_MIX={vocab:10,writing:3};
+function qrDb(){db.quickReview??={};const q=db.quickReview;q.items??={};q.packDone??={};q.days??={};return q;}
+function qrAdd(d,n){const t=new Date(d+'T00:00:00');t.setDate(t.getDate()+n);return [t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-');}
+const isReviewPack=p=>p&&p.kind==='review';
+function qrAns(x){return plain(x['기준 영어']||x['정답']||'').trim();}
+function qrOkW(x){const a=qrAns(x);return !!a&&!/[가-힣]/.test(a);}
+function qrAll(){const out=[];for(const mode of ['vocab','writing'])for(const [key,p] of Object.entries(db.packs[mode]||{})){if(isReviewPack(p)||db.episodes[p.episode]?.hidden)continue;for(const x of p.items||[]){if(mode==='writing'&&!qrOkW(x))continue;out.push({x,mode,key,p});}}return out;}
+function qrPackDate(mode,key){if(!reviewCompleted(mode,key))return null;const q=qrDb(),k=mode+':'+key;if(!q.packDone[k]){const p=db.packs[mode][key];let d='';if(mode==='vocab')(p.items||[]).forEach(x=>{const l=db.vocabResults[x.id]?.last||'';if(l>d)d=l;});q.packDone[k]=d||dateKey();}return q.packDone[k];}
+function qrMissed(e){const r=qrDb().items[e.x.id];if(r&&typeof r.missed==='boolean')return r.missed;if(e.mode==='vocab'){const v=db.vocabResults[e.x.id];return !!(v&&v.attempts&&v.correct===false);}const v=xqVerdict(e.x);return v==='no'||(xqHist(e.x.id).length>0&&v!=='ok');}
+function qrDueOn(e){const D=qrPackDate(e.mode,e.key);if(!D)return null;const s=qrDb().items[e.x.id]?.stage||0;return s<QR_GAPS.length?qrAdd(D,QR_GAPS[s]):null;}
+function qrIsDue(e){const d=qrDueOn(e);return !!d&&d<=dateKey();}
+function qrScope(list,scope){return scope==='missed'?list.filter(qrMissed):scope==='bookmarks'?list.filter(e=>db.reviewFlags[e.x.id]):scope==='due'?list.filter(e=>qrMissed(e)||qrIsDue(e)):list;}
+function qrBook(mode,key){return qrAll().filter(e=>e.mode===mode&&e.key===key);}
+function qrBookDue(mode,key){return reviewCompleted(mode,key)&&qrScope(qrBook(mode,key),'due').length>0;}
+/* today's mix */
+function qrToday(){const q=qrDb(),t=dateKey();let d=q.days[t];
+ if(!d||(!d.ids.length&&!d.finished)){const all=qrAll().filter(e=>reviewCompleted(e.mode,e.key)),ids=[];
+  for(const mode of ['vocab','writing']){const L=all.filter(e=>e.mode===mode),miss=shuffled(L.filter(qrMissed)),due=shuffled(L.filter(e=>!qrMissed(e)&&qrIsDue(e)));ids.push(...[...miss,...due].slice(0,QR_MIX[mode]).map(e=>e.x.id));}
+  d={ids,done:[],finished:false};if(ids.length){q.days[t]=d;for(const k of Object.keys(q.days))if(k<qrAdd(t,-40))delete q.days[k];}}
+ return d;}
+function qrState(){const d=qrToday();return d.ids.length&&d.done.length<d.ids.length?'due':'done';}
+/* session */
+let QS=null;const qrFind=id=>qrAll().find(e=>e.x.id===id);
+function qrKindFor(e,want){if(e.mode==='vocab')return ['choice','listen','card','write'].includes(want)?want:'choice';
+ const t=e.x['문제 유형'];if(t==='choice'&&e.x['선택지'])return want==='rewrite'?'rewrite':'pick';const words=qrAns(e.x).split(/\s+/).length;
+ if(want==='rewrite')return 'rewrite';if(want==='blank')return words>=3?'blank':'rewrite';return words>=3&&words<=18?'build':'rewrite';}
+function qrStart(entries,want,src){if(!entries.length)return toast('풀 문제가 없어.');const list=entries.map(e=>({id:e.x.id,kind:qrKindFor(e,want)}));
+ QS={list,pos:0,src,right:0,wrong:0,wrongIdx:[],done:false};qrPrep();view={page:'review',mode:src.mode||view.mode||'vocab',ep:src.key||null,idx:0,reviewScreen:'quick'};
+ try{history.pushState({p:'review',m:view.mode,e:view.ep,s:'quick',i:(history.state?.i||0)+1},'');}catch(_){}render();scrollTo(0,0);if(QS.list[0].kind==='listen')qrSpeak();}
+function qrCur(){const it=QS&&QS.list[QS.pos];return it?{it,e:qrFind(it.id)}:{};}
+function qrPrep(){const {it,e}=qrCur();if(!it||!e)return;Object.assign(it,{picked:null,typed:'',flipped:false,placed:[],checked:null,self:null});
+ if(it.kind==='choice'||it.kind==='listen')it.opts=pocketOptions({items:pocketPool()},e.x);
+ if(it.kind==='pick')it.opts=shuffled(e.x['선택지'].split('|').map(s=>s.trim()).filter(Boolean));
+ if(it.kind==='build')it.tiles=shuffled(qrAns(e.x).split(/\s+/).map((w,i)=>({w,i})));
+ if(it.kind==='blank'){const ws=qrAns(e.x).split(/\s+/),cand=ws.map((w,i)=>[w.replace(/[^A-Za-z'-]/g,''),i]).filter(([w])=>w.length>=3&&!/^(the|and|but|you|your|for|was|are|that|this|with|have|has)$/i.test(w));const [w,i]=cand.sort((a,b)=>b[0].length-a[0].length)[Math.floor(Math.random()*Math.min(3,cand.length))]||[ws[0].replace(/[^A-Za-z'-]/g,''),0];
+  it.blank={i,w,ws};const pool=new Set();qrAll().filter(o=>o.mode==='writing'&&o.x.id!==e.x.id).forEach(o=>qrAns(o.x).split(/\s+/).forEach(t=>{t=t.replace(/[^A-Za-z'-]/g,'');if(t.length>=3&&t.toLowerCase()!==w.toLowerCase())pool.add(t);}));
+  const near=shuffled([...pool]).sort((a,b)=>Math.abs(a.length-w.length)-Math.abs(b.length-w.length)).slice(0,6);it.opts=shuffled([w,...shuffled(near).slice(0,3)]);}}
+function qrSpeak(){const {e}=qrCur();if(e)speak(e.x['발음 단어']||pocketAnswer(e.x),vocabAccent());}
+function qrRecord(ok){const {it,e}=qrCur();if(!it||!e||it.checked!==null)return;it.checked=!!ok;const q=qrDb(),r=q.items[e.x.id]??={n:0,ok:0};r.n++;r.last=dateKey();
+ if(ok){r.ok++;if(qrIsDue(e))r.stage=(r.stage||0)+1;r.missed=false;QS.right++;}else{r.missed=true;QS.wrong++;QS.wrongIdx.push(QS.pos);}
+ const a=db.activity[dateKey()]??={writing:0,vocab:0};a.review=(a.review||0)+1;
+ if(QS.src.type==='mix'){const d=qrToday();if(!d.done.includes(e.x.id))d.done.push(e.x.id);if(d.done.length>=d.ids.length)d.finished=true;}save();}
+function qrNext(){if(QS.pos>=QS.list.length-1){QS.done=true;render();scrollTo(0,0);return;}QS.pos++;qrPrep();render();if(QS.list[QS.pos].kind==='listen')qrSpeak();}
+const QR_KIND={choice:'Choice',listen:'Listen',card:'Cards',write:'Write',build:'Build',blank:'Blank',rewrite:'Rewrite',pick:'Choice'};
+function qrBackBtn(){return QS?.src.type==='mix'?`<button class="smallbtn" data-qr="home">‹ Home</button>`:`<button class="smallbtn" data-qr="book">‹ Book</button>`;}
+function qrSessionHTML(){if(!QS)return reviewCabinets();const n=QS.list.length,{it,e}=qrCur();
+ const title=QS.src.type==='mix'?"TODAY'S MIX":(epDash(QS.src.ep||'')+' · '+(QS.src.mode==='vocab'?'VOCABULARY':'PRACTICE'));
+ const top=`<div class="qr-top">${qrBackBtn()}<span class="qr-src"><span class="eyebrow">QUICK REVIEW</span><span>${esc(title)}</span></span></div>`;
+ if(QS.done){return `${top}<article class="sheet qr-sum"><div class="eyebrow">SET COMPLETE</div><div class="big">${QS.right} / ${n}</div><p class="sub">${QS.wrongIdx.length?'틀린 '+QS.wrongIdx.length+'개':'전부 맞았어!'}</p><div class="actions center">${QS.wrongIdx.length?`<button class="primary" data-qr="retry">Retry missed (${QS.wrongIdx.length})</button>`:''}<button class="${QS.wrongIdx.length?'secondary':'primary'}" data-qr="${QS.src.type==='mix'?'home':'book'}">Done</button></div></article>`;}
+ if(!e){return top+'<div class="empty">문제를 찾지 못했어.</div>';}
+ const head=`<div class="pocket-progress"><span>${esc(QR_KIND[it.kind]||'')}${QS.src.type==='mix'?' · '+esc(epDash(e.p.episode)):''}</span><span>${QS.pos+1} / ${n}</span></div><div class="bar thin"><div class="fill blue" style="width:${(QS.pos+(it.checked!==null?1:0))/n*100}%"></div></div>`;
+ const x=e.x,ans=e.mode==='vocab'?pocketAnswer(x):qrAns(x),done=it.checked!==null;
+ const nextBtn=done?`<div class="actions center"><button class="primary" data-qr="next">${QS.pos>=n-1?'Finish':'Next →'}</button></div>`:'';
+ const verdict=done?`<div class="qr-v ${it.checked?'ok':'no'}"><b>${it.checked?'Correct':'Not quite'}</b><span>${esc(e.mode==='vocab'&&isVerb(x)?verbForms(x).join(' · '):ans)}</span>${e.mode==='vocab'&&x['예문 또는 결합']?`<i>${esc(x['예문 또는 결합'].split('\n')[0])}</i>`:''}</div>`:'';
+ const opts=o=>o.map((v,i)=>{const sel=it.picked===i,right=normAnswer(v)===normAnswer(it.kind==='blank'?it.blank.w:it.kind==='pick'?x['정답']:ans);return `<button class="option qr-o${done&&right?' right':''}${done&&sel&&!right?' wrong':''}" data-qrpick="${i}" ${done?'disabled':''}>${esc(v)}</button>`;}).join('');
+ let body='';const ko=esc(x['한국어']||x['지시']||'');
+ if(it.kind==='choice')body=`<section class="pocket-q"><strong>${esc(x['뜻'])}</strong>${x['품사']?`<small>${esc(x['품사'])}</small>`:''}</section><div class="qr-opts">${opts(it.opts)}</div>`;
+ else if(it.kind==='listen')body=`<section class="pocket-q"><button class="secondary qr-play" data-qr="speak">${sgi('speaker',18)} Play</button></section><div class="qr-opts">${opts(it.opts)}</div>`;
+ else if(it.kind==='card')body=`<button class="pocket-card qr-card${it.flipped?' flipped':''}" data-qr="flip">${it.flipped?`<span class="eyebrow">ANSWER</span><strong>${esc(isVerb(x)?verbForms(x).join(' · '):ans)}</strong><span class="pc-mean">${esc(x['뜻'])}</span>`:`<span class="eyebrow">무슨 표현일까?</span><strong>${esc(x['뜻'])}</strong><span class="pc-hint">눌러서 뒤집기</span>`}</button>${it.flipped&&!done?`<div class="actions center"><button class="secondary" data-qrself="0">Again</button><button class="primary" data-qrself="1">Got it →</button></div>`:''}`;
+ else if(it.kind==='write')body=`<section class="pocket-q"><strong>${esc(x['뜻'])}</strong></section><div class="qr-write"><input class="answer short" data-qrin value="${attr(it.typed||'')}" ${done?'readonly':''} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="영어로 써 봐">${done?'':'<button class="primary" data-qr="check">Check</button>'}</div>`;
+ else if(it.kind==='pick')body=`<section class="pocket-q qr-ko"><b>${ko}</b>${x['문제']?`<span class="qr-q">${esc(x['문제'])}</span>`:''}</section><div class="qr-opts">${opts(it.opts)}</div>`;
+ else if(it.kind==='blank'){const s=it.blank.ws.map((w,i)=>i===it.blank.i?(done?`<u>${esc(w)}</u>`:'<span class="qr-gap">_____</span>'+esc(w.replace(/^[A-Za-z'-]+/,''))):esc(w)).join(' ');body=`<section class="pocket-q qr-ko"><b>${ko}</b><span class="qr-sent">${s}</span></section><div class="qr-opts">${opts(it.opts)}</div>`;}
+ else if(it.kind==='build'){const used=new Set(it.placed);body=`<section class="pocket-q qr-ko"><b>${ko}</b></section><div class="qr-line">${it.placed.map(i=>esc(it.tiles[i].w)).join(' ')||'<span class="qr-ph">조각을 눌러 문장을 만들어</span>'}</div>${done?'':`<div class="wordtiles qr-tiles">${it.tiles.map((t,i)=>`<button data-qrtile="${i}" ${used.has(i)?'disabled':''}>${esc(t.w)}</button>`).join('')}</div><div class="actions center"><button class="secondary" data-qr="undo">${sgi('undo',14)} Undo</button><button class="primary" data-qr="check" ${it.placed.length===it.tiles.length?'':'disabled'}>Check</button></div>`}`;}
+ else if(it.kind==='rewrite'){body=`<section class="pocket-q qr-ko"><b>${ko}</b>${x['문제']?`<span class="qr-q">${esc(x['문제'])}</span>`:''}</section><textarea class="answer qr-ta" data-qrin rows="3" ${done||it.self===false?'readonly':''} placeholder="영어로 써 봐">${esc(it.typed||'')}</textarea>${done?'':it.self===false?`<div class="qr-v"><b>Model</b><span>${esc(ans)}</span></div><div class="actions center"><button class="secondary" data-qrself="0">Not quite</button><button class="primary" data-qrself="1">I got it</button></div>`:'<div class="actions center"><button class="primary" data-qr="check">Check</button></div>'}`;}
+ return `${top}${head}<article class="sheet qr-sheet">${body}${verdict}${nextBtn}</article>`;}
+function qrCheck(){const {it,e}=qrCur();if(!it||!e)return;const box=document.querySelector('[data-qrin]');if(box)it.typed=box.value.trim();
+ if(it.kind==='write'){if(!it.typed)return toast('먼저 써 줘.');qrRecord(matchesVocabAnswer(e.x,it.typed));}
+ else if(it.kind==='build'){const s=it.placed.map(i=>it.tiles[i].w).join(' ');qrRecord([qrAns(e.x),...(e.x['허용 정답']||'').split('|')].some(a=>normAnswer(a)&&normAnswer(a)===normAnswer(s)));}
+ else if(it.kind==='rewrite'){if(!it.typed)return toast('먼저 써 줘.');const ok=[qrAns(e.x),e.x['정답']||'',...(e.x['허용 정답']||'').split('|')].some(a=>normAnswer(a)&&normAnswer(a)===normAnswer(it.typed));if(ok)qrRecord(true);else it.self=false;}
+ render();}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-qr],[data-qrpick],[data-qrtile],[data-qrself]');if(!b||!QS||view.reviewScreen!=='quick')return;ev.preventDefault();const {it,e}=qrCur();
+ if(b.dataset.qrpick!=null){if(!it||it.checked!==null)return;it.picked=+b.dataset.qrpick;const v=it.opts[it.picked],want=it.kind==='blank'?it.blank.w:it.kind==='pick'?e.x['정답']:pocketAnswer(e.x);qrRecord(normAnswer(v)===normAnswer(want));render();return;}
+ if(b.dataset.qrtile!=null){it.placed.push(+b.dataset.qrtile);render();return;}
+ if(b.dataset.qrself!=null){qrRecord(b.dataset.qrself==='1');render();return;}
+ const a=b.dataset.qr;
+ if(a==='next')qrNext();else if(a==='speak')qrSpeak();else if(a==='flip'){if(it.checked===null){it.flipped=!it.flipped;render();}}
+ else if(a==='undo'){it.placed.pop();render();}else if(a==='check')qrCheck();
+ else if(a==='retry'){const list=QS.wrongIdx.map(i=>QS.list[i]);QS={...QS,list:list.map(x=>({id:x.id,kind:x.kind})),pos:0,right:0,wrong:0,wrongIdx:[],done:false};qrPrep();render();scrollTo(0,0);}
+ else if(a==='home'){QS=null;navigate('home');}
+ else if(a==='book'){const s=QS.src;QS=null;qrOpenBook(s.mode,s.key,true);}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches?.('input[data-qrin]')){ev.preventDefault();qrCheck();}});
+document.addEventListener('input',ev=>{if(ev.target.matches?.('[data-qrin]')&&QS){const {it}=qrCur();if(it)it.typed=ev.target.value;}});
+/* review book */
+let qrTab='quick',qrScopeSel='all';
+function qrOpenBook(mode,key,replace){view={page:'review',mode,ep:key,idx:0,reviewScreen:'qbook'};qrScopeSel='all';try{history[replace?'replaceState':'pushState']({p:'review',m:mode,e:key,s:'qbook',i:(history.state?.i||0)+(replace?0:1)},'');}catch(_){}render();scrollTo(0,0);}
+function qrDeepPacks(ep){const out=[];for(const m of ['writing','guide'])for(const [k,p] of Object.entries(db.packs[m]||{}))if(isReviewPack(p)&&p.episode===ep)out.push({m,k,p});return out;}
+function qrBookHTML(){const mode=view.mode,key=view.ep,p=db.packs[mode]?.[key];if(!p)return reviewCabinets();const all=qrBook(mode,key),v=mode==='vocab',ep=p.episode;
+ const cnt=s=>qrScope(all,s).length,sc=qrScopeSel;
+ const chips=[['all','All'],['missed','Missed'],['bookmarks','Bookmarked'],['due','Due']].map(([k,l])=>`<button class="tc-chip${sc===k?' on':''}" data-qrscope="${k}">${l} <i>${cnt(k)}</i></button>`).join('');
+ const modes=(v?[['choice','Choice','한글 뜻 보고 고르기'],['listen','Listen','듣고 고르기'],['card','Cards','뒤집어 보기'],['write','Write','직접 쓰기']]:[['build','Build','조각으로 문장 만들기'],['blank','Blank','빈칸 고르기'],['rewrite','Rewrite','다시 써 보기']]).map(([k,l,d])=>`<button class="qr-mode" data-qrgo="${k}" ${cnt(sc)?'':'disabled'}><b>${l}</b><span>${d}</span></button>`).join('');
+ const deep=v?[]:qrDeepPacks(ep);
+ const tabs=v?'':`<div class="qr-tabs" role="tablist"><button role="tab" aria-selected="${qrTab==='quick'}" data-qrtab="quick">Quick</button><button role="tab" aria-selected="${qrTab==='deep'}" data-qrtab="deep">Deep${deep.length?' ('+deep.filter(d=>d.m==='writing').length+')':''}</button></div>`;
+ const deepHTML=deep.length?deep.map(d=>{const sc2=d.m==='writing'?xqScore(d.p):null;return `<button class="qr-deep" data-qrdeep="${d.m}:${attr(d.k)}"><b>${d.m==='writing'?'Paper 2 · Review':'Review guide'}</b><span>${esc(d.p.title)}</span><i>${d.m==='writing'?`${d.p.items.length} questions · ${sc2.ok} correct`:d.p.items.length+' lessons'}</i></button>`;}).join(''):'<p class="qr-empty">아직 딥리뷰 세트가 없어.<small>약점이 쌓이면 GPT로 만든 복습 세트를 Settings에서 가져와.</small></p>';
+ const q=qrDb(),last=all.map(e=>q.items[e.x.id]?.last||'').sort().at(-1)||'';
+ const body=!v&&qrTab==='deep'?`<div class="qr-deeps">${deepHTML}</div>`:`<div class="tc-chips qr-chips">${chips}</div><div class="qr-modes">${modes}</div>`;
+ return `<section class="qr-book"><button class="smallbtn" data-qr0="shelf">‹ Review shelf</button><div class="eyebrow">REVIEW · ${v?'VOCABULARY':'PRACTICE'}</div><h1 class="qr-h">${esc(epDash(ep))}</h1><p class="sub">${esc(p.title)}</p>${tabs}${body}<p class="qr-foot">${last?'Last review · '+esc(last):'아직 복습 기록이 없어.'} · <button class="linkbtn" data-qr0="learn">Open book ↗</button></p></section>`;}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-qrscope],[data-qrgo],[data-qrtab],[data-qrdeep],[data-qr0],[data-rvbook]');if(!b)return;
+ if(b.dataset.rvbook){ev.preventDefault();ev.stopImmediatePropagation();const [m,...k]=b.dataset.rvbook.split(':');qrTab='quick';qrOpenBook(m,k.join(':'));return;}
+ if(view.reviewScreen!=='qbook')return;ev.preventDefault();
+ if(b.dataset.qrscope){qrScopeSel=b.dataset.qrscope;render();return;}
+ if(b.dataset.qrtab){qrTab=b.dataset.qrtab;render();return;}
+ if(b.dataset.qrdeep){const [m,...k]=b.dataset.qrdeep.split(':');navigate('pack',m,k.join(':'));return;}
+ if(b.dataset.qr0==='shelf'){navigate('review');requestAnimationFrame(()=>document.querySelector('.arc-sec')?.scrollIntoView({block:'start'}));return;}
+ if(b.dataset.qr0==='learn'){navigate('pack',view.mode,view.ep);return;}
+ if(b.dataset.qrgo){const list=shuffled(qrScope(qrBook(view.mode,view.ep),qrScopeSel)).slice(0,20);qrStart(list,b.dataset.qrgo,{type:'book',mode:view.mode,key:view.ep,ep:db.packs[view.mode][view.ep].episode});}},true);
+function qrStartMix(){const d=qrToday();const left=d.ids.filter(id=>!d.done.includes(id));const list=(left.length?left:d.ids).map(qrFind).filter(Boolean);if(!list.length){toast('오늘은 복습할 게 없어.');return;}
+ qrStart(list,'auto',{type:'mix'});}
+const review200=review;review=function(){if(view.reviewScreen==='quick')return qrSessionHTML();if(view.reviewScreen==='qbook')return qrBookHTML();return review200();};
+addEventListener('popstate',e=>{const s=e.state;if(s&&s.s==='qbook'){view={page:'review',mode:s.m||'vocab',ep:s.e,idx:0,reviewScreen:'qbook'};render();}else if(s&&s.s==='quick'){if(QS){view={page:'review',mode:s.m||'vocab',ep:s.e,idx:0,reviewScreen:'quick'};render();}}});
+/* review shelf (replaces completed shelf) */
+reviewCabinets=function(){const books=shelfAll().filter(b=>!isReviewPack(b.p)),f=db.settings.shelfView==='due'?'due':'all',due=books.filter(b=>b.done&&qrBookDue(b.m,b.key)),show=f==='due'?due:books,per=SHELF_MQ.matches?6:4;
+ let rows='';for(let i=0;i<show.length;i+=per)rows+=`<div class="cs-row"><div class="cs-books" style="--per:${per}">${show.slice(i,i+per).map(b=>{let h=shelfCover(b);if(b.done)h=h.replace('data-shelf="open"',`data-rvbook="${b.m}:${attr(b.key)}"`).replace('· 완료 · 복습 열기','· 복습 열기');if(b.done&&qrBookDue(b.m,b.key))h=h.replace('<button class="sc','<button class="sc due');return h;}).join('')}</div><div class="cs-plank" aria-hidden="true"></div></div>`;
+ const chip=(v,l)=>`<button class="tc-chip${f===v?' on':''}" data-shelff="${v}" aria-pressed="${f===v}">${l}</button>`;
+ return `<section class="arc2" aria-label="아카이브"><h1 class="tc-h">THE ARCHIVE</h1><div class="tc-sub">PERSONAL STUDY ARCHIVE</div>${archiveCabinet()}<div class="arc-sec"><b>REVIEW SHELF</b><span>${due.length} due · ${books.filter(b=>b.done).length} / ${books.length}</span></div><div class="tc-chips">${chip('all','All')}${chip('due','Due')}</div>${rows||`<p class="tc-empty">${f==='due'?'오늘 복습할 책이 없어.':'아직 학습팩이 없어. Settings에서 가져와 줘.'}</p>`}</section>`;};
+/* archive top: notes (left) + pocket box (right) */
+const archiveCabinet200=archiveCabinet;archiveCabinet=function(){return archiveCabinet200().replace(/<button type="button" class="kc-top" (data-notes-open="1" aria-label="[^"]*")>([\s\S]*?)<img class="bk" src="archive\/notes-books\.webp" alt="" decoding="async"><\/button>/,(m,a,inner)=>`<div class="kc-top kc-top2"><button type="button" class="kc-tb kc-nt" ${a}>${inner}</button><button type="button" class="kc-tb kc-pk" data-pkopen="1" aria-label="Pocket Cards"><img src="archive/pocket-box.webp" alt="" decoding="async"></button></div>`);};
+document.addEventListener('click',e=>{if(e.target.closest('[data-pkopen]')){e.preventDefault();navigate('pocket');}});
+/* hide review packs from the normal library lists */
+const packList200=packList;packList=function(mode){return packList200(mode).filter(k=>!isReviewPack(db.packs[mode]?.[k]));};
+const xpHTML200=xpHTML;xpHTML=function(p){const h=xpHTML200(p);return isReviewPack(p)?h.replace(/Paper 1 · Writing/g,'Paper 2 · Review').replace('<span>Practice Paper</span>','<span>Review Paper</span>'):h;};
+/* deep review import: kind: review */
+const bundleCandidates200=bundleCandidates;bundleCandidates=function(p){return bundleCandidates200(p).filter(([k,x])=>(x.kind||'')===(p.kind||''));};
+/* home: review indicator + calendar marks */
+function qrDueDates(){const out=new Set(),t=dateKey();for(const mode of ['vocab','writing'])for(const key of Object.keys(db.packs[mode]||{})){const p=db.packs[mode][key];if(isReviewPack(p))continue;const D=qrPackDate(mode,key);if(!D)continue;QR_GAPS.forEach(g=>{const d=qrAdd(D,g);if(d>=t)out.add(d);});}return out;}
+function qrHomeDecorate(){const body=document.querySelector('.cab2 .c2-body');if(!body)return;body.querySelector('.rv-ind')?.remove();
+ const st=qrState(),plq=body.querySelector('.c2-plq'),bd=body.querySelector('.cab-bd');if(!plq||!bd)return;const R=body.getBoundingClientRect(),P=plq.getBoundingClientRect(),B=bd.getBoundingClientRect();if(!R.width)return;
+ const D=Math.max(30,Math.min(44,R.width*(R.width<500?.088:.034))),cx=B.left-R.left+D*.35,cy=P.top-R.top+P.height/2-D/2;
+ const d=qrToday(),left=d.ids.length-d.done.length;
+ body.insertAdjacentHTML('beforeend',`<button type="button" class="rv-ind ${st}" data-rvind="1" style="left:${cx/R.width*100}%;top:${cy/R.height*100}%;width:${D/R.width*100}%" aria-label="${st==='due'?"오늘의 복습 · "+left+'개 남음':'오늘 복습 끝'}" title="${st==='due'?"Today's review · "+left:'Reviewed today'}"><img src="archive/review-due.webp" alt="" class="on" decoding="async"><img src="archive/review-done.webp" alt="" class="off" decoding="async"></button>`);
+ const due=qrDueDates(),t=dateKey();document.querySelectorAll('.cab2 .ck-cal .pc-d').forEach(c=>{const k=(c.getAttribute('title')||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return;const a=db.activity[k],studied=a&&((a.writing||0)+(a.vocab||0)+(a.studio||0)+(a.pocket||0)+(a.review||0))>0;
+  c.classList.toggle('rv-st',!!studied&&k<=t);c.classList.toggle('rv-due',due.has(k)&&k>t);c.classList.toggle('rv-today-due',k===t&&st==='due');c.classList.toggle('rv-today-done',k===t&&st==='done'&&!!d.ids.length);});}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rvind]');if(b){e.preventDefault();e.stopPropagation();if(qrState()==='due')qrStartMix();else{const d=qrToday();toast(d.ids.length?`오늘 복습 끝 · ${d.ids.length}개`:'오늘은 복습할 게 없어.');}return;}
+ const c=e.target.closest('.cab2 .ck-cal .pc-grid');if(c&&view.page==='home'){e.preventDefault();db.settings.shelfView='due';navigate('review');requestAnimationFrame(()=>document.querySelector('.arc-sec')?.scrollIntoView({block:'start',behavior:'smooth'}));}},true);
+const render200=render;render=function(){const r=render200.apply(this,arguments);try{if(view.page==='home'){qrHomeDecorate();setTimeout(qrHomeDecorate,80);}}catch(e){console.error(e);}return r;};
+addEventListener('resize',()=>{if(view.page==='home')try{qrHomeDecorate();}catch(_){}});
+/* dropdown: Archive gets Pocket + Review shelf */
+try{SGDD.home=SGDD.home.filter(x=>x==='-'||x[0]!=='Pocket Cards');if(SGDD.home.at(-1)==='-')SGDD.home.pop();const i=SGDD.review.findIndex(x=>x!=='-'&&x[0]==='Completed shelf');if(i>=0)SGDD.review[i]=['Review shelf',()=>{navigate('review');requestAnimationFrame(()=>document.querySelector('.arc-sec')?.scrollIntoView({block:'start',behavior:'smooth'}));},()=>view.page==='review'&&['qbook','quick'].includes(view.reviewScreen)];SGDD.review.splice(5,0,['Pocket',()=>navigate('pocket'),()=>view.page==='pocket']);}catch(_){}
 
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};
