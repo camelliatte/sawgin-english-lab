@@ -759,7 +759,7 @@ function pocketOptions(p,x){
 }
 function pocketHome(){
  const keys=myKeys();
- const shelf=keys.map((k,i)=>{const n=myItems(k).length,c=PK_COVERS[i%PK_COVERS.length],ink=folderTextColor(c)!=='#231815'?'#D9BD84':'#4A2E27';return `<button class="pk-bundle" data-action="pocket-start" data-pack="${attr(k)}" style="--pk-c:${c};--pk-ink:${ink}" aria-label="${attr(myLabel(k))} · 내 단어 ${n}개 · 열기">${pkRingSVG(false,'pb'+i)}<span class="pk-edge"></span><span class="pk-cover"><span class="pk-hole"></span><span class="pk-spec"><b>POCKET CARDS</b><span>TYPE&nbsp;&nbsp;MY WORDS</span><span>STOCK NO. ${esc(k)}</span><span>SIZE&nbsp;&nbsp;${n} SHEETS</span></span></span>${pkRingSVG(true,'pb'+i)}<span class="pk-label">${esc(myShort(k))} · 내 단어 ${n} <i>· 열기 →</i></span></button>`;}).join('');
+ const shelf=keys.map((k,i)=>{const n=myItems(k).length,pc=pkCover(k),c=pc.hex,ink=pc.ink;return `<button class="pk-bundle" data-action="pocket-start" data-pack="${attr(k)}" style="--pk-c:${c};--pk-ink:${ink}" aria-label="${attr(myLabel(k))} · 내 단어 ${n}개 · 열기">${pkRingSVG(false,'pb'+i)}<span class="pk-edge"></span><span class="pk-cover"><span class="pk-hole"></span>${pkRecImg(k)}<span class="pk-spec"><b>POCKET CARDS</b><span>TYPE&nbsp;&nbsp;MY WORDS</span><span>STOCK NO. ${esc(k)}</span><span>SIZE&nbsp;&nbsp;${n} SHEETS</span></span></span>${pkRingSVG(true,'pb'+i)}<span class="pk-label">${esc(myShort(k))} · 내 단어 ${n} <i>· 열기 →</i></span></button>`;}).join('');
  return `<div class="eyebrow">VOLUME V · ONE-HAND EDITION</div><h1>Pocket Cards.</h1><div class="pk-shelf">${typeof rcTileHTML==='function'?rcTileHTML():''}${shelf}</div><p class="sub"><button class="linkbtn" data-action="mw-new">＋ 단어 직접 추가</button></p>${keys.length?'':'<p class="sub">아직 묶음이 없어. 영수증에서 정리해 봐.</p>'}${mwFormHTML()}`;
 }
 function pocketStart(key,pmode,order){const p=pocketPack(key);if(!p.items.length&&pmode!=='list'&&pmode!==undefined){toast('이 묶음에 단어가 없어.');}const pm=pmode||'list';const o=order&&order.length?order:shuffled(p.items.map((_,i)=>i));if((pm==='choice'||pm==='listen')&&new Set([...p.items,...pocketPool()].map(x=>normAnswer(pocketAnswer(x)))).size<2)return toast('보기를 만들려면 서로 다른 단어가 2개 이상 필요해.');view={page:'pocket',mode:'vocab',ep:key,pmode:pm,order:o,pos:0,picked:null,flipped:false,opts:null,done:false,session:{right:0,wrong:0,wrongIdx:[]}};pocketPrepare();render();scrollTo(0,0);if(pm==='listen')pocketSpeak();}
@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.0.0 · Review'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.0.1 · Review'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -1447,7 +1447,7 @@ function rcPage(){const live=rcLive(),n=live.length,d=new Date(),dt=`${String(d.
  return `<div class="pocket-top"><button class="smallbtn" data-action="pocket-home">← Pocket</button><span class="pocket-src"><span class="eyebrow">POCKET · RECEIPT</span><span>미정리 ${n} / ${RC_MAX}</span></span></div><div class="rc-long">${rcMag(44)}${paper}</div><div class="rc-bar-actions"><button class="primary" data-action="rc-copy" ${n?'':'disabled'}>⧉ 질문 복사 ${bs.length?rcBatchIdx+1:0}/${bs.length} <small>(${bs[rcBatchIdx]?.length||0}개)</small></button><button class="secondary" data-action="rc-paste" ${n?'':'disabled'}>GPT 답 붙여넣기</button></div>${rcSheetHTML()}`;}
 function epTitleShort(ep){const t=epLabel(ep)||'';return t.replace(/^EP\s*\d+(-\d+)?\s*[·:]\s*/,'').slice(0,18);}
 function rcCode(id){return String(id||'').replace(/^rc_/,'').slice(-4).toUpperCase();}
-function rcPrompt(items,i,k){return `[S&G 영어 학습] 단어 묶음 질문 ${i}/${k}\n아래 단어를 각 문장에서 쓰인 뜻으로 정리해줘.\n표시한 말이 그 문장에서 숙어·구동사·관용 표현의 일부거나 범위가 어긋나 있으면, 문장에서 실제로 쓰인 표현 단위로 바로잡아 '단어:'에 적어 줘. (예: bluff → call someone's bluff)\n단어마다 [POCKET] 블록을 하나씩 순서대로 주고, 각 블록 맨 위 '번호:'에는 아래 [번호]를 그대로 적어 줘. 블록 형식은 정확히 지키고, 블록 밖 설명은 붙이지 마.\n\n${items.map((x,j)=>`${j+1}. ${x.word}  [번호 ${rcCode(x.id)}]${x.sentence?`\n   문장: ${x.sentence}${x.who?` (${x.who})`:''}`:''}${x.ep?`\n   에피소드: ${myShort(x.ep)}`:''}`).join('\n')}\n\n[POCKET]\n번호:\n단어: (바로잡은 표현)\n발음 기호: (영국식 IPA)\n품사:\n뜻: (이 문장에서의 뜻, 짧게)\n예문:\n메모: (한 줄)`;}
+function rcPrompt(items,i,k){return `[S&G 영어 학습] 단어 묶음 질문 ${i}/${k}\n아래 단어를 각 문장에서 쓰인 뜻으로 정리해줘.\n표시한 말이 그 문장에서 숙어·구동사·관용 표현의 일부거나 범위가 어긋나 있으면, 문장에서 실제로 쓰인 표현 단위로 바로잡아 '단어:'에 적어 줘. (예: bluff → call someone's bluff)\n단어마다 [POCKET] 블록을 하나씩 순서대로 주고, 각 블록 맨 위 '번호:'에는 아래 [번호]를 그대로 적어 줘. 블록 형식은 정확히 지키고, 블록 밖 설명은 붙이지 마. 모든 [POCKET] 블록을 코드블록 하나에 담아 줘.\n\n${items.map((x,j)=>`${j+1}. ${x.word}  [번호 ${rcCode(x.id)}]${x.sentence?`\n   문장: ${x.sentence}${x.who?` (${x.who})`:''}`:''}${x.ep?`\n   에피소드: ${myShort(x.ep)}`:''}`).join('\n')}\n\n[POCKET]\n번호:\n단어: (바로잡은 표현)\n발음 기호: (영국식 IPA)\n품사:\n뜻: (이 문장에서의 뜻, 짧게)\n예문:\n메모: (한 줄)`;}
 async function rcCopy(){const bs=rcBatches();if(!bs.length)return;const i=rcBatchIdx%bs.length,t=rcPrompt(bs[i],i+1,bs.length);let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(e){}if(!ok){try{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove();}catch(e){}}if(!ok){prompt('아래 내용을 복사해줘',t);}else toast(`질문 ${i+1}/${bs.length} (${bs[i].length}개)를 복사했어. GPT 답을 통째로 붙여 넣어 줘.`);rcBatchIdx=(i+1)%bs.length;render();}
 const rcNorm=s=>String(s||'').toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
 function rcParseOne(c){const o=parsePocketBlock(c),m=String(c).match(/번호\s*[:：]\s*\[?\s*(?:번호\s*)?([A-Za-z0-9]{3,6})/);if(m)o.no=m[1].toUpperCase();return o;}
@@ -2166,7 +2166,7 @@ render=function(){render190();document.body.classList.toggle('not-home',view.pag
 {const hh=()=>{const t=document.querySelector('header.top');if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px');};hh();addEventListener('resize',hh);if(window.ResizeObserver){const t=document.querySelector('header.top');if(t)new ResizeObserver(hh).observe(t);}}
 setTimeout(()=>{try{if(!history.state||!history.state.p)history.replaceState({p:view.page,m:view.mode,e:view.ep||null,i:0},'');}catch(_){}},0);
 
-/* ---------- v2.0.0 · Review (CONTENTS) ---------- */
+/* ---------- v2.0.1 · Review (CONTENTS) ---------- */
 const TOC_TITLES={vocab:'VOCABULARY',guide:'WRITING GUIDE',writing:'PRACTICE',journal:'WRITING JOURNAL'};
 let tocFilter={};
 function tocKeys(mode){const s0=db.settings['sort_'+mode],f0=view.filterEpisode;let k=[];try{db.settings['sort_'+mode]='recent';view.filterEpisode='';k=packList(mode);}finally{db.settings['sort_'+mode]=s0;view.filterEpisode=f0;}
@@ -2352,8 +2352,8 @@ settings=function(){const raw=settings194(),doc=new DOMParser().parseFromString(
  const pc=matchMedia('(min-width:900px)').matches;if(pc&&!setSec194)setSec194=1;
  const ix=(d,side)=>`<button class="st-ix${d[0]===7?' red':''}${side&&d[0]===setSec194?' on':''}" data-setsec="${d[0]}"><span class="n">${d[0]}</span><span class="t">${d[1]}</span>${side?'':`<span class="d">${esc(status[d[0]]||'')}</span><span class="a" aria-hidden="true">›</span>`}</button>`;
  const hid=`<div hidden>${hidden}</div>`;
- if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v2.0.0 · Review</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
- if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v2.0.0 · Review</p>${hid}</section>`;
+ if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v2.0.1 · Review</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
+ if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v2.0.1 · Review</p>${hid}</section>`;
  const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2"><button class="st-back" data-setback="1">‹ Settings</button><h1 class="tc-h">${d[2]}</h1><div class="tc-sub">${d[0]} / 7</div><div class="rc-rule"></div>${body(setSec194)}${hid}</section>`;};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setsec],[data-setback]');if(!b)return;e.preventDefault();
  if(b.dataset.setback){if(history.state?.s==='set')history.back();else{setSec194=0;render();}return;}
@@ -2771,7 +2771,7 @@ window.SGUI_RX=[
 [/^복습할 단어만 \((\d+)\)$/,m=>[0,`Review only (${m[1]})`]],[/^다시 볼 것만 \((\d+)\)$/,m=>[0,`Review only (${m[1]})`]],[/^틀린 것만 다시 \((\d+)\)$/,m=>[0,`Retry missed (${m[1]})`]],
 [/^이어서 (\d+)번부터$/,m=>[0,`Resume from ${m[1]}`]],[/^선택 삭제 \((\d+)\)$/,m=>['trash',`Delete (${m[1]})`]],[/^선택한 대사팩 삭제 \((\d+)\)$/,m=>['trash',`Delete (${m[1]})`]],[/^선택한 EP 학습팩 삭제 \((\d+)\)$/,m=>['trash',`Delete (${m[1]})`]],
 [/^보이는 (\d+)개 선택$/,m=>[0,`Select ${m[1]}`]],[/^＋ Pocket에 넣기 \((\d+)\)$/,m=>['plus',`Add to Pocket (${m[1]})`]],[/^제출본·첨삭 기록 \((\d+)\)$/,m=>[0,`History (${m[1]})`]],[/^이 EP 학습팩 삭제 \((\d+)\)$/,m=>['trash',`Delete EP packs (${m[1]})`]],[/^옛 업데이트 원본 · (.+)$/,m=>[0,`Old copy · ${m[1]}`]],[/^(\d+)개 저장$/,m=>[0,`Save ${m[1]}`]]];
-window.SGUI_EXCLUDE='nav.nav button,.sg-dd *,.kc-drw,.bp-main,.vc-word,[data-ntb=find]';
+window.SGUI_EXCLUDE='nav.nav button,.sg-dd *,.kc-drw,.bp-main,.vc-word,[data-ntb=find],[data-vcopy]';
 /* ---------- v1.9.9d · SG UI: mono icons + English labels (DOM layer) ---------- */
 (function(){
 const P={
@@ -2944,7 +2944,7 @@ document.addEventListener('click',e=>{const en=e.target.closest('[data-nt-id]');
  if(e.shiftKey&&ntLastSel&&ntLastSel!==id){const all=[...document.querySelectorAll('[data-nt-id]')].map(x=>x.dataset.ntId),a=all.indexOf(ntLastSel),b=all.indexOf(id);if(a>=0&&b>=0){e.stopImmediatePropagation();const on=!ntSelSet.has(id);const [lo,hi]=a<b?[a,b]:[b,a];all.slice(lo,hi+1).forEach(x=>on?ntSelSet.add(x):ntSelSet.delete(x));ntLastSel=id;render();return;}}
  ntLastSel=id;},true);
 
-/* ---------- v2.0.0 · Review: quick review, review shelf, today's mix, deep review, home indicator ---------- */
+/* ---------- v2.0.1 · Review: quick review, review shelf, today's mix, deep review, home indicator ---------- */
 const QR_GAPS=[3,7],QR_MIX={vocab:10,writing:3};
 function qrDb(){db.quickReview??={};const q=db.quickReview;q.items??={};q.packDone??={};q.days??={};return q;}
 function qrAdd(d,n){const t=new Date(d+'T00:00:00');t.setDate(t.getDate()+n);return [t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-');}
@@ -3082,6 +3082,38 @@ const render200=render;render=function(){const r=render200.apply(this,arguments)
 addEventListener('resize',()=>{if(view.page==='home')try{qrHomeDecorate();}catch(_){}});
 /* dropdown: Archive gets Pocket + Review shelf */
 try{SGDD.home=SGDD.home.filter(x=>x==='-'||x[0]!=='Pocket Cards');if(SGDD.home.at(-1)==='-')SGDD.home.pop();const i=SGDD.review.findIndex(x=>x!=='-'&&x[0]==='Completed shelf');if(i>=0)SGDD.review[i]=['Review shelf',()=>{navigate('review');requestAnimationFrame(()=>document.querySelector('.arc-sec')?.scrollIntoView({block:'start',behavior:'smooth'}));},()=>view.page==='review'&&['qbook','quick'].includes(view.reviewScreen)];SGDD.review.splice(5,0,['Pocket',()=>navigate('pocket'),()=>view.page==='pocket']);}catch(_){}
+
+/* v2.0.1 */
+/* 1. DUE = date only */
+qrScope=function(list,scope){return scope==='missed'?list.filter(qrMissed):scope==='bookmarks'?list.filter(e=>db.reviewFlags[e.x.id]):scope==='due'?list.filter(qrIsDue):list;};
+/* 2. quick review: fixed-answer items only */
+function qrFreeW(x){const t=x['문제 유형']||'',lv=String(x['단계']||''),ti=String(x['제목']||'');return t==='free'||/^L[34]\b/i.test(lv)||/^(상황 적용|독립 생성)/.test(ti);}
+const qrAll200=qrAll;
+qrAll=function(){return qrAll200().filter(e=>e.mode!=='writing'||!qrFreeW(e.x));};
+/* 3·4. review: auto match + self grade */
+function rvMatch(x,a){return [x['정답'],x['기준 영어'],...(x['허용 정답']||'').split('|')].some(v=>normAnswer(v||'')&&normAnswer(v)===normAnswer(a||''));}
+function rvSetGrade(id,g){const q=currentReview();if(!q||q.id!==id)return;const res=q.s.results[id];if(!res)return;const ok=g!=='no';res.correct=ok;res.self=g;const r=reviewData(),it=r.items[id]||{count:1,last:dateKey()};it.correct=ok;it.self=g;r.items[id]=it;
+ if(g==='close'){const qi=qrDb().items[id]??={n:0,ok:0};qi.missed=true;}
+ if(g==='got'){const qi=qrDb().items[id];if(qi)qi.missed=false;}
+ save();render();toast(g==='got'?'맞힌 걸로 기록했어.':g==='close'?'뜻은 맞은 걸로 기록했어 · Quick review에 다시 나와.':'다시 연습할 문제로 남겨 둘게.');}
+const saveReviewAnswer200=saveReviewAnswer;
+saveReviewAnswer=function(){const q=currentReview();saveReviewAnswer200();if(!q||view.mode==='vocab')return;const res=q.s.results[q.id];if(res&&res.correct===null&&rvMatch(q.x,res.parts[0])){res.correct=true;res.self='auto';const r=reviewData();if(r.items[q.id])r.items[q.id].correct=true;const qi=qrDb().items[q.id];if(qi)qi.missed=false;save();render();}};
+const reviewQuiz200=reviewQuiz;
+reviewQuiz=function(){let out=reviewQuiz200();const q=currentReview();if(!q||view.mode==='vocab')return out;const res=q.s.results[q.id];if(!res)return out;
+ if(res.correct===null){out=out.replace('저장했어 · 예시 답안은 여러 표현 중 하나야.</b>',`예시 답안과 비교해서 직접 채점해 줘.</b><div class="rv-grade" role="group" aria-label="자가 채점"><button type="button" class="rv-g got" data-rvg="got">Got it<small>원문 그대로</small></button><button type="button" class="rv-g close" data-rvg="close">Close<small>뜻은 맞음</small></button><button type="button" class="rv-g no" data-rvg="no">Not yet<small>다시 연습</small></button></div>`);}
+ else if(res.self==='close')out=out.replace('<b>예시와 일치</b>','<b>Close · 뜻은 맞고 원문과 달라</b>');
+ else if(res.self==='auto')out=out.replace('<b>예시와 일치</b>','<b>✓ 예시 답안과 일치</b>');
+ else if(res.self==='got')out=out.replace('<b>예시와 일치</b>','<b>Got it · 맞혔어</b>');
+ else if(res.self==='no')out=out.replace('<b>예시와 비교해 봐</b>','<b>Not yet · 다시 연습할 문제로 남겨 뒀어</b>');
+ return out;};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rvg]');if(!b)return;e.preventDefault();const q=currentReview();if(q)rvSetGrade(q.id,b.dataset.rvg);});
+/* 5. quick review correct → leaves Missed Slips */
+const qrRecord200=qrRecord;
+qrRecord=function(ok){const {it,e}=qrCur();const fresh=it&&it.checked===null;qrRecord200(ok);if(!fresh||!e||!ok)return;if(reviewWrong(e.mode,e.x)){const r=reviewData(),o=r.items[e.x.id]||{count:0,last:dateKey()};o.correct=true;r.items[e.x.id]=o;save();}};
+/* 8. pocket deck colour fixed per episode */
+function pkColorIdx(k){const s=db.settings,m=s.pkColor&&typeof s.pkColor==='object'?s.pkColor:(s.pkColor={});if(m[k]==null){for(const key of myKeys())if(m[key]==null)m[key]=Object.keys(m).length%PK_COVERS.length;if(m[k]==null)m[k]=Object.keys(m).length%PK_COVERS.length;}return m[k]%PK_COVERS.length;}
+pkCover=function(k){const hex=PK_COVERS[pkColorIdx(k)],light=folderTextColor(hex)!=='#231815';return {hex,ink:light?'#D9BD84':'#4A2E27'};};
+function pkRecImg(k){return k&&k!=='MISC'?`<img class="pk-rec" src="records/${attr(k)}.webp" alt="" aria-hidden="true" onerror="this.remove()">`:'';}
 
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};
