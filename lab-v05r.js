@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.2.0 · Handbook'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.2.1 · Handbook'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -2166,7 +2166,7 @@ render=function(){render190();document.body.classList.toggle('not-home',view.pag
 {const hh=()=>{const t=document.querySelector('header.top');if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px');};hh();addEventListener('resize',hh);if(window.ResizeObserver){const t=document.querySelector('header.top');if(t)new ResizeObserver(hh).observe(t);}}
 setTimeout(()=>{try{if(!history.state||!history.state.p)history.replaceState({p:view.page,m:view.mode,e:view.ep||null,i:0},'');}catch(_){}},0);
 
-/* ---------- v2.2.0 · Handbook (CONTENTS) ---------- */
+/* ---------- v2.2.1 · Handbook (CONTENTS) ---------- */
 const TOC_TITLES={vocab:'VOCABULARY',guide:'WRITING GUIDE',writing:'PRACTICE',journal:'WRITING JOURNAL'};
 let tocFilter={};
 function tocKeys(mode){const s0=db.settings['sort_'+mode],f0=view.filterEpisode;let k=[];try{db.settings['sort_'+mode]='recent';view.filterEpisode='';k=packList(mode);}finally{db.settings['sort_'+mode]=s0;view.filterEpisode=f0;}
@@ -2352,8 +2352,8 @@ settings=function(){const raw=settings194(),doc=new DOMParser().parseFromString(
  const pc=matchMedia('(min-width:900px)').matches;if(pc&&!setSec194)setSec194=1;
  const ix=(d,side)=>`<button class="st-ix${d[0]===7?' red':''}${side&&d[0]===setSec194?' on':''}" data-setsec="${d[0]}"><span class="n">${d[0]}</span><span class="t">${d[1]}</span>${side?'':`<span class="d">${esc(status[d[0]]||'')}</span><span class="a" aria-hidden="true">›</span>`}</button>`;
  const hid=`<div hidden>${hidden}</div>`;
- if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v2.2.0 · Handbook</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
- if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v2.2.0 · Handbook</p>${hid}</section>`;
+ if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v2.2.1 · Handbook</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
+ if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v2.2.1 · Handbook</p>${hid}</section>`;
  const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2"><button class="st-back" data-setback="1">‹ Settings</button><h1 class="tc-h">${d[2]}</h1><div class="tc-sub">${d[0]} / 7</div><div class="rc-rule"></div>${body(setSec194)}${hid}</section>`;};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setsec],[data-setback]');if(!b)return;e.preventDefault();
  if(b.dataset.setback){if(history.state?.s==='set')history.back();else{setSec194=0;render();}return;}
@@ -2944,7 +2944,7 @@ document.addEventListener('click',e=>{const en=e.target.closest('[data-nt-id]');
  if(e.shiftKey&&ntLastSel&&ntLastSel!==id){const all=[...document.querySelectorAll('[data-nt-id]')].map(x=>x.dataset.ntId),a=all.indexOf(ntLastSel),b=all.indexOf(id);if(a>=0&&b>=0){e.stopImmediatePropagation();const on=!ntSelSet.has(id);const [lo,hi]=a<b?[a,b]:[b,a];all.slice(lo,hi+1).forEach(x=>on?ntSelSet.add(x):ntSelSet.delete(x));ntLastSel=id;render();return;}}
  ntLastSel=id;},true);
 
-/* ---------- v2.2.0 · Handbook: quick review, review shelf, today's mix, deep review, home indicator ---------- */
+/* ---------- v2.2.1 · Handbook: quick review, review shelf, today's mix, deep review, home indicator ---------- */
 const QR_GAPS=[3,7],QR_MIX={vocab:10,writing:3};
 function qrDb(){db.quickReview??={};const q=db.quickReview;q.items??={};q.packDone??={};q.days??={};return q;}
 function qrAdd(d,n){const t=new Date(d+'T00:00:00');t.setDate(t.getDate()+n);return [t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-');}
@@ -3365,6 +3365,29 @@ const gvBody220=gvBody;
 gvBody=function(x){const h=gvBody220(x),ids=plain(x['핸드북']||'').split('|').map(s=>s.trim()).filter(Boolean);if(!ids.length||!hbDb())return h;
  return h+`<div class="hb-rels"><span>Handbook</span>${ids.map(r=>{const y=hbFind(r);return y?`<button type="button" class="hb-rel" data-hbgo="${attr(y.id)}">${esc(hbBase(y.id))} · ${esc(y['문법명']||'')} →</button>`:'';}).join('')}</div>`;};
 try{const i=SGDD.home.findIndex(x=>x!=='-'&&/guide/i.test(x[0]));SGDD.home.splice(i>=0?i+1:SGDD.home.length,0,['Grammar Handbook',()=>hbGo('toc'),()=>view.page==='handbook']);}catch(_){}
+
+/* v2.2.1 · Handbook contents + table split */
+const gvTable220=gvTable;
+gvTable=function(lines){const segs=[];let cur=[];lines.forEach((l,i)=>{const c=gvCells(l);if(i>0&&gvIsSep(c)&&cur.length>1){const head=cur.pop();if(cur.length)segs.push(cur);cur=[head,l];}else cur.push(l);});if(cur.length)segs.push(cur);
+ if(segs.length<2)return gvTable220(lines);const out=segs.map(s=>gvTable220(s));return out.every(Boolean)?out.join(''):null;};
+let hbFilter='all';
+window.SGUI_EXCLUDE+=',.hbc *';
+hbToc=function(){const H=hbDb(),R=hbRead(),f=hbFilter;
+ const band=`${hbSwitch('hb')}<div class="tc-band" style="--tile:url(${BAND_IMG.guide})"><div class="tc-label"><h1 class="tc-h">GRAMMAR HANDBOOK</h1><div class="tc-sub">CONTENTS</div></div></div>`;
+ const foot=`<div class="tc-rule b"></div><div class="tc-foot"><button class="tc-link" onclick="$('filepick').click()">+ Import MD</button>${H?`<span class="hb-ver">v${esc(H.version||'')}</span>`:''}<input id="filepick" type="file" accept=".md,.markdown" multiple class="hidden" onchange="loadFile(event)"></div>`;
+ if(!H)return `<section class="toc2 hb-toc" data-bk="guide">${band}<div class="tc-rule"></div><p class="tc-empty">아직 Handbook 원고가 없어. 아래 Import MD나 Settings에서 가져와 줘.</p>${foot}</section>`;
+ const groups=[];for(const x of H.items){const part=x['파트']||'';let g=groups[groups.length-1];if(!g||g.part!==part){g={part,name:'',rows:[]};groups.push(g);}if(x['파트명']&&!g.name)g.name=x['파트명'];
+  const base=hbBase(x.id);let r=g.rows.find(r=>r.base===base);if(!r){r={base,x,pages:[]};g.rows.push(r);}r.pages.push(x);}
+ const last=db.settings.hbLast||'',st=r=>{const d=r.pages.filter(p=>R[p.id]).length;return d>=r.pages.length?'done':d?'doing':'todo';};
+ const pass=r=>f==='all'||(f==='done'?st(r)==='done':st(r)!=='done');
+ const chip=(v,l)=>`<button class="tc-chip${f===v?' on':''}" data-hbf="${v}" aria-pressed="${f===v}">${l}</button>`;
+ const body=groups.map(g=>{const rows=g.rows.filter(pass);if(!rows.length)return '';const app=g.part==='부록';const [en,ko]=String(g.name||'').split(/\s*·\s*/);
+  return `${app?'<div class="hbc-rule2"></div>':''}<div class="hbc-grp${app?' hbc-app':''}"><div class="hbc-part"><span class="no">${app?'A':esc(g.part)}</span><span class="k">${app?'APPENDIX':'PART '+esc(g.part)}</span><span class="t">${esc(en||'')}${ko?`<small>${esc(ko)}</small>`:''}</span></div>${rows.map(r=>{const done=st(r)==='done',num=/^H\d+$/.test(r.base)?r.base.slice(1):r.base;
+   return `<button type="button" class="hbc-ch${r.base===last?' cur':''}" data-hbgo="${attr(r.pages[0].id)}" aria-label="${attr(num+' '+(r.x['문법명']||''))}${done?' · 읽음':''}"><span class="hbc-ck" aria-hidden="true">${done?'✓':''}</span><span class="hbc-n">${esc(num)}</span><span class="hbc-t"><b>${esc(r.x['문법명']||r.base)}</b>${r.x['영문 문법명']?`<em>${esc(r.x['영문 문법명'])}</em>`:''}</span><span class="hbc-lv">${esc(r.x['수준']||'')}</span></button>${r.pages.length>1?r.pages.map((p,i)=>`<button type="button" class="hbc-sub" data-hbgo="${attr(p.id)}"><span class="hbc-ck" aria-hidden="true">${R[p.id]?'✓':''}</span><span class="hbc-n">${esc(String(num).replace(/^0/,''))}.${i+1}</span><span class="hbc-t">${esc(p['쪽 제목']||p['문법명']||p.id)}</span><span></span></button>`).join(''):''}`;}).join('')}</div>`;}).join('');
+ return `<section class="toc2 hb-toc" data-bk="guide">${band}<div class="tc-chips">${chip('all','All')}${chip('doing','In progress')}${chip('done','Done')}</div><div class="hbc">${body||`<p class="tc-empty">${f==='done'?'아직 다 읽은 챕터가 없어.':'모두 읽었어!'}</p>`}</div>${foot}</section>`;};
+const hbGo220=hbGo;
+hbGo=function(id){if(id&&id!=='toc'){db.settings.hbLast=hbBase(id);save();}hbGo220(id);};
+document.addEventListener('click',e=>{const c=e.target.closest('[data-hbf]');if(!c)return;e.preventDefault();hbFilter=c.dataset.hbf;render();});
 
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};
