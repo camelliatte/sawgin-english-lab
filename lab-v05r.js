@@ -111,7 +111,7 @@ function parseRichMD(raw,fallback){
  for(const x of items){if(['__proto__','constructor','prototype'].includes(x.localId))throw Error('허용되지 않는 문항 ID야.');if(ids.has(x.localId))throw Error('중복 문항 ID: '+x.localId);ids.add(x.localId);
   if(mode==='vocab'&&(!x['뜻']||!x['정답']))throw Error(x.localId+': 뜻과 정답이 필요해.');
   if(mode==='writing'&&!(x['지시']||x['한국어']))throw Error(x.localId+': 지시 또는 한국어가 필요해.');
-  if(mode==='guide'&&!x['설명'])throw Error(x.localId+': 설명이 필요해.');
+  if(mode==='guide'&&!x['설명']&&!x['개념'])throw Error(x.localId+': 설명 또는 개념이 필요해.');
   if(mode==='journal'&&!(x['질문']||x['지시']||x['한국어']))throw Error(x.localId+': 질문이 필요해.');
   if(mode==='writing'){x['문제 유형']??='translation';if(!['translation','blank','phrase','order','build','transform','free','choice'].includes(x['문제 유형']))throw Error('지원하지 않는 문제 유형: '+x['문제 유형']);if(x['문제 유형']!=='free'&&!(x['정답']||x['기준 영어']))throw Error(x.localId+': 정답 또는 기준 영어가 필요해.');}
  }
@@ -350,7 +350,7 @@ function parseEpisodeBundle(raw,filename='episode.md'){
 }
 function bundleCandidates(p){return Object.entries(db.packs[p.mode]).filter(([key,x])=>x.episode===p.ep)}
 function showBundlePreview(bundle){
- cloudModal(`<h2>에피소드 통합 가져오기</h2><p class="eyebrow">${esc(bundle.ep)} · ${esc(bundle.version)}${bundle.kind==='review'?' · DEEP REVIEW':''}</p><h3>${esc(bundle.title)}</h3><p class="sub">${bundle.parts.length}권으로 나눠 넣어. 포함되지 않은 책과 다른 에피소드는 바꾸지 않아.</p>${bundle.parts.map(p=>{
+ cloudModal(`<h2>에피소드 통합 가져오기</h2><p class="eyebrow">${esc(bundle.ep)} · ${esc(bundle.version)}${bundle.kind==='review'?' · DEEP REVIEW':''}</p><h3>${esc(bundle.title)}</h3>${gvWarnHTML(bundle)}<p class="sub">${bundle.parts.length}권으로 나눠 넣어. 포함되지 않은 책과 다른 에피소드는 바꾸지 않아.</p>${bundle.parts.map(p=>{
  const existing=bundleCandidates(p),exact=existing.filter(([k,x])=>x.sourceId===p.sourceId),defaultKey=exact.length===1?exact[0][0]:!exact.length&&existing.length===1?existing[0][0]:null;
  return `<div class="packcard"><b>${BOOKS[p.mode]} · ${p.items.length}개</b><p>${esc(p.title)}</p><label class="fieldlabel" for="bundle-choice-${p.mode}">등록 방식</label><select id="bundle-choice-${p.mode}"><option value="new" ${!defaultKey?'selected':''}>별도 팩으로 추가</option>${existing.map(([k,x])=>`<option value="update:${attr(k)}" ${k===defaultKey?'selected':''}>갱신: ${esc(x.title)} · ${count(p.mode,k)[0]}/${x.items.length}</option>`).join('')}<option value="skip">이 책은 건너뛰기</option></select></div>`
  }).join('')}<p class="sub">갱신은 같은 문항 ID의 기록과 이 책의 수동 위치를 유지해. 추가는 독립된 새 팩을 만들어. 선택한 영역은 모두 검증한 뒤 한 번에 저장해.</p><div class="actions"><button class="primary" data-action="bundle-apply">선택한 내용 등록</button><button class="secondary" data-action="bundle-cancel">취소</button></div>`);
@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.0.1 · Review'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.1.0 · Guide'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -2166,7 +2166,7 @@ render=function(){render190();document.body.classList.toggle('not-home',view.pag
 {const hh=()=>{const t=document.querySelector('header.top');if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px');};hh();addEventListener('resize',hh);if(window.ResizeObserver){const t=document.querySelector('header.top');if(t)new ResizeObserver(hh).observe(t);}}
 setTimeout(()=>{try{if(!history.state||!history.state.p)history.replaceState({p:view.page,m:view.mode,e:view.ep||null,i:0},'');}catch(_){}},0);
 
-/* ---------- v2.0.1 · Review (CONTENTS) ---------- */
+/* ---------- v2.1.0 · Guide (CONTENTS) ---------- */
 const TOC_TITLES={vocab:'VOCABULARY',guide:'WRITING GUIDE',writing:'PRACTICE',journal:'WRITING JOURNAL'};
 let tocFilter={};
 function tocKeys(mode){const s0=db.settings['sort_'+mode],f0=view.filterEpisode;let k=[];try{db.settings['sort_'+mode]='recent';view.filterEpisode='';k=packList(mode);}finally{db.settings['sort_'+mode]=s0;view.filterEpisode=f0;}
@@ -2352,8 +2352,8 @@ settings=function(){const raw=settings194(),doc=new DOMParser().parseFromString(
  const pc=matchMedia('(min-width:900px)').matches;if(pc&&!setSec194)setSec194=1;
  const ix=(d,side)=>`<button class="st-ix${d[0]===7?' red':''}${side&&d[0]===setSec194?' on':''}" data-setsec="${d[0]}"><span class="n">${d[0]}</span><span class="t">${d[1]}</span>${side?'':`<span class="d">${esc(status[d[0]]||'')}</span><span class="a" aria-hidden="true">›</span>`}</button>`;
  const hid=`<div hidden>${hidden}</div>`;
- if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v2.0.1 · Review</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
- if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v2.0.1 · Review</p>${hid}</section>`;
+ if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v2.1.0 · Guide</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
+ if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v2.1.0 · Guide</p>${hid}</section>`;
  const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2"><button class="st-back" data-setback="1">‹ Settings</button><h1 class="tc-h">${d[2]}</h1><div class="tc-sub">${d[0]} / 7</div><div class="rc-rule"></div>${body(setSec194)}${hid}</section>`;};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setsec],[data-setback]');if(!b)return;e.preventDefault();
  if(b.dataset.setback){if(history.state?.s==='set')history.back();else{setSec194=0;render();}return;}
@@ -2944,7 +2944,7 @@ document.addEventListener('click',e=>{const en=e.target.closest('[data-nt-id]');
  if(e.shiftKey&&ntLastSel&&ntLastSel!==id){const all=[...document.querySelectorAll('[data-nt-id]')].map(x=>x.dataset.ntId),a=all.indexOf(ntLastSel),b=all.indexOf(id);if(a>=0&&b>=0){e.stopImmediatePropagation();const on=!ntSelSet.has(id);const [lo,hi]=a<b?[a,b]:[b,a];all.slice(lo,hi+1).forEach(x=>on?ntSelSet.add(x):ntSelSet.delete(x));ntLastSel=id;render();return;}}
  ntLastSel=id;},true);
 
-/* ---------- v2.0.1 · Review: quick review, review shelf, today's mix, deep review, home indicator ---------- */
+/* ---------- v2.1.0 · Guide: quick review, review shelf, today's mix, deep review, home indicator ---------- */
 const QR_GAPS=[3,7],QR_MIX={vocab:10,writing:3};
 function qrDb(){db.quickReview??={};const q=db.quickReview;q.items??={};q.packDone??={};q.days??={};return q;}
 function qrAdd(d,n){const t=new Date(d+'T00:00:00');t.setDate(t.getDate()+n);return [t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-');}
@@ -3114,6 +3114,68 @@ qrRecord=function(ok){const {it,e}=qrCur();const fresh=it&&it.checked===null;qrR
 function pkColorIdx(k){const s=db.settings,m=s.pkColor&&typeof s.pkColor==='object'?s.pkColor:(s.pkColor={});if(m[k]==null){for(const key of myKeys())if(m[key]==null)m[key]=Object.keys(m).length%PK_COVERS.length;if(m[k]==null)m[k]=Object.keys(m).length%PK_COVERS.length;}return m[k]%PK_COVERS.length;}
 pkCover=function(k){const hex=PK_COVERS[pkColorIdx(k)],light=folderTextColor(hex)!=='#231815';return {hex,ink:light?'#D9BD84':'#4A2E27'};};
 function pkRecImg(k){return k&&k!=='MISC'?`<img class="pk-rec" src="records/${attr(k)}.webp" alt="" aria-hidden="true" onerror="this.remove()">`:'';}
+
+/* v2.1.0 · Writing Guide v2 */
+const GV_NEW=['영문 문법명','개념','공식','비교','원문 분석','주의','요약'];
+const GV_TABLE_OK=new Set(['비교','요약','개념','주의']);
+function gvIsSep(c){return c.length&&c.every(x=>/^:?-{2,}:?$/.test(x.trim()));}
+function gvCells(l){return l.trim().slice(1,-1).split('|').map(c=>c.trim());}
+function gvIsRow(l){const t=l.trim();return t.length>1&&t.startsWith('|')&&t.endsWith('|');}
+function gvTable(lines){const rows=lines.map(gvCells).filter(c=>!gvIsSep(c));if(rows.length<2||rows.some(r=>r.length!==rows[0].length))return null;
+ return `<div class="gv-tw"><table class="gv-t"><thead><tr>${rows[0].map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;}
+function gvTableBad(text){const L=plain(text).split('\n');let i=0,bad=0;while(i<L.length){if(gvIsRow(L[i])){const g=[];while(i<L.length&&gvIsRow(L[i]))g.push(L[i++]);if(!gvTable(g))bad++;}else i++;}return bad;}
+function gvLine(l){const ind=(l.match(/^ */)[0].length),t=l.trim(),pad=ind?` style="margin-left:${Math.min(ind,8)*.5}em"`:'';
+ if(!t)return '<div class="gv-gap"></div>';
+ let m;
+ if(m=t.match(/^-\s+(.*)$/))return `<div class="gv-li"${pad}>${esc(m[1])}</div>`;
+ if(m=t.match(/^>\s*(.*)$/)){const s=m[1],k=s.split(/\s+[—–]\s+/);const en=k[0],ko=k.slice(1).join(' — ');
+  return `<div class="gv-ex"${pad}><div class="gv-ex-en"><span>${esc(en)}</span>${/[A-Za-z]/.test(en)?`<button class="say-btn" data-say="${attr(en)}" aria-label="듣기: ${attr(en)}">🔊</button>`:''}</div>${ko?`<div class="gv-ex-ko">${esc(ko)}</div>`:''}</div>`;}
+ if(/^→/.test(t))return `<div class="gv-why"${pad}>${esc(t)}</div>`;
+ if(/^[①-⑨]/.test(t))return `<div class="gv-step"${pad}>${esc(t)}</div>`;
+ if(/^×/.test(t))return `<div class="gv-x"${pad}>${esc(t)}</div>`;
+ if(/^○/.test(t))return `<div class="gv-o"${pad}>${esc(t)}</div>`;
+ return `<p class="gv-p"${pad}>${esc(t)}</p>`;}
+function gvText(text,field){const L=plain(text).replace(/\s+$/,'').split('\n');let out='',i=0;
+ while(i<L.length){if(GV_TABLE_OK.has(field)&&gvIsRow(L[i])){const g=[];while(i<L.length&&gvIsRow(L[i]))g.push(L[i++]);out+=gvTable(g)||`<pre class="gv-raw">${esc(g.join('\n'))}</pre>`;continue;}out+=gvLine(L[i++]);}
+ return `<div class="gv-body">${out}</div>`;}
+function gvFormula(text){const L=plain(text).replace(/\s+$/,'').split('\n');let k=0;while(k<L.length&&!/^\s*-\s/.test(L[k]))k++;
+ const f=L.slice(0,k).map(s=>s.trim()).filter(Boolean),rest=L.slice(k).join('\n');
+ return `${f.length?`<div class="gv-f">${f.map(s=>`<div>${esc(s)}</div>`).join('')}</div>`:''}${rest.trim()?gvText(rest,'공식'):''}`;}
+function gvSkel(sk){if(sk&&!/\n/.test(plain(sk).trim())&&/ \/ /.test(sk))return plain(sk).replace(/^\s*문장 뼈대\s*[:：]\s*/,'').split(/\s+\/\s+/).join('\n');return sk;}
+function gvSec(letter,label,body){return body?`<section class="gv-sec"><h3 class="gv-h"><span>${letter}.</span> ${label}</h3>${body}</section>`:'';}
+function gvBody(x){
+ const A=(x['개념']?gvText(x['개념'],'개념'):'')+(x['설명']?gvText(x['설명'],'설명'):'');
+ const B=x['공식']?gvFormula(x['공식']):'';
+ const C=x['비교']?gvText(x['비교'],'비교'):'';
+ const D=x['뼈대 확장']?gvText(gvSkel(x['뼈대 확장']),'뼈대 확장'):'';
+ const E=(x['원문 영어']?examples({'원문 영어':x['원문 영어'],'원문 번역':x['원문 번역'],'출처':x['출처']}):'')+(x['원문 분석']?gvText(x['원문 분석'],'원문 분석'):'');
+ const F=x['예시 영어']?`<div class="example">${pairedLines(x['예시 영어'],x['예시 번역'])}</div>`:'';
+ const G=x['주의']?gvText(x['주의'],'주의'):'';
+ const wide=matchMedia('(min-width:700px)').matches;
+ const S=x['요약']?`<details class="gv-sum"${wide?' open':''}><summary><b>Grammar Summary</b><span>필기용 핵심 정리</span></summary><div class="gv-sum-in">${gvText(x['요약'],'요약')}</div></details>`:'';
+ const M=x['문법 메모']?`<details class="hintbox"><summary>문법 메모 · 궁금하면 펼쳐 봐</summary>${rich(x['문법 메모'])}</details>`:'';
+ return gvSec('A','개념 및 용법',A)+gvSec('B','문장 구조 및 공식',B)+gvSec('C','문법 비교 및 선택 기준',C)+gvSec('D','문장 구성',D)+gvSec('E','핵심 원문 및 분석',E)+gvSec('F','응용 예문',F)+gvSec('G','주의 사항',G)+S+M;}
+const guidePack201=guidePack;
+guidePack=function(p){const x=p.items[lessonIdx]||p.items[0];if(!x||!plain(x['문법명']).trim())return guidePack201(p);
+ const x2={...x,'원문 영어':'','예시 영어':'','설명':'','뼈대 확장':'','문법 메모':''};
+ let h=guidePack201({...p,items:p.items.map(i=>i===x?x2:i)});
+ h=h.replace('<div class="rich"></div>','');
+ const t=`<div class="gv-title"><h2>${esc(x['문법명'])}</h2>${x['영문 문법명']?`<div class="gv-en">${esc(x['영문 문법명'])}</div>`:''}${x['제목']?`<p class="gv-sub">${esc(x['제목'])}</p>`:''}</div>`;
+ h=h.replace(`<h2>${esc(x['제목']||x.localId)}</h2>`,t);
+ const marks=['<div class="note g-mm">','<div class="g-ad">','<div class="actions"><button class="primary" data-action="read-guide"'];
+ let at=-1;for(const m of marks){const i=h.indexOf(m,h.indexOf('<article class="sheet">'));if(i>=0&&(at<0||i<at))at=i;}
+ const body=`<div class="gv">${gvBody(x)}</div>`;
+ h=at>=0?h.slice(0,at)+body+h.slice(at):h.replace(/<\/article>(?![\s\S]*<\/article>)/,body+'</article>');
+ return h.replace('<article class="sheet">','<article class="sheet gv-sheet">');};
+/* import preview warnings */
+function gvWarnList(bundle){const w=[];for(const p of bundle.parts||[]){if(p.mode!=='guide')continue;const rv=(bundle.kind||p.kind)==='review';
+ for(const x of p.items||[]){const id=x.localId||'?',has=k=>!!plain(x[k]).trim();
+  if(!has('문법명')){if(GV_NEW.some(has))w.push(`${id}: 신규 Guide 필드가 있지만 문법명이 없어 기존 화면으로 표시돼.`);continue;}
+  const need=rv?['제목','개념','공식','예시 영어','요약']:['제목','개념','원문 영어'];
+  const miss=need.filter(k=>!has(k));if(miss.length)w.push(`${id}: 필수 필드 누락 · ${miss.join(', ')}`);
+  for(const k of GV_TABLE_OK)if(has(k)&&gvTableBad(x[k]))w.push(`${id} ${k}: 표 형식 확인 필요 (열 수 불일치 또는 내용 행 없음)`);}}
+ return w;}
+function gvWarnHTML(bundle){const w=gvWarnList(bundle);return w.length?`<div class="gv-warn"><b>Guide 형식 확인 ${w.length}건</b><span>불러오기는 가능해. 제작 확인용이야.</span><ul>${w.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:'';}
 
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};
