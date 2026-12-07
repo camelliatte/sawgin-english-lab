@@ -1799,7 +1799,7 @@ button.nt-fab,#ntFab.nt-fab{position:fixed!important;z-index:8700!important;back
 .rv-g.got{border-color:#5d7a4e;color:#3f5a32}.rv-g.close{border-color:#a98a45;color:#7a5f22}.rv-g.no{border-color:#9b4a3c;color:#7d2f24}
 .rv-g:hover,.rv-g:focus-visible{background:#f1e9d8}
 .pk-rec{position:absolute;right:12px;top:12px;width:64px;height:64px;border-radius:50%;object-fit:cover;box-shadow:0 2px 4px #0006,0 0 0 2px #00000022;z-index:1}
-/* v2.1.3 · Guide v2 */
+/* v2.2.0 · Handbook v2 */
 .gv-title{margin:2px 0 18px}
 .gv-title h2{margin:0}
 .gv-en{font:600 12px/1.4 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#7d6a5c;margin-top:6px}
@@ -1907,7 +1907,51 @@ body.gr-open .gr-edge{right:0}
 .gs-mark th{font-family:system-ui,sans-serif;min-width:2.2em}
 .gs-sheet{left:0;right:0;top:auto;bottom:0;width:auto;max-height:62vh;border-radius:14px 14px 0 0;border-bottom:0;box-shadow:0 -6px 20px #0003}
 .gs-scrim{background:#0003}
-</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v2.1.3 · Guide</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
+/* v2.2.0 · Grammar Handbook */
+.hb-switch{display:flex;justify-content:center;gap:0;margin:6px auto 4px;border:1px solid #cdbd9f;border-radius:999px;width:max-content;overflow:hidden}
+.hb-switch button{all:unset;cursor:pointer;font:14px Georgia,serif;color:#7d6a5c;padding:6px 18px}
+.hb-switch button.on{background:#4a1418;color:#f3e6c8}
+.hb-switch button:focus-visible{outline:2px solid #c9a35c;outline-offset:-2px}
+.hb-part{margin:6px 0 14px}
+.hb-row{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:44px 1fr auto 22px;gap:10px;align-items:center;width:100%;padding:10px 4px;border-bottom:1px dotted #d6c8b0}
+.hb-row:hover{background:#f6efe2}
+.hb-no{font:13px Georgia,serif;color:#8a7766}
+.hb-t b{display:block;font:500 16px/1.35 Georgia,serif;color:#2b2017}.hb-t small{font:12px system-ui,sans-serif;color:#8a7766}
+.hb-lv{font:11px system-ui,sans-serif;letter-spacing:.06em;color:#8a7766}
+.hb-ck{width:18px;height:18px;border:1px solid #cdbd9f;border-radius:50%;font:12px/18px system-ui;text-align:center;color:#fff}
+.hb-ck.on{background:#4a1418;border-color:#4a1418}
+.hb-ver{font:11px system-ui,sans-serif;color:#a89886;letter-spacing:.1em}
+.hb-top{display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px}
+.hb-pg{margin:8px 0 0;display:inline-block;font:600 12px system-ui,sans-serif;letter-spacing:.06em;color:#4a1418;border:1px solid #d8c3b0;border-radius:999px;padding:3px 10px}
+.hb-src{display:inline-block;margin-top:4px;font:11px/1.4 system-ui,sans-serif;color:#7d6a5c;border:1px solid #d6c8b0;border-radius:4px;padding:1px 6px;background:#fffdf8}
+.hb-src b{font-weight:700;color:#4a1418;margin-right:2px}
+.hb-src.k-narr b{color:#548A89}.hb-src.k-var b{color:#AC7160}.hb-src.k-sit{color:#548A89;border-style:dashed}
+.hb-ext{position:relative;border-left:3px solid #548A89;padding-left:10px;margin:6px 0}
+.hb-tag{display:inline-block;font:700 9px system-ui,sans-serif;letter-spacing:.14em;color:#548A89;margin-bottom:2px}
+.hb-ref{margin:24px 0 0;padding:12px 14px;background:#f3efe6;border:1px solid #e0d6c4;border-radius:6px;color:#4d3f36}
+.hb-ref .gv-h{border-bottom-color:#d8ccb8;color:#6b5a4e;font-size:13px}
+.hb-ref .gv-t{background:#fbf8f1}
+.hb-fig{margin:10px 0 14px;text-align:center}
+.hb-fig img{max-width:100%;height:auto;display:block;margin:0 auto}
+.hb-fig figcaption{font:12px system-ui,sans-serif;color:#8a7766;margin-top:4px}
+.hb-fig:not(:has(img)) figcaption::after{content:' · 도식 준비 중';color:#b5a594}
+.hb-rels{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 4px;font:12px system-ui,sans-serif;color:#8a7766}
+.hb-rels>span{letter-spacing:.1em;text-transform:uppercase;margin-right:2px}
+.hb-rel{all:unset;cursor:pointer;font:13px Georgia,serif;color:#4a1418;border:1px solid #d8c3b0;border-radius:999px;padding:4px 12px;background:#fffdf8}
+.hb-rel:disabled{opacity:.5;cursor:default}
+.hb-nav{display:flex;justify-content:space-between;gap:10px;margin:16px 0 30px}
+.hb-nav button{max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gs-foot{border-top:1px solid #e2d6c0;padding:10px 16px;text-align:right;flex:none}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff!important}
+ .top,nav,.nav,.hb-top,.hb-nav,.hb-actions,.hb-rels,.gr-edge,.gs-card,.gr-scrim,#toast,.cloud-bar,.sg-dd,footer{display:none!important}
+ .shell{max-width:none!important;padding:0!important;margin:0!important;background:#fff!important}
+ .hb-sheet{box-shadow:none!important;border:0!important;padding:0!important;margin:0!important;background:#fff!important}
+ .gv-sum{break-inside:avoid}.gv-sec,.gv-t,.gv-ex{break-inside:avoid}
+ .say-btn{display:none!important}
+}
+</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v2.2.0 · Handbook</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
 const SUPABASE_URL='https://qyrrtzilvdedzttvpn hg.supabase.co'.replace(' ','');
 const SUPABASE_PUBLIC_KEY='sb_publishable_qMf8WTxhz8JdbwiMcsGtSQ_yJY1vw4C';
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudTimer=null,cloudBusy=false,cloudDirty=false,cloudUpdatedAt=null;
