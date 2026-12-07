@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.1.2 · Guide'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.1.3 · Guide'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -2166,7 +2166,7 @@ render=function(){render190();document.body.classList.toggle('not-home',view.pag
 {const hh=()=>{const t=document.querySelector('header.top');if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px');};hh();addEventListener('resize',hh);if(window.ResizeObserver){const t=document.querySelector('header.top');if(t)new ResizeObserver(hh).observe(t);}}
 setTimeout(()=>{try{if(!history.state||!history.state.p)history.replaceState({p:view.page,m:view.mode,e:view.ep||null,i:0},'');}catch(_){}},0);
 
-/* ---------- v2.1.2 · Guide (CONTENTS) ---------- */
+/* ---------- v2.1.3 · Guide (CONTENTS) ---------- */
 const TOC_TITLES={vocab:'VOCABULARY',guide:'WRITING GUIDE',writing:'PRACTICE',journal:'WRITING JOURNAL'};
 let tocFilter={};
 function tocKeys(mode){const s0=db.settings['sort_'+mode],f0=view.filterEpisode;let k=[];try{db.settings['sort_'+mode]='recent';view.filterEpisode='';k=packList(mode);}finally{db.settings['sort_'+mode]=s0;view.filterEpisode=f0;}
@@ -2352,8 +2352,8 @@ settings=function(){const raw=settings194(),doc=new DOMParser().parseFromString(
  const pc=matchMedia('(min-width:900px)').matches;if(pc&&!setSec194)setSec194=1;
  const ix=(d,side)=>`<button class="st-ix${d[0]===7?' red':''}${side&&d[0]===setSec194?' on':''}" data-setsec="${d[0]}"><span class="n">${d[0]}</span><span class="t">${d[1]}</span>${side?'':`<span class="d">${esc(status[d[0]]||'')}</span><span class="a" aria-hidden="true">›</span>`}</button>`;
  const hid=`<div hidden>${hidden}</div>`;
- if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v2.1.2 · Guide</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
- if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v2.1.2 · Guide</p>${hid}</section>`;
+ if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v2.1.3 · Guide</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
+ if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v2.1.3 · Guide</p>${hid}</section>`;
  const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2"><button class="st-back" data-setback="1">‹ Settings</button><h1 class="tc-h">${d[2]}</h1><div class="tc-sub">${d[0]} / 7</div><div class="rc-rule"></div>${body(setSec194)}${hid}</section>`;};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setsec],[data-setback]');if(!b)return;e.preventDefault();
  if(b.dataset.setback){if(history.state?.s==='set')history.back();else{setSec194=0;render();}return;}
@@ -2771,7 +2771,7 @@ window.SGUI_RX=[
 [/^복습할 단어만 \((\d+)\)$/,m=>[0,`Review only (${m[1]})`]],[/^다시 볼 것만 \((\d+)\)$/,m=>[0,`Review only (${m[1]})`]],[/^틀린 것만 다시 \((\d+)\)$/,m=>[0,`Retry missed (${m[1]})`]],
 [/^이어서 (\d+)번부터$/,m=>[0,`Resume from ${m[1]}`]],[/^선택 삭제 \((\d+)\)$/,m=>['trash',`Delete (${m[1]})`]],[/^선택한 대사팩 삭제 \((\d+)\)$/,m=>['trash',`Delete (${m[1]})`]],[/^선택한 EP 학습팩 삭제 \((\d+)\)$/,m=>['trash',`Delete (${m[1]})`]],
 [/^보이는 (\d+)개 선택$/,m=>[0,`Select ${m[1]}`]],[/^＋ Pocket에 넣기 \((\d+)\)$/,m=>['plus',`Add to Pocket (${m[1]})`]],[/^제출본·첨삭 기록 \((\d+)\)$/,m=>[0,`History (${m[1]})`]],[/^이 EP 학습팩 삭제 \((\d+)\)$/,m=>['trash',`Delete EP packs (${m[1]})`]],[/^옛 업데이트 원본 · (.+)$/,m=>[0,`Old copy · ${m[1]}`]],[/^(\d+)개 저장$/,m=>[0,`Save ${m[1]}`]]];
-window.SGUI_EXCLUDE='.gr-panel *,.gr-edge,nav.nav button,.sg-dd *,.kc-drw,.bp-main,.vc-word,[data-ntb=find],[data-vcopy]';
+window.SGUI_EXCLUDE='.gr-panel *,.gs-card *,.gr-edge,nav.nav button,.sg-dd *,.kc-drw,.bp-main,.vc-word,[data-ntb=find],[data-vcopy]';
 /* ---------- v1.9.9d · SG UI: mono icons + English labels (DOM layer) ---------- */
 (function(){
 const P={
@@ -2944,7 +2944,7 @@ document.addEventListener('click',e=>{const en=e.target.closest('[data-nt-id]');
  if(e.shiftKey&&ntLastSel&&ntLastSel!==id){const all=[...document.querySelectorAll('[data-nt-id]')].map(x=>x.dataset.ntId),a=all.indexOf(ntLastSel),b=all.indexOf(id);if(a>=0&&b>=0){e.stopImmediatePropagation();const on=!ntSelSet.has(id);const [lo,hi]=a<b?[a,b]:[b,a];all.slice(lo,hi+1).forEach(x=>on?ntSelSet.add(x):ntSelSet.delete(x));ntLastSel=id;render();return;}}
  ntLastSel=id;},true);
 
-/* ---------- v2.1.2 · Guide: quick review, review shelf, today's mix, deep review, home indicator ---------- */
+/* ---------- v2.1.3 · Guide: quick review, review shelf, today's mix, deep review, home indicator ---------- */
 const QR_GAPS=[3,7],QR_MIX={vocab:10,writing:3};
 function qrDb(){db.quickReview??={};const q=db.quickReview;q.items??={};q.packDone??={};q.days??={};return q;}
 function qrAdd(d,n){const t=new Date(d+'T00:00:00');t.setDate(t.getDate()+n);return [t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-');}
@@ -3254,6 +3254,28 @@ document.addEventListener('pointerdown',e=>{const h=e.target.closest('.gr-rs');i
  const up=()=>{document.body.classList.remove('gr-resizing');removeEventListener('pointermove',mv);removeEventListener('pointerup',up);};
  addEventListener('pointermove',mv);addEventListener('pointerup',up);});
 document.addEventListener('dblclick',e=>{if(!e.target.closest('.gr-rs'))return;try{localStorage.removeItem('sg-gr-w')}catch(_){}grLayout();});
+
+/* v2.1.3 · Grammar symbols card (overlay) */
+function grCardHTML(){const S=GR_DATA.symbols.blocks,sym=S[0][1].slice(1),mark=S[1][1].slice(1),notes=S[2][1];
+ return `<div class="gs-hd"><div><div class="ey">GRAMMAR SYMBOLS</div><h3>문법 기호</h3></div><button type="button" data-grclose aria-label="문법 기호 닫기">✕</button></div>
+ <div class="gs-body"><table class="gs-t"><tbody>${sym.map(([s,e,k])=>`<tr><th>${esc(s)}</th><td>${esc(k)}${e?`<small>${esc(e)}</small>`:''}</td></tr>`).join('')}</tbody></table>
+ <div class="gs-sub">표기 기호</div><table class="gs-t gs-mark"><tbody>${mark.map(([s,k])=>`<tr><th>${esc(s)}</th><td>${esc(k)}</td></tr>`).join('')}</tbody></table>
+ <ul class="gr-notes">${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></div>`;}
+grSync=function(){const wide=grWide();let p=document.getElementById('grPanel'),s=document.getElementById('grScrim');
+ document.body.classList.remove('gr-open');const sh=document.querySelector('.shell');if(sh)sh.style.marginLeft=sh.style.marginRight=sh.style.maxWidth=sh.style.boxSizing='';
+ if(!grState.open){p?.remove();s?.remove();grEdge();return;}
+ if(!p){p=document.createElement('aside');p.id='grPanel';p.setAttribute('role','dialog');p.setAttribute('aria-label','문법 기호');document.body.appendChild(p);p.innerHTML=grCardHTML();}
+ p.className='gs-card'+(wide?'':' gs-sheet');
+ if(!wide&&!s){s=document.createElement('div');s.id='grScrim';s.className='gr-scrim gs-scrim';s.addEventListener('click',()=>grClose());document.body.appendChild(s);}else if(wide)s?.remove();
+ if(!wide&&!p.querySelector('.gr-grab'))p.insertAdjacentHTML('afterbegin','<div class="gr-grab"></div>');if(wide)p.querySelector('.gr-grab')?.remove();
+ grEdge();};
+grEdge=function(){let e=document.getElementById('grEdge');const show=grBookPage()||(grState.open&&grWide());
+ if(!show){e?.remove();return;}
+ if(!e){e=document.createElement('button');e.id='grEdge';e.type='button';e.className='gr-edge';e.textContent='GRAMMAR';e.setAttribute('aria-label','문법 기호');e.addEventListener('click',ev=>{ev.stopPropagation();grState.open?grClose():grOpen();});document.body.appendChild(e);}
+ e.classList.toggle('on',grState.open);e.setAttribute('aria-expanded',String(grState.open));};
+grOpen=function(){grState.open=true;grSync();};
+document.addEventListener('click',e=>{if(!grState.open||!grWide())return;if(e.target.closest('#grPanel,#grEdge,.sg-dd'))return;grClose();});
+try{const i=SGDD.review.findIndex(x=>x!=='-'&&x[0]==='Grammar Reference');if(i>=0)SGDD.review[i]=['Grammar Symbols',()=>{setTimeout(()=>grOpen(),0)},()=>grState.open];}catch(_){}
 
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};
