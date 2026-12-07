@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.1.1 · Guide'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.1.2 · Guide'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -2166,7 +2166,7 @@ render=function(){render190();document.body.classList.toggle('not-home',view.pag
 {const hh=()=>{const t=document.querySelector('header.top');if(t)document.documentElement.style.setProperty('--hh',t.offsetHeight+'px');};hh();addEventListener('resize',hh);if(window.ResizeObserver){const t=document.querySelector('header.top');if(t)new ResizeObserver(hh).observe(t);}}
 setTimeout(()=>{try{if(!history.state||!history.state.p)history.replaceState({p:view.page,m:view.mode,e:view.ep||null,i:0},'');}catch(_){}},0);
 
-/* ---------- v2.1.1 · Guide (CONTENTS) ---------- */
+/* ---------- v2.1.2 · Guide (CONTENTS) ---------- */
 const TOC_TITLES={vocab:'VOCABULARY',guide:'WRITING GUIDE',writing:'PRACTICE',journal:'WRITING JOURNAL'};
 let tocFilter={};
 function tocKeys(mode){const s0=db.settings['sort_'+mode],f0=view.filterEpisode;let k=[];try{db.settings['sort_'+mode]='recent';view.filterEpisode='';k=packList(mode);}finally{db.settings['sort_'+mode]=s0;view.filterEpisode=f0;}
@@ -2352,8 +2352,8 @@ settings=function(){const raw=settings194(),doc=new DOMParser().parseFromString(
  const pc=matchMedia('(min-width:900px)').matches;if(pc&&!setSec194)setSec194=1;
  const ix=(d,side)=>`<button class="st-ix${d[0]===7?' red':''}${side&&d[0]===setSec194?' on':''}" data-setsec="${d[0]}"><span class="n">${d[0]}</span><span class="t">${d[1]}</span>${side?'':`<span class="d">${esc(status[d[0]]||'')}</span><span class="a" aria-hidden="true">›</span>`}</button>`;
  const hid=`<div hidden>${hidden}</div>`;
- if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v2.1.1 · Guide</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
- if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v2.1.1 · Guide</p>${hid}</section>`;
+ if(pc){const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2 st2-pc"><aside class="st-side"><h1 class="tc-h">SETTINGS</h1>${SET194.map(x=>ix(x,true)).join('')}<p class="st-ver">v2.1.2 · Guide</p></aside><div class="st-main"><div class="st-sh">${d[2]}</div><div class="rc-rule"></div>${body(setSec194)}</div>${hid}</section>`;}
+ if(!setSec194)return `<section class="st2"><h1 class="tc-h">SETTINGS</h1><div class="tc-sub">FILES · SYNC · VOICES</div><div class="rc-rule"></div>${SET194.map(x=>ix(x,false)).join('')}<p class="st-ver">v2.1.2 · Guide</p>${hid}</section>`;
  const d=SET194.find(x=>x[0]===setSec194);return `<section class="st2"><button class="st-back" data-setback="1">‹ Settings</button><h1 class="tc-h">${d[2]}</h1><div class="tc-sub">${d[0]} / 7</div><div class="rc-rule"></div>${body(setSec194)}${hid}</section>`;};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-setsec],[data-setback]');if(!b)return;e.preventDefault();
  if(b.dataset.setback){if(history.state?.s==='set')history.back();else{setSec194=0;render();}return;}
@@ -2944,7 +2944,7 @@ document.addEventListener('click',e=>{const en=e.target.closest('[data-nt-id]');
  if(e.shiftKey&&ntLastSel&&ntLastSel!==id){const all=[...document.querySelectorAll('[data-nt-id]')].map(x=>x.dataset.ntId),a=all.indexOf(ntLastSel),b=all.indexOf(id);if(a>=0&&b>=0){e.stopImmediatePropagation();const on=!ntSelSet.has(id);const [lo,hi]=a<b?[a,b]:[b,a];all.slice(lo,hi+1).forEach(x=>on?ntSelSet.add(x):ntSelSet.delete(x));ntLastSel=id;render();return;}}
  ntLastSel=id;},true);
 
-/* ---------- v2.1.1 · Guide: quick review, review shelf, today's mix, deep review, home indicator ---------- */
+/* ---------- v2.1.2 · Guide: quick review, review shelf, today's mix, deep review, home indicator ---------- */
 const QR_GAPS=[3,7],QR_MIX={vocab:10,writing:3};
 function qrDb(){db.quickReview??={};const q=db.quickReview;q.items??={};q.packDone??={};q.days??={};return q;}
 function qrAdd(d,n){const t=new Date(d+'T00:00:00');t.setDate(t.getDate()+n);return [t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-');}
@@ -3233,6 +3233,27 @@ function phTip(el){document.getElementById('phTip')?.remove();const f=el.dataset
  d.innerHTML=`<b>${esc(el.textContent)}</b> = ${esc(f)} · ${/body|one/.test(f)?'사람 자리':'사물·내용 자리'}`;document.body.appendChild(d);
  const w=d.offsetWidth;d.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';d.style.top=(r.top-d.offsetHeight-8<8?r.bottom+8:r.top-d.offsetHeight-8)+'px';setTimeout(()=>d.remove(),2600);}
 document.addEventListener('click',e=>{const p=e.target.closest('.vc-word i.ph');if(p){e.preventDefault();e.stopPropagation();phTip(p);}},true);
+
+/* v2.1.2 · Grammar panel width */
+function grWDefault(){return Math.round(Math.min(600,Math.max(420,grVW()*.3)));}
+function grVW(){return document.documentElement.clientWidth||innerWidth;}
+function grWClamp(w){return Math.round(Math.max(360,Math.min(w,760,grVW()*.5)));}
+function grWGet(){let w=0;try{w=+localStorage.getItem('sg-gr-w')||0}catch(_){}return grWClamp(w||grWDefault());}
+function grLayout(){const sh=document.querySelector('.shell');if(!sh)return;sh.style.marginLeft=sh.style.marginRight=sh.style.maxWidth=sh.style.boxSizing='';
+ const p=document.getElementById('grPanel');if(!grState.open||!grWide()||!p)return;
+ const w=grWGet();document.documentElement.style.setProperty('--grw',w+'px');p.classList.add('wide');
+ const r=sh.getBoundingClientRect(),avail=grVW()-w,base=sh.parentElement.getBoundingClientRect().left;if(r.right<=avail-8)return;
+ if(r.width<=avail-base-16){sh.style.marginLeft=Math.max(0,(avail-base-r.width)/2)+'px';sh.style.marginRight='0';}
+ else{sh.style.boxSizing='border-box';sh.style.maxWidth=Math.max(320,avail-base-8)+'px';sh.style.marginLeft='0';sh.style.marginRight='0';}}
+const grSync211=grSync;
+grSync=function(){grSync211();const p=document.getElementById('grPanel');
+ if(p&&grWide()&&!p.querySelector('.gr-rs')){const h=document.createElement('div');h.className='gr-rs';h.title='끌어서 폭 조절';h.setAttribute('aria-hidden','true');p.appendChild(h);}
+ grLayout();};
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('.gr-rs');if(!h)return;e.preventDefault();document.body.classList.add('gr-resizing');
+ const mv=ev=>{const w=grWClamp(grVW()-ev.clientX);try{localStorage.setItem('sg-gr-w',w)}catch(_){}grLayout();};
+ const up=()=>{document.body.classList.remove('gr-resizing');removeEventListener('pointermove',mv);removeEventListener('pointerup',up);};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up);});
+document.addEventListener('dblclick',e=>{if(!e.target.closest('.gr-rs'))return;try{localStorage.removeItem('sg-gr-w')}catch(_){}grLayout();});
 
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};
