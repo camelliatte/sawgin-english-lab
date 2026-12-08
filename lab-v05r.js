@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.2.3 · Word card'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.2.4 · Word card'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -3403,7 +3403,7 @@ function vxTokRx(t){t=t.toLowerCase().replace(/[’]/g,"'");const e=t.replace(/[
 function vxFind(text,x){const s=String(text||'');for(const f of vxForms(x)){const toks=f.split(/\s+/).filter(w=>w&&!VX_PH.has(w.toLowerCase().replace(/[’]/g,"'"))&&/[a-z]/i.test(w));if(!toks.length)continue;
   const rx=new RegExp('(?<![A-Za-z])'+toks.map(w=>'('+vxTokRx(w.replace(/[^A-Za-z'’-]/g,''))+')').join("((?:[\\s,]+[A-Za-z'’-]+){0,4}?[\\s,]+)")+'(?![A-Za-z])','id');const m=rx.exec(s);if(!m||!m.indices)continue;
   const sp=[];for(let k=1;k<m.length;k+=2)if(m.indices[k])sp.push(m.indices[k]);if(sp.length)return sp;}return [];}
-function vxMark(text,x,mode){const s=String(text||''),sp=vxFind(s,x);if(!sp.length)return esc(s);let o='',i=0;for(const [a,b] of sp){o+=esc(s.slice(i,a))+(mode==='tape'?`<span class="vx-tape" aria-label="가린 단어"></span>`:`<u>${esc(s.slice(a,b))}</u>`);i=b;}return o+esc(s.slice(i));}
+function vxMark(text,x,mode){const s=String(text||''),sp0=vxFind(s,x),sp=[];for(const q of sp0){const L=sp[sp.length-1];if(L&&/^\s+$/.test(s.slice(L[1],q[0])))L[1]=q[1];else sp.push([q[0],q[1]]);}if(!sp.length)return esc(s);let o='',i=0;for(const [a,b] of sp){o+=esc(s.slice(i,a))+(mode==='tape'?`<span class="vx-tape" aria-label="가린 단어"></span>`:`<u>${esc(s.slice(a,b))}</u>`);i=b;}return o+esc(s.slice(i));}
 function vxExamples(x){const out=[];const isKo=t=>/[가-힣]/.test(t)&&!/[A-Za-z]{3,}/.test(t.replace(/\([^)]*\)/g,''));
  for(let l of plain(x['예문 또는 결합']).split('\n')){l=l.trim().replace(/^(\d+[.)]|[-•])\s*/,'');if(!l)continue;
   const sl=l.split(/\s+[\/｜|]\s+/);if(sl.length===2&&!isKo(sl[0])&&isKo(sl[1])){out.push({en:sl[0],ko:sl[1]});continue;}
@@ -3415,22 +3415,22 @@ function vxScripts(p,x){const ids=String(x['출처']||'').match(/D\d{2,4}/g)||[]
  return out;}
 function vxNote(x){const n=x['설명']||String(x['학습 메모']||'').replace(/원문:[^\n]*/,'').replace(/^[\s·]+|[\s·]+$/g,'');return n||'';}
 function vxPlayBtn(i){return `<button type="button" class="vx-play" data-vxplay="${i}">▶ PLAY</button>`;}
-function vxFoot(on){return `<div class="vx-ft"><button type="button" data-action="vcard-more" class="${vcardMore?'on':''}">${vcardMore?'FRONT':'DETAILS'}</button><button type="button" data-vcopy="${attr(sayWord(vxCur.x))}">COPY</button><button type="button" data-action="vcard-cover" class="${on?'on':''}" aria-pressed="${on}">${on?'COVER ON':'COVER OFF'}</button></div>`;}
+function vxFoot(on){return `<div class="vx-ft"><button type="button" data-vcopy="${attr(sayWord(vxCur.x))}">COPY</button><button type="button" data-action="vcard-cover" class="${on?'on':''}" aria-pressed="${on}">${on?'COVER ON':'COVER OFF'}</button></div>`;}
 let vxCur={p:null,x:null,scr:[]};
 function vxBody(p,x){const v=vocabView(),open=vocabPeeled.has(x.id),on=v!=='show',hw=v==='hide-word'&&!open,hm=v==='hide-meaning'&&!open,ip=ipaText(x),scr=vxScripts(p,x),ex=vxExamples(x);vxCur={p,x,scr};
  const spk=lang=>`data-action="speak" data-word="${attr(sayWord(x))}" data-lang="${lang}"`;
  const meta=[x['품사'],x['난이도']].filter(Boolean).map(esc).join(' <em>·</em> ');
  const word=hw?tape(x.id,'TAP TO PEEL'):esc(x['정답']);const mean=hm?tape(x.id,'TAP TO PEEL'):esc(x['뜻']);
  const mk=t=>vxMark(t,x,hw?'tape':'u');
- if(vcardMore){const r=db.vocabResults[x.id];const last=r?.attempts?(r.passed?'PASS':r.correct?'✓':'✗'):'—';const dt=r?.last?new Date(r.last+'T00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short'}).toUpperCase():'—';
+ let det='';{const r=db.vocabResults[x.id];const last=r?.attempts?(r.passed?'PASS':r.correct?'✓':'✗'):'—';const dt=r?.last?new Date(r.last+'T00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short'}).toUpperCase():'—';
   const rows=[];const note=vxNote(x);if(note)rows.push(`<div class="vx-r"><i>NOTE</i><div class="t">${esc(note)}</div></div>`);
   if(isVerb(x))rows.push(`<div class="vx-r"><i>FORMS</i><div class="t">${esc(verbForms(x).join(' · '))}</div></div>`);
   if(x['미국식 발음'])rows.push(`<div class="vx-r"><i>US</i><div class="t">${esc(x['미국식 발음'])}</div></div>`);
   if(scr[0]?.ko)rows.push(`<div class="vx-r"><i>원문 해석</i><div class="t">${esc(scr[0].ko)}</div></div>`);
   scr.slice(1).forEach((s,k)=>rows.push(`<div class="vx-r"><i>다른 원문</i><div class="vx-scr">${mk(s.en)}</div><div class="vx-who"><b>${s.sp?'— '+esc(s.sp.toUpperCase()):''}</b>${vxPlayBtn(k+1)}</div>${s.ko?`<span class="ko">${esc(s.ko)}</span>`:''}</div>`));
   if(ex.length>1)rows.push(`<div class="vx-r"><i>다른 예문</i>${ex.slice(1).map((e,k)=>`<div class="vx-ex"><em>${k+2}</em><div class="t">${mk(e.en)}${e.ko?`<span class="ko">${esc(e.ko)}</span>`:''}</div></div>`).join('')}</div>`);
-  return `<div class="vx vx-back"><div class="vx-mini"><b>${hw?'<span class="vx-tape"></span>':esc(x['정답'])}</b><span>${hm?'<span class="vx-tape"></span>':esc(x['뜻'])}</span></div>${rows.join('')}
-   <div class="vx-tests">${r?.attempts?`<span>TESTS <b>${r.attempts}</b></span><span>STREAK <b>${r.streak||0}</b></span><span>LAST <b>${last}</b></span><span><b>${dt}</b></span>`:'<span>NOT TESTED YET</span>'}</div>${vxFoot(on)}</div>`;}
+  det=`<div class="vx-det" id="vxDet">${rows.join('')}
+   <div class="vx-tests">${r?.attempts?`<span>TESTS <b>${r.attempts}</b></span><span>STREAK <b>${r.streak||0}</b></span><span>LAST <b>${last}</b></span><span><b>${dt}</b></span>`:'<span>NOT TESTED YET</span>'}</div></div>`;}
  const s0=scr[0],e0=ex[0];const longM=[...plain(x['뜻'])].length>16;
  return `<div class="vx"><div class="vx-meta"><span class="m">${meta}</span><span class="acc"><button type="button" ${spk('en-GB')}>GB ▸</button><button type="button" ${spk('en-US')}>US ▸</button></span></div>
   <div class="vc-word">${word}</div>
@@ -3440,12 +3440,15 @@ function vxBody(p,x){const v=vocabView(),open=vocabPeeled.has(x.id),on=v!=='show
   <div class="vx-dbl"></div>
   ${s0?`<div class="vx-scr0"><div class="vx-scr">${mk(s0.en)}</div><div class="vx-who"><b>${s0.sp?'— '+esc(s0.sp.toUpperCase()):''}</b>${vxPlayBtn(0)}</div></div>`:''}
   ${e0?`<div class="vx-ap"><i>응용 예문</i><div class="t">${mk(e0.en)}${e0.ko?`<span class="ko">${esc(e0.ko)}</span>`:''}</div></div>`:''}
-  ${vxFoot(on)}</div>`;}
+  ${det}${vxFoot(on)}</div>`;}
 const vocabCard223=vocabCard;
 vocabCard=function(p){const out=vocabCard223(p);const n=p.items.length,x=p.items[vocabOrderArr(p)[Math.max(0,Math.min(vcardIdx,n-1))]];if(!x)return out;
  const a=out.indexOf('<div class="vc-body"'),b=out.lastIndexOf('</section>');if(a<0||b<0)return out;
  const navs=(out.slice(a).match(/<button class="vc-nav[\s\S]*?<\/button>/g)||[]).join('');
- return out.slice(0,a)+`<div class="vc-body vx-body sgui-skip${vcardMore?' is-back':''}" id="vcbody">${navs}${vxBody(p,x)}</div>`+out.slice(b);};
+ return out.slice(0,a)+`<div class="vc-body vx-body sgui-skip" id="vcbody">${navs}${vxBody(p,x)}</div>`+out.slice(b);};
+function vxEnd(){const bd=document.getElementById('vcbody');if(!bd||!bd.classList.contains('vx-body'))return;bd.classList.toggle('at-end',bd.scrollTop+bd.clientHeight>=bd.scrollHeight-4);}
+document.addEventListener('scroll',e=>{if(e.target&&e.target.id==='vcbody')vxEnd();},true);
+const render224=render;render=function(...a){const r=render224.apply(this,a);try{requestAnimationFrame(vxEnd);}catch(_){}return r;};
 const vcardGo223=vcardGo;vcardGo=function(d){if(vcardMore){vcardMore=false;}return vcardGo223(d);};
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-vxplay]');if(!b)return;ev.preventDefault();ev.stopPropagation();const s=vxCur.scr[+b.dataset.vxplay],p=vxCur.p;if(!s)return;
  const ep=tapeEp(p?.episode||'');if(ep&&typeof gvPlayList==='function')gvPlayList({ep,ids:[s.id],texts:[s.en]},[0]);else speak(s.en,'en-GB');},true);
