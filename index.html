@@ -1951,6 +1951,13 @@ body.gr-open .gr-edge{right:0}
  .gv-sum{break-inside:avoid}.gv-sec,.gv-t,.gv-ex{break-inside:avoid}
  .say-btn{display:none!important}
 }
+/* v2.2.2 · Handbook figures */
+.hb-figs{margin:6px 0 26px}
+.hb-fig-main{margin:0 auto 18px;max-width:600px}
+.hb-fig-main:last-child{margin-bottom:0}
+.hb-fig-main img{display:block;width:100%;height:auto;max-width:100%;background:#F7F4EC}
+@media(max-width:680px){body:has(.hb-figs){overflow-x:clip}.hb-fig-main{width:100vw;max-width:none;margin-left:calc(50% - 50vw);margin-right:0}}
+@media print{.hb-fig-main{width:auto!important;margin:0 auto 12px!important;max-width:100%!important;break-inside:auto}}
 /* v2.2.1 · Handbook contents */
 .hb-toc .hb-switch{margin-bottom:10px}
 .hbc{max-width:720px;margin:0 auto}
@@ -1979,7 +1986,7 @@ body.gr-open .gr-edge{right:0}
 .hbc-rule2{border-top:3px double #b89a86;margin:34px 0 0}
 @media(max-width:820px){.toc2 .hbc-ch.cur:before{left:-60px;width:56px}}
 @media(max-width:560px){.hbc-t em{display:none}.hbc-t b{white-space:normal;flex:0 1 auto;min-width:0}.toc2 .hbc-ch.cur:before{left:0;top:9px;width:3px;height:22px;background:#6e1f1c;border-radius:2px}}
-</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v2.2.1 · Handbook</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
+</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v2.2.2 · Handbook</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
 const SUPABASE_URL='https://qyrrtzilvdedzttvpn hg.supabase.co'.replace(' ','');
 const SUPABASE_PUBLIC_KEY='sb_publishable_qMf8WTxhz8JdbwiMcsGtSQ_yJY1vw4C';
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudTimer=null,cloudBusy=false,cloudDirty=false,cloudUpdatedAt=null;
