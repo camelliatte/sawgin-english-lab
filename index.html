@@ -1951,6 +1951,45 @@ body.gr-open .gr-edge{right:0}
  .gv-sum{break-inside:avoid}.gv-sec,.gv-t,.gv-ex{break-inside:avoid}
  .say-btn{display:none!important}
 }
+/* v2.2.3 · Word card v2 */
+.vc-body.vx-body{display:block;text-align:left;justify-content:flex-start;padding:16px 20px 0;min-height:0;overflow:auto}
+.vx{color:#2b2420}
+.vx i{font:600 9.5px/1 Inter,system-ui,sans-serif;font-style:normal;letter-spacing:.14em;color:#857563;text-transform:uppercase}
+.vx-meta{display:flex;justify-content:space-between;align-items:flex-end;padding:2px 0 7px;border-bottom:3px solid #9fb3bf}
+.vx-meta .m{font:500 13px/1.2 "Courier Prime","Courier New",monospace;color:#2b2420;padding-bottom:1px}.vx-meta em{font-style:normal;color:#a39482;margin:0 2px}
+.vx-meta .acc{display:flex;gap:6px}
+.vx-meta .acc button{all:unset;cursor:pointer;font:600 10px/1 Inter,sans-serif;border:1px solid #3b2f28;border-radius:9px;padding:3px 6px;color:#2b2420}
+.vx .vc-word{font-size:42px;line-height:1.1;margin:30px 0 8px;white-space:nowrap;text-align:left;width:100%;color:#2b2420}
+.vx .vc-word .vtape{min-width:70%}
+.vx-ipa{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font:14px/1.2 "Courier Prime","Courier New",monospace;color:#4a3f37;margin-bottom:22px}
+.vx-rule{border-top:1px solid #3b2f28}
+.vx-mean{display:grid;grid-template-columns:64px 1fr;align-items:baseline;padding:14px 0}
+.vx-mean .m{font-size:19px;line-height:1.35;word-break:keep-all}
+.vx-mean.stack{grid-template-columns:1fr}.vx-mean.stack i{padding-bottom:6px}.vx-mean.stack .m{font-size:17px}
+.vx-dbl{border-top:1.5px solid #3b2f28;border-bottom:1px solid #3b2f28;height:3px}
+.vx-scr0{padding:16px 4px 4px}
+.vx-scr{font:15px/1.6 "Courier Prime","Courier New",monospace;color:#2b2420}
+.vx-scr u,.vx .t u{text-decoration:none;border-bottom:2px solid #3a6ea5}
+.vx-who{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font:600 10px/1 Inter,sans-serif;letter-spacing:.12em}.vx-who b{color:#3a5f86}
+.vx-play{all:unset;cursor:pointer;font:600 10px/1 Inter,sans-serif;letter-spacing:.08em;border:1px solid #3b2f28;padding:4px 8px;border-radius:2px;color:#2b2420}
+.vx-ap{padding:12px 0 16px;border-top:1px dashed #b9ab95;margin-top:12px}.vx-ap i{display:block;margin-bottom:6px}
+.vx .t{font-size:14px;line-height:1.5;color:#3c3a37;word-break:keep-all}.vx .ko{display:block;color:#7a6f64;font-size:13px;line-height:1.45;word-break:keep-all}
+.vx-tape{display:inline-block;width:4.6em;height:.95em;vertical-align:-.12em;background:repeating-linear-gradient(90deg,#e7dcc0 0 6px,#e0d3b2 6px 12px)}
+.vx-ft{display:grid;grid-template-columns:1fr 1fr 1.25fr;border-top:1.5px solid #3b2f28;margin:0 -20px;padding:0 20px}
+.vx-ft>button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:46px;border-left:1px solid #3b2f28;font:400 10.5px/1 Inter,sans-serif;letter-spacing:.16em;color:#7d6f62}
+.vx-ft>button:first-child{border-left:0}
+.vx-ft>button.on{color:#2b2420;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.vcard:has(.vx-body) .vc-icons,.vcard:has(.vx-body) .vc-more,.vcard:has(.vx-body) .vc-swipe{display:none!important}
+.vx-back{animation:vxUp .26s cubic-bezier(.2,.8,.25,1)}
+@keyframes vxUp{from{transform:translateY(36px);opacity:0}to{transform:none;opacity:1}}
+.vx-mini{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:2px 0 8px;border-bottom:5px solid #3b2f28}
+.vx-mini b{font-size:22px;font-weight:400}.vx-mini>span{font-size:14px;color:#5c544c;word-break:keep-all}
+.vx-r{padding:9px 0 10px;border-bottom:1px solid #3b2f28}.vx-r>i{display:block;margin-bottom:6px}
+.vx-r .vx-scr{font-size:14px;line-height:1.5}.vx-r .vx-who{margin:4px 0 2px}
+.vx-ex{display:grid;grid-template-columns:14px 1fr;gap:6px;margin-top:6px}.vx-r>i+.vx-ex{margin-top:0}.vx-ex em{font:600 11px/1.8 Inter,sans-serif;font-style:normal;color:#857563}
+.vx-tests{display:flex;justify-content:space-between;padding:9px 0 12px;font:600 10.5px/1 Inter,sans-serif;letter-spacing:.12em}.vx-tests b{font-size:15px;letter-spacing:0}
+@media(max-width:360px){.vc-body.vx-body{padding:14px 14px 0}.vx-ft{margin:0 -14px;padding:0 14px}.vx .vc-word{font-size:34px}}
+@media (prefers-reduced-motion:reduce){.vx-back{animation:none}}
 /* v2.2.2 · Handbook figures */
 .hb-figs{margin:6px 0 26px}
 .hb-fig-main{margin:0 auto 18px;max-width:600px}
@@ -1986,7 +2025,7 @@ body.gr-open .gr-edge{right:0}
 .hbc-rule2{border-top:3px double #b89a86;margin:34px 0 0}
 @media(max-width:820px){.toc2 .hbc-ch.cur:before{left:-60px;width:56px}}
 @media(max-width:560px){.hbc-t em{display:none}.hbc-t b{white-space:normal;flex:0 1 auto;min-width:0}.toc2 .hbc-ch.cur:before{left:0;top:9px;width:3px;height:22px;background:#6e1f1c;border-radius:2px}}
-</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v2.2.2 · Handbook</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
+</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v2.2.3 · Word card</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
 const SUPABASE_URL='https://qyrrtzilvdedzttvpn hg.supabase.co'.replace(' ','');
 const SUPABASE_PUBLIC_KEY='sb_publishable_qMf8WTxhz8JdbwiMcsGtSQ_yJY1vw4C';
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudTimer=null,cloudBusy=false,cloudDirty=false,cloudUpdatedAt=null;

@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.2.2 · Handbook'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.2.3 · Word card'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -3395,6 +3395,60 @@ function hbFigMain(id){const L=HB_FIG[id];if(!L)return '';
  return `<div class="hb-figs">${L.map(([f,h,t],i)=>`<figure class="hb-fig hb-fig-main"><img src="handbook/img/${f}.webp" width="1200" height="${h}" alt="${attr(t)} 도식" loading="${i?'lazy':'eager'}" decoding="async" onerror="this.closest('figure')?.remove()"></figure>`).join('')}</div>`;}
 const hbChapter222=hbChapter;
 hbChapter=function(x){const h=hbChapter222(x),f=hbFigMain(x.id),k=h.indexOf('<div class="gv">');return f&&k>=0?h.slice(0,k)+f+h.slice(k):h;};
+
+/* v2.2.3 · WORD CARD v2 — form layout, script line instead of D number, details on the back */
+const VX_PH=new Set(['someone','somebody','something',"someone's","somebody's",'sb','sth',"sb's",'one','oneself',"one's",'yourself','your']);
+function vxForms(x){const out=[];const add=v=>String(v||'').split('|').map(s=>s.trim()).filter(Boolean).forEach(s=>{if(!out.includes(s))out.push(s);});add(x['정답']);add(x['허용 정답']);add(x['기본형']);add(x['과거형']);add(x['과거분사']);add(x['발음 단어']);return out;}
+function vxTokRx(t){t=t.toLowerCase().replace(/[’]/g,"'");const e=t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');if(/[^a-z]/.test(t)||t.length<3)return e.replace(/'/g,"['’]")+"(?:s|es|ed|d|ing)?";const st=t.length>=4?e.replace(/(e|y)$/,''):e;return st+"[a-z]{0,4}";}
+function vxFind(text,x){const s=String(text||'');for(const f of vxForms(x)){const toks=f.split(/\s+/).filter(w=>w&&!VX_PH.has(w.toLowerCase().replace(/[’]/g,"'"))&&/[a-z]/i.test(w));if(!toks.length)continue;
+  const rx=new RegExp('(?<![A-Za-z])'+toks.map(w=>'('+vxTokRx(w.replace(/[^A-Za-z'’-]/g,''))+')').join("((?:[\\s,]+[A-Za-z'’-]+){0,4}?[\\s,]+)")+'(?![A-Za-z])','id');const m=rx.exec(s);if(!m||!m.indices)continue;
+  const sp=[];for(let k=1;k<m.length;k+=2)if(m.indices[k])sp.push(m.indices[k]);if(sp.length)return sp;}return [];}
+function vxMark(text,x,mode){const s=String(text||''),sp=vxFind(s,x);if(!sp.length)return esc(s);let o='',i=0;for(const [a,b] of sp){o+=esc(s.slice(i,a))+(mode==='tape'?`<span class="vx-tape" aria-label="가린 단어"></span>`:`<u>${esc(s.slice(a,b))}</u>`);i=b;}return o+esc(s.slice(i));}
+function vxExamples(x){const out=[];const isKo=t=>/[가-힣]/.test(t)&&!/[A-Za-z]{3,}/.test(t.replace(/\([^)]*\)/g,''));
+ for(let l of plain(x['예문 또는 결합']).split('\n')){l=l.trim().replace(/^(\d+[.)]|[-•])\s*/,'');if(!l)continue;
+  const sl=l.split(/\s+[\/｜|]\s+/);if(sl.length===2&&!isKo(sl[0])&&isKo(sl[1])){out.push({en:sl[0],ko:sl[1]});continue;}
+  if(isKo(l)&&out.length&&!out[out.length-1].ko)out[out.length-1].ko=l;else if(isKo(l)&&out.length)out[out.length-1].ko+=' '+l;else out.push({en:l,ko:''});}
+ return out;}
+function vxScripts(p,x){const ids=String(x['출처']||'').match(/D\d{2,4}/g)||[],pk=p&&p.episode?tapeDialog(tapeEp(p.episode)||p.episode):null,out=[];
+ if(pk)for(const d of ids){const l=(pk.lines||[]).find(z=>String(z.id)===d);if(l&&l.en&&!out.some(o=>o.id===d))out.push({id:d,en:l.en,ko:l.ko||'',sp:l.speaker||''});}
+ if(!out.length){const memo=String(x['학습 메모']||'').split('원문:')[1];const en=x['원문 영어']||x['원문']||(memo?memo.split(/\s+·\s+|\n/)[0].trim():'');if(en)out.push({id:ids[0]||null,en:plain(en).split('\n')[0].replace(/^\d+[.)]\s*/,''),ko:plain(x['원문 번역']||'').split('\n')[0].replace(/^\d+[.)]\s*/,''),sp:''});}
+ return out;}
+function vxNote(x){const n=x['설명']||String(x['학습 메모']||'').replace(/원문:[^\n]*/,'').replace(/^[\s·]+|[\s·]+$/g,'');return n||'';}
+function vxPlayBtn(i){return `<button type="button" class="vx-play" data-vxplay="${i}">▶ PLAY</button>`;}
+function vxFoot(on){return `<div class="vx-ft"><button type="button" data-action="vcard-more" class="${vcardMore?'on':''}">${vcardMore?'FRONT':'DETAILS'}</button><button type="button" data-vcopy="${attr(sayWord(vxCur.x))}">COPY</button><button type="button" data-action="vcard-cover" class="${on?'on':''}" aria-pressed="${on}">${on?'COVER ON':'COVER OFF'}</button></div>`;}
+let vxCur={p:null,x:null,scr:[]};
+function vxBody(p,x){const v=vocabView(),open=vocabPeeled.has(x.id),on=v!=='show',hw=v==='hide-word'&&!open,hm=v==='hide-meaning'&&!open,ip=ipaText(x),scr=vxScripts(p,x),ex=vxExamples(x);vxCur={p,x,scr};
+ const spk=lang=>`data-action="speak" data-word="${attr(sayWord(x))}" data-lang="${lang}"`;
+ const meta=[x['품사'],x['난이도']].filter(Boolean).map(esc).join(' <em>·</em> ');
+ const word=hw?tape(x.id,'TAP TO PEEL'):esc(x['정답']);const mean=hm?tape(x.id,'TAP TO PEEL'):esc(x['뜻']);
+ const mk=t=>vxMark(t,x,hw?'tape':'u');
+ if(vcardMore){const r=db.vocabResults[x.id];const last=r?.attempts?(r.passed?'PASS':r.correct?'✓':'✗'):'—';const dt=r?.last?new Date(r.last+'T00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short'}).toUpperCase():'—';
+  const rows=[];const note=vxNote(x);if(note)rows.push(`<div class="vx-r"><i>NOTE</i><div class="t">${esc(note)}</div></div>`);
+  if(isVerb(x))rows.push(`<div class="vx-r"><i>FORMS</i><div class="t">${esc(verbForms(x).join(' · '))}</div></div>`);
+  if(x['미국식 발음'])rows.push(`<div class="vx-r"><i>US</i><div class="t">${esc(x['미국식 발음'])}</div></div>`);
+  if(scr[0]?.ko)rows.push(`<div class="vx-r"><i>원문 해석</i><div class="t">${esc(scr[0].ko)}</div></div>`);
+  scr.slice(1).forEach((s,k)=>rows.push(`<div class="vx-r"><i>다른 원문</i><div class="vx-scr">${mk(s.en)}</div><div class="vx-who"><b>${s.sp?'— '+esc(s.sp.toUpperCase()):''}</b>${vxPlayBtn(k+1)}</div>${s.ko?`<span class="ko">${esc(s.ko)}</span>`:''}</div>`));
+  if(ex.length>1)rows.push(`<div class="vx-r"><i>다른 예문</i>${ex.slice(1).map((e,k)=>`<div class="vx-ex"><em>${k+2}</em><div class="t">${mk(e.en)}${e.ko?`<span class="ko">${esc(e.ko)}</span>`:''}</div></div>`).join('')}</div>`);
+  return `<div class="vx vx-back"><div class="vx-mini"><b>${hw?'<span class="vx-tape"></span>':esc(x['정답'])}</b><span>${hm?'<span class="vx-tape"></span>':esc(x['뜻'])}</span></div>${rows.join('')}
+   <div class="vx-tests">${r?.attempts?`<span>TESTS <b>${r.attempts}</b></span><span>STREAK <b>${r.streak||0}</b></span><span>LAST <b>${last}</b></span><span><b>${dt}</b></span>`:'<span>NOT TESTED YET</span>'}</div>${vxFoot(on)}</div>`;}
+ const s0=scr[0],e0=ex[0];const longM=[...plain(x['뜻'])].length>16;
+ return `<div class="vx"><div class="vx-meta"><span class="m">${meta}</span><span class="acc"><button type="button" ${spk('en-GB')}>GB ▸</button><button type="button" ${spk('en-US')}>US ▸</button></span></div>
+  <div class="vc-word">${word}</div>
+  <button type="button" class="vx-ipa" ${spk(vocabAccent())}>${ip?esc(ip)+' ':''}${typeof sgi==='function'?sgi('speaker',15):'🔊'}</button>
+  <div class="vx-rule"></div>
+  <div class="vx-mean${longM?' stack':''}"><i>MEANING</i><div class="m">${mean}</div></div>
+  <div class="vx-dbl"></div>
+  ${s0?`<div class="vx-scr0"><div class="vx-scr">${mk(s0.en)}</div><div class="vx-who"><b>${s0.sp?'— '+esc(s0.sp.toUpperCase()):''}</b>${vxPlayBtn(0)}</div></div>`:''}
+  ${e0?`<div class="vx-ap"><i>응용 예문</i><div class="t">${mk(e0.en)}${e0.ko?`<span class="ko">${esc(e0.ko)}</span>`:''}</div></div>`:''}
+  ${vxFoot(on)}</div>`;}
+const vocabCard223=vocabCard;
+vocabCard=function(p){const out=vocabCard223(p);const n=p.items.length,x=p.items[vocabOrderArr(p)[Math.max(0,Math.min(vcardIdx,n-1))]];if(!x)return out;
+ const a=out.indexOf('<div class="vc-body"'),b=out.lastIndexOf('</section>');if(a<0||b<0)return out;
+ const navs=(out.slice(a).match(/<button class="vc-nav[\s\S]*?<\/button>/g)||[]).join('');
+ return out.slice(0,a)+`<div class="vc-body vx-body sgui-skip${vcardMore?' is-back':''}" id="vcbody">${navs}${vxBody(p,x)}</div>`+out.slice(b);};
+const vcardGo223=vcardGo;vcardGo=function(d){if(vcardMore){vcardMore=false;}return vcardGo223(d);};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-vxplay]');if(!b)return;ev.preventDefault();ev.stopPropagation();const s=vxCur.scr[+b.dataset.vxplay],p=vxCur.p;if(!s)return;
+ const ep=tapeEp(p?.episode||'');if(ep&&typeof gvPlayList==='function')gvPlayList({ep,ids:[s.id],texts:[s.en]},[0]);else speak(s.en,'en-GB');},true);
 
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};
