@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.2.6 · Lenient phrases'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.2.8 · Placeholder grading'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -3461,6 +3461,22 @@ normAnswer=function(v){
  if(!t) t=s;
  t=t.replace(/^(am|is|are|was|were|been|being)\s/,'be ');
  return t;
+};
+/* v2.2.7 · sb/sth single-pass (no double replace) + word card play mark */
+phHTML=function(t){const M={'something else':'sth else',"someone's":"sb's","somebody's":"sb's",'something':'sth','someone':'sb','somebody':'sb'};
+ return esc(t).replace(/\b(something else|someone(?:'|&#39;|&#x27;)s|somebody(?:'|&#39;|&#x27;)s|something|someone|somebody)\b/g,m=>{const k=m.replace(/&#39;|&#x27;/,"'"),s=M[k];return s?`<i class="ph" data-ph="${k}" title="${k}">${s}</i>`:m;});};
+vxPlayBtn=function(i){return `<button type="button" class="vx-play" data-vxplay="${i}" aria-label="원문 재생" title="원문 재생"><i class="vx-tri" aria-hidden="true"></i></button>`;};
+window.SGUI_EXCLUDE=(window.SGUI_EXCLUDE||'')+',.vx-play';
+/* v2.2.8 · placeholder synonyms at any length (sth = something, sb = someone/somebody); omission only ≤7 words */
+normAnswer=function(v){
+ let s=normAnswer225(v); if(!s) return s;
+ s=s.replace(/(^|\s)(something|sth\.|sth|s\.th\.)(?=\s|$|[,;])/g,'$1sth')
+    .replace(/(^|\s)(someone|somebody|sb\.|sb|s\.o\.|s\.b\.)(?=\s|$|[,;])/g,'$1sb')
+    .replace(/(^|\s)(someone's|somebody's)(?=\s|$|[,;])/g,"$1sb's");
+ if(s.split(' ').length>7) return s;
+ let t=s.replace(/(^|\s)(sth|sb)(?=\s|$|[,;])/g,' ').replace(/\s+/g,' ').trim();
+ if(!t) t=s;
+ return t.replace(/^(am|is|are|was|were|been|being)\s/,'be ');
 };
 
 const start071=start05;
