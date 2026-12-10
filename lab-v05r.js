@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.2.8 · Placeholder grading'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.2.9 · Review per question'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -3478,6 +3478,41 @@ normAnswer=function(v){
  if(!t) t=s;
  return t.replace(/^(am|is|are|was|were|been|being)\s/,'be ');
 };
+/* v2.2.9 · per-question review copy/paste, pending-only bulk copy, original-recall diff note */
+let xpFbAll=false;
+const fbDone=x=>{const f=db.feedback[x.id],a=db.answers[x.id];return !!(f&&!f.stale&&(f.answer==null||f.answer===a));};
+const fbPending=x=>!!db.answers[x.id]?.trim()&&!fbDone(x);
+function fbRow(x){const r={id:x.id,type:x['문제 유형']||'translation',prompt:x['지시']||x['한국어'],question:x['문제']||'',answer:db.answers[x.id],model:x['정답']||x['기준 영어']||'',context:x['문제 유형']&&['blank','phrase'].includes(x['문제 유형'])?'빈칸 부분만 쓴 답안이므로 완전한 문장을 요구하지 말 것':''};
+ const g=String(x['목표']||'').trim(),l=String(x['단계']||'').trim(),c=crTxt(x['첨삭 기준']);if(g)r.goal=g;if(l)r.level=l;if(c)r.criteria=c;
+ try{if(typeof xpSecOf==='function'&&xpSecOf(x)==='A'&&r.model)r.recall=true;}catch(_){}return r;}
+const correctionPrompt229=correctionPrompt;correctionPrompt=function(rows){const base=correctionPrompt229(rows);if(!rows.some(r=>r.recall))return base;
+ const add='recall:true인 문항은 원문 회상 문제야. model이 원문이야. 판정은 뜻·문법·자연스러움으로 하고(원문과 달라도 맞으면 correct), explanation 마지막 줄에 "원문과 다른 부분: 내 표현 → 원문 표현" 형식으로 차이를 정리해. 원문과 다르면 tags에 "원문과 다름"을 넣고, 원문과 같으면 그 줄과 태그는 빼.';
+ const i=base.indexOf('\n\n');return i>=0?base.slice(0,i)+' '+add+base.slice(i):base;};
+exportReview=function(key){const p=db.packs.writing[key];if(!p)return;
+ const all=p.items.filter(x=>db.answers[x.id]?.trim()),pick=xpFbAll?all:all.filter(fbPending);
+ if(!all.length)return toast('저장된 답안이 없어.');
+ if(!pick.length)return toast('첨삭 대기 중인 답안이 없어. 다시 받으려면 \'첨삭 받은 것도 포함\'을 켜 줘.');
+ copy(correctionPrompt(pick.map(fbRow)));};
+function fbCopyOne(){const p=db.packs.writing[view.ep],x=p&&p.items[view.idx];if(!x)return;
+ const ta=document.getElementById('useranswer');if(ta&&ta.value.trim()&&ta.value!==(db.answers[x.id]||''))submitAnswer();
+ if(!db.answers[x.id]?.trim())return toast('답안을 먼저 저장해 줘.');
+ copy(correctionPrompt([fbRow(x)]));const d=document.querySelector('.q-fbp');if(d){d.open=true;setTimeout(()=>d.querySelector('textarea')?.focus(),50);}}
+function fbApplyOne(){const p=db.packs.writing[view.ep],x=p&&p.items[view.idx],box=document.getElementById('qfbInput');if(!x||!box)return;
+ let items;try{items=JSON.parse(extractFeedbackJSON(box.value.trim()).replace(/^```(?:json)?\s*/,'').replace(/\s*```$/,''));}catch(e){return toast('첨삭 JSON을 못 찾았어. ChatGPT 답을 그대로 붙여 줘.');}
+ if(!Array.isArray(items))items=[items];const mine=items.filter(o=>o&&o.id===x.id);
+ if(!mine.length)return toast('이 문제 첨삭이 안 보여. 이 문제에서 복사한 요청인지 확인해 줘.');
+ let el=document.getElementById('feedbackinput'),tmp=null,keep=null;if(el){keep=el.value;}else{tmp=document.createElement('textarea');tmp.id='feedbackinput';tmp.hidden=true;document.body.appendChild(tmp);el=tmp;}
+ el.value=JSON.stringify(mine);try{importFeedback();}finally{if(tmp)tmp.remove();else{const e2=document.getElementById('feedbackinput');if(e2&&keep!=null)e2.value=keep;}}}
+function fbDeco(){if(view.page!=='pack'||view.mode!=='writing')return;const p=db.packs.writing[view.ep];if(!p)return;
+ if(view.quiz){const art=document.querySelector('#app article.sheet'),act=art&&art.querySelector('.actions');
+  if(act&&!act.querySelector('[data-fb1]')){act.insertAdjacentHTML('beforeend','<button type="button" class="secondary" data-fb1="copy">첨삭용 복사</button>');
+   act.insertAdjacentHTML('afterend','<details class="q-fbp"><summary>Paste review · 이 문제만</summary><textarea id="qfbInput" class="textarea-small" placeholder="ChatGPT 답을 통째로 붙여 넣어도 돼. 이 문제 첨삭만 반영해." aria-label="이 문제 첨삭 붙여넣기"></textarea><div class="q-fbp-row"><button type="button" class="primary" data-fb1="apply">Apply</button><span class="sub">이 문제 첨삭만 바뀌어. 다른 문제는 그대로.</span></div></details>');}}
+ document.querySelectorAll('.xp-band').forEach(b=>{if(b.querySelector('.fb-cnt'))return;const btn=b.querySelector('[data-xpcopy]');if(!btn)return;
+  const pend=p.items.filter(fbPending).length,done=p.items.filter(x=>db.answers[x.id]?.trim()&&fbDone(x)).length;
+  btn.insertAdjacentHTML('beforebegin',`<span class="fb-cnt">첨삭 대기 ${pend} · 완료 ${done}</span><label class="fb-all"><input type="checkbox" data-fball ${xpFbAll?'checked':''}>첨삭 받은 것도 포함</label>`);});}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-fb1]');if(!b)return;ev.preventDefault();if(b.dataset.fb1==='copy')fbCopyOne();else fbApplyOne();});
+document.addEventListener('change',ev=>{const c=ev.target.closest('[data-fball]');if(c)xpFbAll=c.checked;});
+const render229=render;render=function(){const r=render229.apply(this,arguments);try{fbDeco();}catch(e){}return r;};
 
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};
