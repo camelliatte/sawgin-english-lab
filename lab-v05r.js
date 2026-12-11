@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.2.9 · Review per question'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.3.0 · Dialogue papers'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -3513,6 +3513,73 @@ function fbDeco(){if(view.page!=='pack'||view.mode!=='writing')return;const p=db
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-fb1]');if(!b)return;ev.preventDefault();if(b.dataset.fb1==='copy')fbCopyOne();else fbApplyOne();});
 document.addEventListener('change',ev=>{const c=ev.target.closest('[data-fball]');if(c)xpFbAll=c.checked;});
 const render229=render;render=function(){const r=render229.apply(this,arguments);try{fbDeco();}catch(e){}return r;};
+/* v2.3.0 · dialogue-style questions (exam paper), text-link actions, GRAMMAR › THIS PACK, Mark read label */
+window.SGUI_MAP=window.SGUI_MAP||{};window.SGUI_MAP['✓ 읽었어']=['check','Read'];window.SGUI_MAP['예시 답안 숨기기']=[0,'Hide model answer'];
+const DQ_SP=/^([A-Z][A-Za-z.' -]{0,22}):\s+(.+)$/;
+function dqLines(s){return plain(s||'').split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(DQ_SP);return m?{w:m[1],t:m[2]}:{w:'',t:l};});}
+function dqKind(x){const t=x['문제 유형']||'translation',L=dqLines(x['문제']);if(!L.length)return null;
+ if(t==='choice')return 'choice';
+ if(t==='blank'&&(String(x['문제']).match(/_{3,}/g)||[]).length===1&&/_{3,}/.test(L[L.length-1].t))return 'blank';
+ if(t==='transform'&&L.length===1&&!L[0].w&&/오류/.test((x['지시']||'')+(x['한국어']||'')))return 'fix';
+ if(L.some(l=>l.w)&&['translation','free','transform','phrase'].includes(t))return 'talk';
+ return null;}
+const dqRow=(w,html,cls='')=>`<div class="dq-r ${cls}"><div class="dq-w${w==='You'?' you':''}">${esc(w)}</div><div class="dq-t">${html}</div></div>`;
+function dqBlankHTML(line){return esc(line).replace(/_{3,}\s*(\([^)]*\))?/,(m,par)=>`<span class="dq-nw"><input class="dq-inl" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="빈칸">${par?` <span class="dq-par">${par}</span>`:''}</span>`);}
+function dqBuild(x,kind,ta,opts){const L=dqLines(x['문제']),box=document.createElement('div');
+ if(kind==='fix'){box.className='dq-fix';box.innerHTML=`<span class="dq-fix-l">Correct the sentence:</span><span class="dq-fix-s">${esc(L[0].t)}</span>`;return box;}
+ box.className='dq';const many=L.length>1;
+ if(kind==='blank'){box.innerHTML=L.slice(0,-1).map(l=>dqRow(l.w,esc(l.t))).join('')+dqRow(many?'You':'',dqBlankHTML(L[L.length-1].t),'dq-you');
+  const inp=box.querySelector('.dq-inl');if(ta){inp.value=ta.value||'';ta.classList.add('dq-hide');
+   inp.addEventListener('input',()=>{ta.value=inp.value;ta.dispatchEvent(new Event('input',{bubbles:true}));});
+   inp.addEventListener('blur',()=>ta.dispatchEvent(new FocusEvent('focusout',{bubbles:true})));
+   inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&ta.id==='useranswer'){e.preventDefault();submitAnswer();}});}
+  return box;}
+ const last=[...L].reverse().find(l=>l.w);
+ box.innerHTML=L.map(l=>dqRow(l.w,esc(l.t))).join('')+(kind==='choice'&&!opts?'':dqRow('You','','dq-you'));
+ const slot=box.querySelector('.dq-you .dq-t');
+ if(kind==='choice'&&opts&&slot){const wrap=document.createElement('div');wrap.className='dq-opts';const cur=ta?.value||'';
+  opts.forEach((o,i)=>{const v=o.dataset.answer||'';o.classList.add('dq-opt');o.innerHTML=`<b aria-hidden="true">${'ABCDEFGH'[i]||i+1}</b><span>${esc(v)}</span>`;if(cur&&cur===v)o.classList.add('selected');wrap.appendChild(o);});
+  slot.appendChild(wrap);if(ta)ta.classList.add('dq-hide');}
+ if(kind==='talk'&&ta&&slot){slot.appendChild(ta);ta.classList.add('dq-ta');if(last&&!ta.value)ta.placeholder='Reply to '+last.w+'...';}
+ return box;}
+function dqSingle(){if(view.page!=='pack'||view.mode!=='writing'||!view.quiz)return;const p=db.packs.writing[view.ep],x=p&&p.items[view.idx];const art=document.querySelector('#app article.sheet');if(!x||!art||art.dataset.dq)return;
+ art.dataset.dq='1';art.classList.add('dqv');const kind=dqKind(x);if(!kind)return;
+ const note=art.querySelector(':scope > .note'),ta=document.getElementById('useranswer'),lab=art.querySelector('label.fieldlabel[for="useranswer"]');if(!note)return;
+ const opts=kind==='choice'?[...art.querySelectorAll('.option')]:null;if(kind==='choice'&&!opts.length)return;
+ note.replaceWith(dqBuild(x,kind,ta,opts));if(lab&&kind!=='fix')lab.classList.add('dq-hide');}
+function dqPaper(){if(view.page!=='pack'||view.mode!=='writing'||view.quiz)return;const p=db.packs.writing[view.ep];if(!p)return;
+ document.querySelectorAll('#app .xp-q[data-xq]').forEach(q=>{if(q.dataset.dq)return;q.dataset.dq='1';const x=p.items[+q.dataset.xq];if(!x)return;
+  const main=q.querySelector('.q-main'),mainTxt=(x['한국어']||x['제목']||'').trim();
+  q.querySelectorAll(':scope > .q-note').forEach(n=>{if(n.textContent.trim()===mainTxt)n.remove();});
+  const kind=dqKind(x);if(!kind)return;const note=[...q.querySelectorAll(':scope > .q-note')].find(n=>n.textContent.trim()===plain(x['문제']||'').trim())||q.querySelector(':scope > .q-note');if(!note)return;
+  const ta=q.querySelector('textarea[data-xpq]');
+  if(kind==='choice'){note.replaceWith(dqBuild(x,'choice',null,null));return;}
+  if(kind!=='fix'&&!ta)return;note.replaceWith(dqBuild(x,kind,ta,null));});}
+/* GRAMMAR › THIS PACK */
+function gpCtx(){if(view.page!=='pack'||!['writing','guide'].includes(view.mode))return null;const cur=db.packs[view.mode]?.[view.ep];if(!cur)return null;
+ const rv=!!(typeof isReviewPack==='function'&&isReviewPack(cur)),same=g=>g.episode===cur.episode&&!!(typeof isReviewPack==='function'&&isReviewPack(g))===rv;
+ const gl=Object.values(db.packs.guide||{}),G=view.mode==='guide'?cur:(gl.find(g=>same(g)&&g.bundleId&&g.bundleId===cur.bundleId)||gl.find(same)||null);
+ const wl=Object.values(db.packs.writing||{}),W=view.mode==='writing'?cur:(wl.find(w=>same(w)&&w.bundleId&&w.bundleId===cur.bundleId)||wl.find(same)||null);
+ const it=view.mode==='writing'&&view.quiz?cur.items[view.idx]:null,now=it?String(it['가이드']||'').split(/\s*[|,]\s*/).map(s=>s.trim()).filter(Boolean):[];
+ const ep=String(cur.episode||'').replace(/^S\d+_/,'').replace(/_(\d+)$/,'-$1');
+ return {cur,G,W,it,now,ep,qn:it?view.idx+1:0};}
+function gpFormula(g){return plain(g['공식']||g['뼈대 확장']||'').split('\n').map(l=>l.trim()).filter(l=>l&&!/^[-•]/.test(l)).slice(0,3).join('\n');}
+function gpBody(c){if(!c.G)return `<p class="gp-empty">이 에피소드 가이드를 아직 안 가져왔어.<small>Settings에서 학습팩을 불러오면 여기에 문법이 모여.</small></p>`;
+ const qs=id=>c.W?c.W.items.map((x,i)=>String(x['가이드']||'').split(/\s*[|,]\s*/).includes(id)?i:-1).filter(i=>i>=0):[];
+ const top=c.it?`<div class="gp-now">Q${c.qn} → <b>${esc(c.now.join(' · ')||'—')}</b></div>`:'';
+ return top+c.G.items.map(g=>{const id=g.localId||'',f=gpFormula(g),on=c.now.includes(id);
+  return `<div class="gp-g${on?' cur':''}"><div class="gp-h"><span class="gp-id">${esc(id)}</span><span class="gp-n">${esc(g['문법명']||g['제목']||'')}</span></div>${g['영문 문법명']?`<div class="gp-en">${esc(g['영문 문법명'])}</div>`:''}${f?`<div class="gp-f">${esc(f)}</div>`:''}<div class="gp-q">${qs(id).map(i=>`<button type="button" class="${c.it&&i===view.idx?'me':''}" data-grq="${i}">Q${i+1}</button>`).join('')}<button type="button" class="gp-go" data-action="related" data-mode="guide" data-episode="${attr(c.G.episode||'')}" data-target="${attr(id)}">Guide →</button></div></div>`;}).join('');}
+const grCardHTML230=grCardHTML;
+grCardHTML=function(){const c=gpCtx();if(!c)return grCardHTML230();const tab=grState.tab==='sym'?'sym':'pack';
+ const tabs=`<div class="gp-tabs" role="tablist"><button type="button" role="tab" aria-selected="${tab==='pack'}" class="${tab==='pack'?'on':''}" data-gptab="pack">THIS PACK</button><button type="button" role="tab" aria-selected="${tab==='sym'}" class="${tab==='sym'?'on':''}" data-gptab="sym">SYMBOLS</button></div>`;
+ if(tab==='sym'){const h=grCardHTML230();return h.includes('class="gs-body')?h.replace(/<div class="gs-body/,'<div class="gp-tabbar">'+tabs+'</div><div class="gs-body'):tabs+h;}
+ return `<div class="gs-hd"><div><div class="ey">GRAMMAR · ${esc(c.ep)}</div>${tabs}</div><button type="button" data-grclose aria-label="닫기">✕</button></div><div class="gs-body gp-body">${gpBody(c)}</div>${hbDb()?`<div class="gs-foot"><button type="button" class="tc-link" data-hbgo="toc">Grammar Handbook →</button></div>`:''}`;};
+function gpRefresh(){const p=document.getElementById('grPanel');if(!p||!grState.open)return;const keep=p.querySelector('.gr-rs');p.innerHTML=grCardHTML();if(keep)p.appendChild(keep);
+ const cur=p.querySelector('.gp-g.cur');if(cur){const b=p.querySelector('.gs-body');if(b)b.scrollTop=Math.max(0,cur.offsetTop-b.offsetTop-40);}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-gptab]');if(t){e.preventDefault();const v=t.dataset.gptab;setTimeout(()=>{grState.tab=v;gpRefresh();},0);return;}
+ const q=e.target.closest('[data-grq]');if(q){e.preventDefault();const n=+q.dataset.grq;setTimeout(()=>{view.idx=n;view.quiz=true;view.reveal=false;render();scrollTo(0,0);},0);}});
+const render230=render;render=function(){const r=render230.apply(this,arguments);try{dqSingle();dqPaper();}catch(e){console.warn(e);}try{gpRefresh();}catch(e){}return r;};
+const grSync230=grSync;grSync=function(){const r=grSync230.apply(this,arguments);try{if(grState.open)gpRefresh();}catch(e){}return r;};
 
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};
