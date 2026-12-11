@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.3.0 · Dialogue papers'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.3.1 · Clean tags'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -3580,6 +3580,16 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-gptab]');i
  const q=e.target.closest('[data-grq]');if(q){e.preventDefault();const n=+q.dataset.grq;setTimeout(()=>{view.idx=n;view.quiz=true;view.reveal=false;render();scrollTo(0,0);},0);}});
 const render230=render;render=function(){const r=render230.apply(this,arguments);try{dqSingle();dqPaper();}catch(e){console.warn(e);}try{gpRefresh();}catch(e){}return r;};
 const grSync230=grSync;grSync=function(){const r=grSync230.apply(this,arguments);try{if(grState.open)gpRefresh();}catch(e){}return r;};
+/* v2.3.1 */
+grCardHTML=(function(prev){return function(){const c=gpCtx();if(!c||grState.tab!=='sym')return prev();
+ const h=grCardHTML230(),i=h.indexOf('<div class="gs-body');if(i<0)return prev();
+ const tabs=`<div class="gp-tabs" role="tablist"><button type="button" role="tab" aria-selected="false" data-gptab="pack">THIS PACK</button><button type="button" role="tab" aria-selected="true" class="on" data-gptab="sym">SYMBOLS</button></div>`;
+ return `<div class="gs-hd"><div><div class="ey">GRAMMAR · ${esc(c.ep)}</div>${tabs}</div><button type="button" data-grclose aria-label="닫기">✕</button></div>`+h.slice(i);};})(grCardHTML);
+function fbTagsFix(){document.querySelectorAll('.fb-tags').forEach(p=>{if(p.dataset.ft)return;const t=[...p.querySelectorAll('.pill')].map(x=>x.textContent.trim()).filter(Boolean);if(!t.length)return;
+ const isC=x=>/^[a-z]+:/i.test(x),codes=t.filter(isC).map(x=>x.slice(x.indexOf(':')+1)),diff=t.filter(x=>x==='원문과 다름'),k=t.filter(x=>!isC(x)&&x!=='원문과 다름');
+ p.innerHTML=[...k.map(x=>`<span class="ft-k">${esc(x)}</span>`),...diff.map(x=>`<span class="ft-k ft-diff">${esc(x)}</span>`)].join('<span class="ft-sep">·</span>')+(codes.length?`<span class="ft-code">${codes.map(esc).join(' · ')}</span>`:'');p.dataset.ft=1;});
+ document.querySelectorAll('.paste-sheet>summary').forEach(s=>{if(!s.querySelector('.ps-sub'))s.innerHTML='Paste review<span class="ps-sub">· 전체 첨삭 붙여넣기</span>';});}
+const render231=render;render=function(){const r=render231.apply(this,arguments);try{fbTagsFix();}catch(e){console.warn(e);}return r;};
 
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};

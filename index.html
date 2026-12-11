@@ -2120,7 +2120,19 @@ body.gr-open .gr-edge{right:0}
 }
 .gp-tabbar{padding:0 16px 8px;border-bottom:1px solid #e2d6c0;flex:none}.gp-tabbar .gp-tabs{margin-top:8px}
 #app article.sheet.dqv .hintbox summary{border:0!important;padding:10px 0!important;font:14px Inter,Arial,"Noto Sans KR",sans-serif;color:#3b2f27}
-</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v2.3.0 · Dialogue papers</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
+/* v2.3.1 */
+.paste-sheet{border:0!important;border-top:1px dashed #2b2a2755!important;border-bottom:1px dashed #2b2a2755!important;padding:0!important;margin:14px 0 6px!important;background:none!important}
+.paste-sheet summary{font:13px Inter,Arial,"Noto Sans KR",sans-serif!important;padding:9px 2px!important;color:#3b2f27;letter-spacing:.01em}
+.paste-sheet summary .ps-sub{color:#8a7d70;margin-left:6px}
+.fb-tags{margin:12px 0 0!important;font:12px Inter,Arial,"Noto Sans KR",sans-serif;color:#6b5f53;line-height:1.7}
+.fb-tags .ft-k{white-space:nowrap}
+.fb-tags .ft-sep{color:#c2b6a7;margin:0 6px}
+.fb-tags .ft-code{display:inline-block;margin-left:10px;font:10.5px ui-monospace,Menlo,monospace;color:#a39686;letter-spacing:.03em}
+.fb-tags .ft-diff{color:#7d1d17}
+#app[data-pm=writing] .q-main{font-weight:600!important;font-size:16px!important}
+#app[data-pm=writing] .xp-q .q-main{font-size:15px!important;line-height:1.55!important}
+@media(max-width:600px){#app .sheet .q-main,#app[data-pm=writing] .xp-q .q-main{font-size:15px!important}}
+</style></head><body><div class="shell"><header class="top"><div class="logo">S&G <span class="eyebrow">/ English Lab</span></div><nav class="nav"><button data-nav="home" aria-label="HOME"><span class="lbl"><i>Home</i></span></button><button data-nav="review" aria-label="ARCHIVE"><span class="lbl"><i>Archive</i></span></button><button data-nav="records" aria-label="RECORDS"><span class="lbl"><i>Records</i></span></button><button data-nav="settings" aria-label="SETTINGS"><span class="lbl"><i>Settings</i></span></button><button id="cloudSaveTop" type="button" onclick="cloudPushManual()" title="이 기기 기록을 서버에 저장"><span class="lbl"><i>저장</i></span></button></nav></header><div class="cloud-indicator" id="cloudIndicator">CLOUD · 연결 준비 중</div><main id="app"></main><footer class="footer">SAW & GIN ENGLISH LAB · PERSONAL STUDY ARCHIVE · v2.3.1 · Clean tags</footer></div><div id="toast" class="toast hidden"></div><div id="cloudOverlay" class="cloud-overlay" style="display:none"><div class="cloud-dialog" id="cloudDialog"></div></div><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" onload="window.onSupabaseReady?.()"></script><script>
 const SUPABASE_URL='https://qyrrtzilvdedzttvpn hg.supabase.co'.replace(' ','');
 const SUPABASE_PUBLIC_KEY='sb_publishable_qMf8WTxhz8JdbwiMcsGtSQ_yJY1vw4C';
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudTimer=null,cloudBusy=false,cloudDirty=false,cloudUpdatedAt=null;
