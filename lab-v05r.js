@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.3.1 · Clean tags'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.3.3 · Bookmark fix'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -3590,6 +3590,51 @@ function fbTagsFix(){document.querySelectorAll('.fb-tags').forEach(p=>{if(p.data
  p.innerHTML=[...k.map(x=>`<span class="ft-k">${esc(x)}</span>`),...diff.map(x=>`<span class="ft-k ft-diff">${esc(x)}</span>`)].join('<span class="ft-sep">·</span>')+(codes.length?`<span class="ft-code">${codes.map(esc).join(' · ')}</span>`:'');p.dataset.ft=1;});
  document.querySelectorAll('.paste-sheet>summary').forEach(s=>{if(!s.querySelector('.ps-sub'))s.innerHTML='Paste review<span class="ps-sub">· 전체 첨삭 붙여넣기</span>';});}
 const render231=render;render=function(){const r=render231.apply(this,arguments);try{fbTagsFix();}catch(e){console.warn(e);}return r;};
+/* v2.3.2 · duplicate prompt cleanup (지시 = 한국어 + ※ note) */
+function dqClean232(t){return String(t||'').replace(/\s*※\s*문법\s*판단형[\s\S]*$/,'').replace(/\s+/g,' ').trim();}
+function dqDedup232(){if(view.page!=='pack'||view.mode!=='writing')return;const p=db.packs.writing?.[view.ep];if(!p)return;
+ const fix=(scope,x)=>{if(!scope||!x)return;const main=dqClean232(x['한국어']||x['제목']);scope.querySelectorAll(':scope > .q-note').forEach(n=>{const raw=n.textContent.trim(),c=dqClean232(raw);if(!c||c===main)n.remove();else if(c!==raw)n.textContent=c;});};
+ if(view.quiz)fix(document.querySelector('#app article.sheet'),p.items[view.idx]);
+ else document.querySelectorAll('#app .xp-q[data-xq]').forEach(q=>fix(q,p.items[+q.dataset.xq]));}
+/* v2.3.2 · V / V-ing / V2 / p.p. placeholders */
+const PHV_T={'V':'동사원형','V-ing':'-ing형','V2':'과거형','p.p.':'과거분사'};
+const PHV_RX=/(^|[\s(])(V-ing|V2|V|p\.p\.)(?=$|[\s),;.!?])/;
+const phWords231=phWords;
+phWords=function(){const S=phWords231();try{for(const p of Object.values(db.packs.vocab||{}))for(const x of p.items||[])for(const w of [x['정답'],x['기본형']])if(w&&PHV_RX.test(w))S.add(w.trim());for(const w of Object.values(db.myWords||{}))if(w&&PHV_RX.test(w.word||''))S.add(w.word.trim());}catch(_){}return S;};
+const phHTML231=phHTML;
+phHTML=function(t){return phHTML231(t).replace(/(^|\s|>)(V-ing|V2|V|p\.p\.)(?=$|\s|<|[,;.!?)])/g,(m,a,v)=>`${a}<i class="ph ph-v" data-ph="${v}" title="${PHV_T[v]}">${v}</i>`);};
+const phTip231=phTip;
+phTip=function(el){if(!el.classList.contains('ph-v'))return phTip231(el);document.getElementById('phTip')?.remove();const v=el.dataset.ph,r=el.getBoundingClientRect(),d=document.createElement('div');d.id='phTip';d.className='ph-tip';
+ d.innerHTML=`<b>${esc(v)}</b> = ${esc(PHV_T[v]||'')} · 동사 자리`;document.body.appendChild(d);const w=d.offsetWidth;d.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';d.style.top=(r.top-d.offsetHeight-8<8?r.bottom+8:r.top-d.offsetHeight-8)+'px';setTimeout(()=>d.remove(),2600);};
+const normAnswer231=normAnswer;
+normAnswer=function(v){if(v==null)return normAnswer231(v);const s=String(v).replace(/(^|[\s(])(V-ing|V2|V|p\.p\.)(?=$|[\s),;.!?])/g,'$1something').replace(/\b(do|doing)\s+(something|sth)\b/gi,'$2').replace(/\b(to|from)\s+(do|doing)\s*$/i,'$1');return normAnswer231(s);};
+try{if(window.SpeechSynthesisUtterance&&!window.SpeechSynthesisUtterance.__phv){const SSU=window.SpeechSynthesisUtterance;const W=function(t){return new SSU(String(t??'').replace(/(^|[\s(])(V-ing|V2|V|p\.p\.)(?=$|[\s),;.!?])/g,'$1').replace(/\s+/g,' ').trim());};W.prototype=SSU.prototype;W.__phv=1;window.SpeechSynthesisUtterance=W;}}catch(_){}
+/* v2.3.2 · learning pack MD export */
+const PKX_BOOK={vocab:'vocab',guide:'guide',writing:'practice',journal:'journal'};
+function pkxGroups(){const G=new Map();for(const m of ['vocab','guide','writing','journal'])for(const [k,p] of Object.entries(db.packs[m]||{})){if(!p||!p.items?.length)continue;
+ const g=p.bundleId?'b|'+p.bundleId+'|'+p.episode:'s|'+m+'|'+k;if(!G.has(g))G.set(g,{id:g,ep:p.episode,bundleId:p.bundleId||null,kind:p.kind||'',parts:{}});
+ const o=G.get(g),cur=o.parts[m];if(!cur||(p.updatedAt||0)>(cur.updatedAt||0))o.parts[m]=p;}
+ return [...G.values()].sort((a,b)=>String(a.ep).localeCompare(String(b.ep),undefined,{numeric:true})||(a.bundleId?0:1)-(b.bundleId?0:1));}
+function pkxField(k,v){v=String(v??'').replace(/\s+$/,'');return v.includes('\n')?`- ${k}: |\n`+v.split('\n').map(l=>l.trim()?'  '+l:'').join('\n'):`- ${k}: ${v}`;}
+function pkxItem(x){return `## ${x.localId||String(x.id||'').split(':').at(-1)}\n`+Object.entries(x).filter(([k,v])=>k!=='localId'&&k!=='id'&&v!=null&&typeof v!=='object').map(([k,v])=>pkxField(k,v)).join('\n');}
+function pkxVer(o){const v=Object.values(o.parts).map(p=>p.version).filter(Boolean);return v[0]||'';}
+function pkxMD(o){const order=['vocab','guide','writing','journal'].filter(m=>o.parts[m]);
+ if(o.bundleId){const ver=pkxVer(o),title=db.episodes?.[o.ep]?.title||o.ep;
+  let md=`# Saw & Gin · ${o.ep.replace(/^S\d+_/,'')} 통합 학습팩\n- format: sawgin-bundle-v1\n- episode: ${o.ep}\n- bundle_id: ${o.bundleId}\n- title: ${title}\n- version: ${ver}`+(o.kind?`\n- kind: ${o.kind}`:'');
+  for(const m of order){const p=o.parts[m];md+=`\n\n# Book: ${PKX_BOOK[m]}\n- pack_id: ${p.sourceId||o.bundleId+':'+PKX_BOOK[m]}\n- title: ${p.title}`+(p.version&&p.version!==ver?`\n- version: ${p.version}`:'')+'\n\n'+p.items.map(pkxItem).join('\n\n');}
+  return md+'\n';}
+ const m=order[0],p=o.parts[m];return `# Learning Pack\n- episode: ${o.ep}\n- book: ${PKX_BOOK[m]}\n- pack_id: ${p.sourceId||''}\n- title: ${p.title}`+(p.version?`\n- version: ${p.version}`:'')+'\n\n'+p.items.map(pkxItem).join('\n\n')+'\n';}
+function pkxName(o){const ver=pkxVer(o),m=Object.keys(o.parts)[0];return `${o.ep}_${o.bundleId?(o.kind==='review'?'Deep_Review':'Unified_Curriculum'):PKX_BOOK[m]}${ver?'_v'+ver:''}.md`.replace(/[^\w.\-가-힣]+/g,'_');}
+function pkxHTML(){const gs=pkxGroups();
+ const rows=gs.map(o=>{const ms=['vocab','guide','writing','journal'].filter(m=>o.parts[m]),ver=pkxVer(o),title=o.bundleId?(db.episodes?.[o.ep]?.title||o.ep):o.parts[ms[0]].title;
+  return `<div class="pkx-row"><div class="pkx-info"><b>${esc(title)}</b><small>${ver?'v'+esc(ver)+' · ':''}${o.kind==='review'?'Deep review · ':''}${ms.map(m=>esc(BOOKS[m])+' '+o.parts[m].items.length).join(' · ')}</small></div><div class="pkx-acts"><button type="button" class="pkx-b" data-pkx="dl" data-g="${attr(o.id)}">Download MD</button><button type="button" class="pkx-b" data-pkx="copy" data-g="${attr(o.id)}">Copy</button></div></div>`;}).join('');
+ return `<section class="sheet pkx"><h3>통합 MD 내보내기</h3><div class="pkx-h">EXPORT · 학습팩 MD 다시 받기</div>${rows||'<p class="sub">아직 가져온 학습팩이 없어.</p>'}</section>`;}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-pkx]');if(!b)return;e.preventDefault();const o=pkxGroups().find(g=>g.id===b.dataset.g);if(!o)return toast('학습팩을 찾지 못했어.');const md=pkxMD(o);
+ if(b.dataset.pkx==='copy'){try{await navigator.clipboard.writeText(md);toast('MD를 복사했어.');}catch(_){toast('복사하지 못했어. Download MD를 써 줘.');}return;}
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown;charset=utf-8'}));a.download=pkxName(o);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);toast('MD 파일을 내려받았어.');}catch(_){toast('내려받지 못했어. Copy를 써 줘.');}});
+const bundleImportHTML232=bundleImportHTML;
+bundleImportHTML=function(){return bundleImportHTML232()+pkxHTML();};
+const render232=render;render=function(){const r=render232.apply(this,arguments);try{dqDedup232();}catch(e){console.warn(e);}return r;};
 
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};
