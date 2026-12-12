@@ -1354,7 +1354,7 @@ pickVoice=function(voices,lang){const uri=voicePref()[lang];if(uri){const v=voic
 function voiceOptions(lang){const s=window.speechSynthesis;if(!s)return '';const want=lang.toLowerCase(),list=s.getVoices().filter(v=>String(v.lang||'').toLowerCase().replace('_','-')===want).sort((a,b)=>{const q=v=>/natural|neural|premium|enhanced/i.test(v.name)?2:/google/i.test(v.name)?1:0;return q(b)-q(a)||a.name.localeCompare(b.name);});const cur=voicePref()[lang]||'';return `<option value="">자동 (기기 기본)</option>`+list.map(v=>`<option value="${attr(v.voiceURI)}"${v.voiceURI===cur?' selected':''}>${esc(v.name)}</option>`).join('')+(cur&&!list.some(v=>v.voiceURI===cur)?`<option value="${attr(cur)}" selected>저장한 음성 (불러오는 중)</option>`:'');}
 function voiceSettingsHTML(){return `<section class="sheet voice-settings" id="voiceSettings"><h3>발음 음성</h3><p class="sub">단어장·시험·Pocket·책갈피의 🔊 버튼에 쓸 음성이야. 이 기기에만 저장되고 동기화하지 않아. 스크립트 스튜디오의 역할 음성은 스튜디오에서 따로 골라.</p>${['en-GB','en-US'].map(l=>`<div class="voice-row"><label>${l==='en-GB'?'🇬🇧 GB':'🇺🇸 US'}<select data-voice-pref="${l}">${voiceOptions(l)}</select></label><button class="smallbtn" data-action="speak" data-word="${l==='en-GB'?'Fancy a cup of tea?':'Do you want some coffee?'}" data-lang="${l}">🔊 들어보기</button></div>`).join('')}</section>`;}
 const settings099=settings;
-settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.3.4 · Mini play'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
+settings=function(){const html=settings099().replace(/v0\.9\.8 · [^<']*/,'v2.3.6 · Lowercase V'),anchor='<section class="sheet legacy-backups"';return html.includes(anchor)?html.replace(anchor,voiceSettingsHTML()+anchor):html+voiceSettingsHTML();};
 document.addEventListener('change',ev=>{const l=ev.target.dataset?.voicePref;if(!l)return;setVoicePref(l,ev.target.value);toast('발음 음성을 이 기기에 저장했어.');});
 if(window.speechSynthesis)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{document.querySelectorAll('[data-voice-pref]').forEach(sel=>{if(document.activeElement!==sel)sel.innerHTML=voiceOptions(sel.dataset.voicePref);});});
 
@@ -3635,6 +3635,16 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-pkx]
 const bundleImportHTML232=bundleImportHTML;
 bundleImportHTML=function(){return bundleImportHTML232()+pkxHTML();};
 const render232=render;render=function(){const r=render232.apply(this,arguments);try{dqDedup232();}catch(e){console.warn(e);}return r;};
+
+/* v2.3.5 · grouped placeholders + Finish label */
+window.SGUI_MAP=window.SGUI_MAP||{};window.SGUI_MAP['세트 끝 · 결과 보기']=[0,'Finish · Results'];window.SGUI_MAP['결과 보기']=[0,'Results'];
+const normAnswer234=normAnswer;
+normAnswer=function(v){if(v==null)return normAnswer234(v);const P='(?:someone\'s|somebody\'s|one\'s|someone|somebody|something|sb\\.?|sth\\.?)';
+ const s=String(v).replace(new RegExp('\\b'+P+'(?:\\s*(?:\\/|\\bor\\b|,)\\s*'+P+')+','gi'),'something');return normAnswer234(s);};
+
+/* v2.3.6 · lowercase v / v-ing / v2 / P.P. */
+const normAnswer235=normAnswer;
+normAnswer=function(v){if(v==null)return normAnswer235(v);return normAnswer235(String(v).replace(/(^|[\s(])(v-ing|v2|v|p\.p\.?)(?=$|[\s),;.!?])/gi,(m,a,x)=>a+({'v-ing':'V-ing','v2':'V2','v':'V'}[x.toLowerCase()]||'p.p.')));};
 
 const start071=start05;
 start05=function(){start071();v08Ready=true;if(grantLevelMagnets()){save();}refreshSaveUI();};
