@@ -1,4 +1,4 @@
-const CACHE='sawgin-lab-shell-v2104-lh-20261226';
+const CACHE='sawgin-lab-shell-v2105-lh-20261226';
 const OWN='sawgin-lab-shell-';
 const ASSETS=['./index.html','./lab-v05r.js','./script-studio.html','./script-packs.js','./manifest.webmanifest','./icon.svg','./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
